@@ -1,27 +1,107 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import moment from 'moment';
+import {
+  DEMO_STAFF_ROOM_CARDS,
+  STAFF_ROOM_STATE_META,
+  type StaffRoomCardDemo,
+} from '@/demoData/demoData';
 
-type StaffRoomProps = {
-  completed?: number;
-  total?: number;
+const GRID_GAP = 22;
+const COLUMNS = 3;
+
+const StaffRoomCard = ({
+  card,
+  width,
+}: {
+  card: StaffRoomCardDemo;
+  width: number;
+}) => {
+  const meta = STAFF_ROOM_STATE_META[card.state];
+  const progress =
+    card.total > 0
+      ? Math.min(Math.max(card.completed / card.total, 0), 1)
+      : 0;
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { width },
+        card.state === 'live_now' && styles.cardLiveNow,
+      ]}
+    >
+      <View style={styles.cardHeader}>
+        <View style={styles.cardHeaderLeft}>
+          <Text style={styles.classTitle}>{card.classTitle}</Text>
+          <Text style={styles.studentCount}>{card.studentCountLabel}</Text>
+        </View>
+        <View
+          style={[
+            styles.statusBadge,
+            { backgroundColor: meta.badgeBackground },
+          ]}
+        >
+          <Text style={[styles.statusText, { color: meta.badgeTextColor }]}>
+            {meta.statusLabel}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.scheduleBlock}>
+        <Text style={styles.nextLabel}>
+          {card.state === 'live_now' ? 'NOW' : 'NEXT'}
+        </Text>
+        <Text style={styles.scheduleLabel}>{card.scheduleLabel}</Text>
+        <Text style={styles.lectureTitle}>{card.lectureTitle}</Text>
+      </View>
+
+      <View style={styles.progressBlock}>
+        <View style={styles.progressLabelRow}>
+          <Text style={styles.progressLabel}>{card.topic}</Text>
+          <Text style={styles.progressLabel}>
+            {card.completed} of {card.total}
+          </Text>
+        </View>
+        <View style={styles.progressTrack}>
+          <View
+            style={[styles.progressFill, { width: `${progress * 100}%` }]}
+          />
+        </View>
+      </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.ctaButton,
+          pressed && styles.ctaButtonPressed,
+        ]}
+        onPress={() => {}}
+      >
+        {({ pressed }) => (
+          <Text
+            style={[styles.ctaText, pressed && styles.ctaTextPressed]}
+          >
+            {meta.ctaLabel}
+          </Text>
+        )}
+      </Pressable>
+    </View>
+  );
 };
 
-const StaffRoom = ({ completed = 0, total = 0 }: StaffRoomProps) => {
+const StaffRoom = () => {
   const dateLabel = moment().format('ddd D MMM');
-  const progress = total > 0 ? Math.min(Math.max(completed / total, 0), 1) : 0;
+  const [gridWidth, setGridWidth] = useState(0);
+  const cardWidth =
+    gridWidth > 0
+      ? (gridWidth - GRID_GAP * (COLUMNS - 1)) / COLUMNS
+      : 0;
 
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <View style={styles.greetingWrap}>
-          <View style={styles.greetingBox}>
-            <Text style={styles.greetingText}>Staff Room</Text>
-          </View>
-          <View style={styles.subGreetingBox}>
-            <Text style={styles.subGreetingText}>{dateLabel}</Text>
-          </View>
-        </View>
+        <Text style={styles.title}>Staff Room</Text>
+        <Text style={styles.subtitle}>{dateLabel}</Text>
       </View>
 
       <ScrollView
@@ -29,72 +109,14 @@ const StaffRoom = ({ completed = 0, total = 0 }: StaffRoomProps) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
-          <View style={styles.cardTopBox}>
-            <View style={styles.cardTopInner}>
-              <View style={styles.cardTopGreen}>
-                <Text style={styles.cardTopGreenText}>VIII-A · Algebra</Text>
-              </View>
-              <View style={styles.cardTopBlue}>
-                <Text style={styles.cardTopBlueText}>48 students</Text>
-              </View>
-            </View>
-            <View style={styles.cardTopRight}>
-              <View style={styles.cardTopRightTextBox}>
-                <Text style={styles.cardTopRightText}>Unpreped</Text>
-              </View>
-            </View>
-          </View>
-          <View style={styles.cardMiddleBox}>
-            <View style={styles.cardMiddleInner}>
-              <View style={styles.cardMiddleRow1}>
-                <Text style={styles.cardMiddleNextText}>NEXT</Text>
-              </View>
-              <View style={styles.cardMiddleRow2}>
-                <Text style={styles.cardMiddleTimeText}>Today 11:30</Text>
-              </View>
-              <View style={styles.cardMiddleRow3}>
-                <Text style={styles.cardMiddleLectureText}>
-                  Lecture 6 · Perfect squares
-                </Text>
-              </View>
-            </View>
-          </View>
-          <View style={styles.cardBottomBox}>
-            <View style={styles.cardBottomInner}>
-              <View style={styles.cardBottomTop}>
-                <View style={styles.cardBottomLabel}>
-                  <Text style={styles.cardBottomLabelText}>Factorisation</Text>
-                  <View style={styles.cardBottomCount}>
-                    <Text style={styles.cardBottomLabelText}>
-                      {completed} of {total}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <View style={styles.cardBottomBar}>
-                <View
-                  style={[
-                    styles.cardBottomBarFill,
-                    { width: `${progress * 100}%` },
-                  ]}
-                />
-              </View>
-            </View>
-          </View>
-          <View style={styles.cardFooterBox}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.cardFooterAction,
-                pressed && styles.cardFooterActionPressed,
-              ]}
-              onPress={() => {}}
-            >
-              <View style={styles.cardFooterActionInner}>
-                <Text style={styles.cardFooterActionText}>Prep Class</Text>
-              </View>
-            </Pressable>
-          </View>
+        <View
+          style={styles.grid}
+          onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
+        >
+          {cardWidth > 0 &&
+            DEMO_STAFF_ROOM_CARDS.map((card) => (
+              <StaffRoomCard key={card.id} card={card} width={cardWidth} />
+            ))}
         </View>
       </ScrollView>
     </View>
@@ -109,31 +131,17 @@ const styles = StyleSheet.create({
   },
   header: {
     height: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 16,
   },
-  greetingWrap: {
-    flex: 1,
-    height: 52,
-    justifyContent: 'center',
-  },
-  greetingBox: {
-    height: 32,
-    justifyContent: 'center',
-  },
-  greetingText: {
+  title: {
     fontSize: 24,
     lineHeight: 32,
     color: '#1F1E1C',
     fontFamily: 'Montserrat_700Bold',
     includeFontPadding: false,
   },
-  subGreetingBox: {
-    height: 16,
-    justifyContent: 'center',
-  },
-  subGreetingText: {
+  subtitle: {
     fontSize: 12,
     lineHeight: 16,
     color: '#8A8880',
@@ -146,191 +154,146 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 24,
   },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: GRID_GAP,
+  },
   card: {
-    width: 376,
     height: 280,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
+    borderWidth: 2,
+    borderColor: 'transparent',
     paddingHorizontal: 20,
     paddingTop: 20,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
   },
-  cardTopBox: {
-    width: 336,
+  cardLiveNow: {
+    borderColor: '#1F1E1C',
+  },
+  cardHeader: {
     height: 48,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    overflow: 'visible',
   },
-  cardTopInner: {
-    height: 48,
-    justifyContent: 'center',
+  cardHeaderLeft: {
+    flex: 1,
+    marginRight: 8,
   },
-  cardTopRight: {
-    width: 96,
-    height: 28,
-    backgroundColor: '#FBF2DF',
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardTopRightTextBox: {
-    height: 28,
-    paddingHorizontal: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cardTopRightText: {
-    fontSize: 10,
-    lineHeight: 14,
-    color: '#87590A',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-    textAlign: 'center',
-  },
-  cardTopGreen: {
-    height: 28,
-    justifyContent: 'center',
-  },
-  cardTopGreenText: {
+  classTitle: {
     fontSize: 20,
     lineHeight: 28,
     color: '#1F1E1C',
     fontFamily: 'Montserrat_700Bold',
     includeFontPadding: false,
   },
-  cardTopBlue: {
-    height: 20,
-    justifyContent: 'center',
-  },
-  cardTopBlueText: {
+  studentCount: {
     fontSize: 14,
     lineHeight: 20,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  cardMiddleBox: {
-    width: 336,
+  statusBadge: {
+    width: 96,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  statusText: {
+    fontSize: 10,
+    lineHeight: 14,
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+    textAlign: 'center',
+  },
+  scheduleBlock: {
     height: 80,
     justifyContent: 'flex-end',
   },
-  cardMiddleInner: {
-    width: 336,
-    height: 64,
-  },
-  cardMiddleRow1: {
-    width: 336,
-    height: 16,
-    justifyContent: 'center',
-  },
-  cardMiddleNextText: {
+  nextLabel: {
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
-  cardMiddleRow2: {
-    width: 336,
-    height: 28,
-    justifyContent: 'center',
-  },
-  cardMiddleTimeText: {
+  scheduleLabel: {
     fontSize: 16,
     lineHeight: 28,
     color: '#1F1E1C',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
-  cardMiddleRow3: {
-    width: 336,
-    height: 20,
-    justifyContent: 'center',
-  },
-  cardMiddleLectureText: {
+  lectureTitle: {
     fontSize: 14,
     lineHeight: 20,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  cardBottomBox: {
-    width: 336,
+  progressBlock: {
     height: 44,
     justifyContent: 'flex-end',
   },
-  cardBottomInner: {
-    width: 336,
-    height: 28,
-    justifyContent: 'space-between',
-  },
-  cardBottomTop: {
-    width: 336,
-    height: 16,
-    justifyContent: 'center',
-  },
-  cardBottomLabel: {
-    width: 336,
+  progressLabelRow: {
     height: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 6,
   },
-  cardBottomCount: {
-    height: 16,
-    justifyContent: 'center',
-  },
-  cardBottomLabelText: {
+  progressLabel: {
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  cardBottomBar: {
-    width: 336,
+  progressTrack: {
     height: 6,
     borderRadius: 3,
     backgroundColor: '#E4E1D9',
     overflow: 'hidden',
   },
-  cardBottomBarFill: {
+  progressFill: {
     height: 6,
     borderRadius: 3,
     backgroundColor: '#1F1E1C',
   },
-  cardFooterBox: {
-    width: 336,
+  ctaButton: {
+    alignSelf: 'flex-end',
+    minWidth: 104,
     height: 40,
     marginTop: 24,
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
-  cardFooterAction: {
-    width: 104,
-    height: 40,
-    borderWidth: 1,
-    borderColor: '#1F1E1C',
+    paddingHorizontal: 10,
+    backgroundColor: '#1F1E1C',
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardFooterActionPressed: {
-    backgroundColor: '#F1EFEA',
+  ctaButtonPressed: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#1F1E1C',
   },
-  cardFooterActionInner: {
-    width: 84,
-    height: 17,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cardFooterActionText: {
+  ctaText: {
     fontSize: 12,
     lineHeight: 17,
-    color: '#1F1E1C',
+    color: '#FFFFFF',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
+  },
+  ctaTextPressed: {
+    color: '#1F1E1C',
   },
 });
 
