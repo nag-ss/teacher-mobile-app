@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import Sidebar from './Sidebar';
 import Home from '../home';
-import Classes from '../classes';
+import Classes from '../staffroom';
 import Analytics from '../analytics';
 import Profile from '../profile';
 import Logout from '../logout';

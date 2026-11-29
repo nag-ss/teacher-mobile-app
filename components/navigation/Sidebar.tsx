@@ -49,7 +49,7 @@ const CustomDrawerContent = () => {
         <View style={[styles.submenuContent, pathname == '/Classes' ? styles.selectedMenu : {}]}>
             <Image  style={[styles.iconStyle, {width: 30, height: 30}]} source={require('../../assets/images/ss/classes-menu.png')} />
             <Text style={styles.menuText}>
-            {'Classes'}
+            {'Staff Room'}
             </Text>
         </View>
       </TouchableOpacity>

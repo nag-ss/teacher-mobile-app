@@ -8,7 +8,7 @@ import { DrawerTabBarIcon, DrawerTabBarIconCustom, DrawerTabBarLogoIcon } from '
 import { MaterialIcons } from '@expo/vector-icons';
 import CustomDrawerContent from '@/components/navigation/Sidebar';
 import Analytics from '../analytics';
-import Classes from '../classes';
+import Classes from '../staffroom';
 import Profile from '../profile';
 import Logout from '../logout';
 import LiveMonitoring from '../live-monitoring';
