@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
 
 const StaffRoom = () => {
-  const dateLabel = `· ${moment().format('ddd D MMM')}`;
+  const dateLabel = `${moment().format('ddd D MMM')}`;
 
   return (
     <View style={styles.header}>

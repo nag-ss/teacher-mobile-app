@@ -2,10 +2,15 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
-import { useSidebarResponsive } from '@/hooks/responsive/sidebarResponsive';
-import { useHomeResponsive } from '@/hooks/responsive/homeResponsive';
 
 const LOGO_MARGIN_TOP = 8;
+const LOGO_SIZE = 48;
+const MENU_ITEM_WIDTH = 88;
+const AVATAR_SIZE = 48;
+const SIDEBAR_WIDTH = 104;
+const HOME_PADDING = 24;
+const HOME_HEADER_HEIGHT = 56;
+const HOME_HEADER_MARGIN_BOTTOM = 16;
 
 const menuItems = [
   { icon: 'sidebarHome', label: 'Home', route: 'Home' },
@@ -31,20 +36,16 @@ const Sidebar = ({
   currentRoute = 'Home',
   onLogoutPress,
 }: SidebarProps) => {
-  const layout = useSidebarResponsive();
-  const home = useHomeResponsive();
   const { user } = useSelector((state: any) => state.user);
   const initials = getInitials(user?.first_name, user?.last_name);
 
   const isActive = (route: string) =>
     currentRoute === route || (currentRoute === 'live-monitoring' && route === 'Home');
 
-  // Live card top = home.paddingTop + header + gap under header.
-  // Match Home tab top: paddingTop + logo block + menuMarginTop.
-  const logoBoxHeight = layout.logoSize + 4;
+  const logoBoxHeight = LOGO_SIZE + 4;
   const menuMarginTop = Math.max(
     0,
-    home.headerHeight + home.topActionsMarginBottom - LOGO_MARGIN_TOP - logoBoxHeight
+    HOME_HEADER_HEIGHT + HOME_HEADER_MARGIN_BOTTOM - LOGO_MARGIN_TOP - logoBoxHeight
   );
 
   return (
@@ -52,18 +53,18 @@ const Sidebar = ({
       style={[
         styles.sidebar,
         {
-          width: layout.width,
-          paddingTop: home.paddingTop,
-          paddingBottom: home.paddingBottom,
+          width: SIDEBAR_WIDTH,
+          paddingTop: HOME_PADDING,
+          paddingBottom: HOME_PADDING,
         },
       ]}
     >
-      <View style={[styles.topBox, { width: layout.menuItemWidth }]}>
+      <View style={[styles.topBox, { width: MENU_ITEM_WIDTH }]}>
         <View
           style={[
             styles.logoBox,
             {
-              width: layout.logoSize + 20,
+              width: LOGO_SIZE + 20,
               height: logoBoxHeight,
               marginTop: LOGO_MARGIN_TOP,
             },
@@ -72,20 +73,20 @@ const Sidebar = ({
           <View
             style={[
               styles.logoInner,
-              { width: layout.logoSize, height: layout.logoSize },
+              { width: LOGO_SIZE, height: LOGO_SIZE },
             ]}
           >
             <SvgLoader
               svgFilePath="sidebarLogo"
-              width={Math.round(layout.logoSize * 0.83)}
-              height={Math.round(layout.logoSize * 0.83)}
+              width={Math.round(LOGO_SIZE * 0.83)}
+              height={Math.round(LOGO_SIZE * 0.83)}
             />
           </View>
         </View>
         <View
           style={[
             styles.menuBox,
-            { width: layout.menuItemWidth, marginTop: menuMarginTop },
+            { width: MENU_ITEM_WIDTH, marginTop: menuMarginTop },
           ]}
         >
           {menuItems.map((item) => {
@@ -97,8 +98,8 @@ const Sidebar = ({
                 style={[
                   styles.menuItem,
                   {
-                    width: layout.menuItemWidth,
-                    height: layout.showLabels ? 56 : 44,
+                    width: MENU_ITEM_WIDTH,
+                    height: 56,
                   },
                   active && styles.menuItemActive,
                 ]}
@@ -111,16 +112,14 @@ const Sidebar = ({
                   height={20}
                   color={active ? '#FFFFFF' : '#8A8880'}
                 />
-                {layout.showLabels ? (
-                  <View style={styles.menuLabelBox}>
-                    <Text
-                      style={[styles.menuLabel, active && styles.menuLabelActive]}
-                      numberOfLines={1}
-                    >
-                      {item.label}
-                    </Text>
-                  </View>
-                ) : null}
+                <View style={styles.menuLabelBox}>
+                  <Text
+                    style={[styles.menuLabel, active && styles.menuLabelActive]}
+                    numberOfLines={1}
+                  >
+                    {item.label}
+                  </Text>
+                </View>
               </TouchableOpacity>
             );
           })}
@@ -129,9 +128,9 @@ const Sidebar = ({
             style={[
               styles.avatar,
               {
-                width: layout.avatarSize,
-                height: layout.avatarSize,
-                borderRadius: layout.avatarSize / 2,
+                width: AVATAR_SIZE,
+                height: AVATAR_SIZE,
+                borderRadius: AVATAR_SIZE / 2,
               },
             ]}
           >
@@ -146,8 +145,8 @@ const Sidebar = ({
         style={[
           styles.logoutButton,
           {
-            width: layout.menuItemWidth,
-            height: layout.showLabels ? 56 : 44,
+            width: MENU_ITEM_WIDTH,
+            height: 56,
           },
         ]}
         onPress={() => onLogoutPress?.()}
@@ -157,11 +156,9 @@ const Sidebar = ({
         <View style={styles.logoutIconBox}>
           <SvgLoader svgFilePath="sidebarLogout" width={20} height={20} />
         </View>
-        {layout.showLabels ? (
-          <Text style={styles.logoutLabel} numberOfLines={1}>
-            Log Out
-          </Text>
-        ) : null}
+        <Text style={styles.logoutLabel} numberOfLines={1}>
+          Log Out
+        </Text>
       </TouchableOpacity>
     </View>
   );
