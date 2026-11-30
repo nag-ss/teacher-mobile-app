@@ -8,7 +8,7 @@ import { getLiveClass, getScheduleClasses, setUnAuth } from '@/store/classSlice'
 import moment from 'moment';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { setClassId, setSelectedTask } from '@/store/liveMonitoringSlice';
-import { logout } from '@/store/authSlice';
+import { userLogout } from '@/store/authSlice';
 
 function useIntervalApi(callback: () => void, delay: number) {
   const savedCallback = useRef<() => void>();
@@ -91,7 +91,7 @@ const LiveSessionCard = () => {
     // console.log("unAuthorised", unAuthorised)
     if(unAuthorised) {
       dispatch(setUnAuth())
-      dispatch(logout())
+      dispatch(userLogout())
     }
   }, [unAuthorised])
 

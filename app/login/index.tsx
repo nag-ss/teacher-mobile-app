@@ -15,8 +15,7 @@ const Login = () => {
 
     const loginAction = async () => {
         const loginReqObj: any = {
-            grant_type: 'password',
-            username,
+            username_or_email: username,
             password
         }
         await dispatch(userLogin(loginReqObj))
