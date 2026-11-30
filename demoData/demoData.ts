@@ -484,38 +484,32 @@ export const STAFF_ROOM_STATE_META: Record<
   StaffRoomCardState,
   {
     statusLabel: string;
-    ctaLabel: string;
     badgeBackground: string;
     badgeTextColor: string;
   }
 > = {
   unpreped: {
     statusLabel: 'Unpreped',
-    ctaLabel: 'Prep Class',
     badgeBackground: '#FBF2DF',
     badgeTextColor: '#87590A',
   },
   preped: {
     statusLabel: 'Preped',
-    ctaLabel: 'Edit plan',
     badgeBackground: '#E8F0FC',
     badgeTextColor: '#1E4FA6',
   },
   live_now: {
     statusLabel: 'Live now',
-    ctaLabel: 'Open class',
     badgeBackground: '#1F1E1C',
     badgeTextColor: '#FFFFFF',
   },
   reflect: {
     statusLabel: 'Reflect',
-    ctaLabel: 'Reflect',
     badgeBackground: '#FBF2DF',
     badgeTextColor: '#87590A',
   },
   check_again: {
     statusLabel: 'Check again',
-    ctaLabel: 'Check again',
     badgeBackground: '#FBF2DF',
     badgeTextColor: '#87590A',
   },

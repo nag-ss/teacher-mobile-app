@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import moment from 'moment';
 import {
   DEMO_STAFF_ROOM_CARDS,
@@ -7,8 +7,9 @@ import {
   type StaffRoomCardDemo,
 } from '@/demoData/demoData';
 
-const GRID_GAP = 22;
+const GRID_GAP = 16;
 const COLUMNS = 3;
+const CARD_HEIGHT = 196;
 
 const StaffRoomCard = ({
   card,
@@ -24,67 +25,47 @@ const StaffRoomCard = ({
       : 0;
 
   return (
-    <View
-      style={[
-        styles.card,
-        { width },
-        card.state === 'live_now' && styles.cardLiveNow,
-      ]}
-    >
-      <View style={styles.cardHeader}>
-        <View style={styles.cardHeaderLeft}>
-          <Text style={styles.classTitle}>{card.classTitle}</Text>
-          <Text style={styles.studentCount}>{card.studentCountLabel}</Text>
-        </View>
-        <View
-          style={[
-            styles.statusBadge,
-            { backgroundColor: meta.badgeBackground },
-          ]}
-        >
-          <Text style={[styles.statusText, { color: meta.badgeTextColor }]}>
-            {meta.statusLabel}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.scheduleBlock}>
-        <Text style={styles.nextLabel}>
-          {card.state === 'live_now' ? 'NOW' : 'NEXT'}
-        </Text>
-        <Text style={styles.scheduleLabel}>{card.scheduleLabel}</Text>
-        <Text style={styles.lectureTitle}>{card.lectureTitle}</Text>
-      </View>
-
-      <View style={styles.progressBlock}>
-        <View style={styles.progressLabelRow}>
-          <Text style={styles.progressLabel}>{card.topic}</Text>
-          <Text style={styles.progressLabel}>
-            {card.completed} of {card.total}
-          </Text>
-        </View>
-        <View style={styles.progressTrack}>
+    <View style={[styles.card, { width }]}>
+      {card.state === 'live_now' ? <View style={styles.cardLiveBorder} /> : null}
+      <View style={styles.cardBody}>
+        <View style={styles.cardHeader}>
+          <View style={styles.cardHeaderLeft}>
+            <Text style={styles.classTitle}>{card.classTitle}</Text>
+            <Text style={styles.studentCount}>{card.studentCountLabel}</Text>
+          </View>
           <View
-            style={[styles.progressFill, { width: `${progress * 100}%` }]}
-          />
+            style={[
+              styles.statusBadge,
+              { backgroundColor: meta.badgeBackground },
+            ]}
+          >
+            <Text style={[styles.statusText, { color: meta.badgeTextColor }]}>
+              {meta.statusLabel}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.scheduleBlock}>
+          <Text style={styles.scheduleLabel}>{card.scheduleLabel}</Text>
+          <Text style={styles.lectureTitle}>{card.lectureTitle}</Text>
+        </View>
+
+        <View style={styles.progressBlock}>
+          <View style={styles.progressLabelRow}>
+            <Text style={styles.progressLabel} numberOfLines={1}>
+              {card.topic}
+            </Text>
+            <Text style={styles.progressCount} numberOfLines={1}>
+              {card.completed} of {card.total}
+            </Text>
+          </View>
+          <View style={styles.progressTrack}>
+            <View
+              style={[styles.progressFill, { width: `${progress * 100}%` }]}
+            />
+          </View>
         </View>
       </View>
-
-      <Pressable
-        style={({ pressed }) => [
-          styles.ctaButton,
-          pressed && styles.ctaButtonPressed,
-        ]}
-        onPress={() => {}}
-      >
-        {({ pressed }) => (
-          <Text
-            style={[styles.ctaText, pressed && styles.ctaTextPressed]}
-          >
-            {meta.ctaLabel}
-          </Text>
-        )}
-      </Pressable>
     </View>
   );
 };
@@ -108,6 +89,9 @@ const StaffRoom = () => {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        bounces={false}
+        alwaysBounceVertical={false}
+        overScrollMode="never"
       >
         <View
           style={styles.grid}
@@ -152,7 +136,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 24,
+    flexGrow: 1,
   },
   grid: {
     flexDirection: 'row',
@@ -160,24 +144,31 @@ const styles = StyleSheet.create({
     gap: GRID_GAP,
   },
   card: {
-    height: 280,
+    height: CARD_HEIGHT,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 1,
   },
-  cardLiveNow: {
+  cardLiveBorder: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 16,
+    borderWidth: 2,
     borderColor: '#1F1E1C',
+    zIndex: 1,
+  },
+  cardBody: {
+    flex: 1,
+    padding: 20,
+    justifyContent: 'space-between',
   },
   cardHeader: {
     height: 48,
+    flexShrink: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
@@ -216,15 +207,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scheduleBlock: {
-    height: 80,
+    height: 60,
+    flexShrink: 0,
     justifyContent: 'flex-end',
-  },
-  nextLabel: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#6F6C66',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
   },
   scheduleLabel: {
     fontSize: 16,
@@ -241,17 +226,27 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   progressBlock: {
-    height: 44,
+    height: 48,
+    flexShrink: 0,
     justifyContent: 'flex-end',
   },
   progressLabelRow: {
-    height: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     marginBottom: 6,
   },
   progressLabel: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  progressCount: {
+    flexShrink: 0,
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
@@ -268,32 +263,6 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: '#1F1E1C',
-  },
-  ctaButton: {
-    alignSelf: 'flex-end',
-    minWidth: 104,
-    height: 40,
-    marginTop: 24,
-    paddingHorizontal: 10,
-    backgroundColor: '#1F1E1C',
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ctaButtonPressed: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#1F1E1C',
-  },
-  ctaText: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: '#FFFFFF',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-  },
-  ctaTextPressed: {
-    color: '#1F1E1C',
   },
 });
 
