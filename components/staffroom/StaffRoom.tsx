@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import moment from 'moment';
 import {
   DEMO_STAFF_ROOM_CARDS,
   STAFF_ROOM_STATE_META,
   type StaffRoomCardDemo,
-} from '@/demoData/demoData';
+} from '@/demoData/staffRoomDemoData';
 
-const GRID_GAP = 16;
+const COLUMN_GAP = 16;
 const COLUMNS = 3;
 const CARD_HEIGHT = 196;
 
@@ -26,7 +26,6 @@ const StaffRoomCard = ({
 
   return (
     <View style={[styles.card, { width }]}>
-      {card.state === 'live_now' ? <View style={styles.cardLiveBorder} /> : null}
       <View style={styles.cardBody}>
         <View style={styles.cardHeader}>
           <View style={styles.cardHeaderLeft}>
@@ -55,7 +54,7 @@ const StaffRoomCard = ({
             <Text style={styles.progressLabel} numberOfLines={1}>
               {card.topic}
             </Text>
-            <Text style={styles.progressCount} numberOfLines={1}>
+            <Text style={styles.progressLabel} numberOfLines={1}>
               {card.completed} of {card.total}
             </Text>
           </View>
@@ -66,6 +65,7 @@ const StaffRoomCard = ({
           </View>
         </View>
       </View>
+      {card.state === 'live_now' ? <View style={styles.cardLiveBorder} /> : null}
     </View>
   );
 };
@@ -75,7 +75,7 @@ const StaffRoom = () => {
   const [gridWidth, setGridWidth] = useState(0);
   const cardWidth =
     gridWidth > 0
-      ? (gridWidth - GRID_GAP * (COLUMNS - 1)) / COLUMNS
+      ? (gridWidth - COLUMN_GAP * (COLUMNS - 1)) / COLUMNS
       : 0;
 
   return (
@@ -85,24 +85,15 @@ const StaffRoom = () => {
         <Text style={styles.subtitle}>{dateLabel}</Text>
       </View>
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-        alwaysBounceVertical={false}
-        overScrollMode="never"
+      <View
+        style={styles.grid}
+        onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
       >
-        <View
-          style={styles.grid}
-          onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
-        >
-          {cardWidth > 0 &&
-            DEMO_STAFF_ROOM_CARDS.map((card) => (
-              <StaffRoomCard key={card.id} card={card} width={cardWidth} />
-            ))}
-        </View>
-      </ScrollView>
+        {cardWidth > 0 &&
+          DEMO_STAFF_ROOM_CARDS.map((card) => (
+            <StaffRoomCard key={card.id} card={card} width={cardWidth} />
+          ))}
+      </View>
     </View>
   );
 };
@@ -132,16 +123,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
   grid: {
+    flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: GRID_GAP,
+    columnGap: COLUMN_GAP,
+    alignContent: 'space-between',
   },
   card: {
     height: CARD_HEIGHT,
@@ -159,7 +146,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2,
     borderColor: '#1F1E1C',
-    zIndex: 1,
   },
   cardBody: {
     flex: 1,
@@ -168,25 +154,26 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     height: 48,
-    flexShrink: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
   cardHeaderLeft: {
     flex: 1,
+    height: 48,
     marginRight: 8,
+    justifyContent: 'space-between',
   },
   classTitle: {
     fontSize: 20,
-    lineHeight: 28,
+    lineHeight: 20,
     color: '#1F1E1C',
     fontFamily: 'Montserrat_700Bold',
     includeFontPadding: false,
   },
   studentCount: {
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 14,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
@@ -208,7 +195,6 @@ const styles = StyleSheet.create({
   },
   scheduleBlock: {
     height: 60,
-    flexShrink: 0,
     justifyContent: 'flex-end',
   },
   scheduleLabel: {
@@ -227,7 +213,6 @@ const styles = StyleSheet.create({
   },
   progressBlock: {
     height: 48,
-    flexShrink: 0,
     justifyContent: 'flex-end',
   },
   progressLabelRow: {
@@ -238,15 +223,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   progressLabel: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
-  },
-  progressCount: {
-    flexShrink: 0,
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
