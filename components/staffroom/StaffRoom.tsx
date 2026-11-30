@@ -25,11 +25,7 @@ const StaffRoomCard = ({
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        card.state === 'live_now' && styles.cardLive,
-        pressed && styles.cardPressed,
-      ]}
+      style={[styles.card, card.state === 'live_now' && styles.cardLive]}
     >
       <View style={styles.cardBody}>
         <View style={styles.cardHeader}>
@@ -153,9 +149,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     overflow: 'hidden',
-  },
-  cardPressed: {
-    backgroundColor: '#F1EFEA',
   },
   cardLive: {
     borderWidth: 2,
