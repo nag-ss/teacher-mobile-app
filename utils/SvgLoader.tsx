@@ -33,6 +33,8 @@ const svgAssets = {
   sidebarCalendar: require('../assets/beta_images/calender.svg'),
   sidebarLogout: require('../assets/beta_images/sidebar_logout.svg'),
   notificationLeftArrow: require('../assets/beta_images/notification_left_arrow.svg'),
+  classDetailBackArrow: require('../assets/beta_images/class_detail_back_arrow.svg'),
+  classDetailDownArrow: require('../assets/beta_images/class_detail_down_arrow.svg'),
   notificationRightArrow: require('../assets/beta_images/notification_right_arrow.svg'),
   notificationActive: require('../assets/beta_images/active_notification.svg'),
   notificationInactive: require('../assets/beta_images/inactive_notification.svg'),

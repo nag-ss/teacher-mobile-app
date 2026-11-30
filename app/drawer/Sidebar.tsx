@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 
 // Align with ClassDetail white box: centered in 56px header → (56-48)/2 = 4
-const LOGO_MARGIN_TOP = 4;
+const LOGO_MARGIN_TOP = 6;
 const LOGO_SIZE = 48;
 const MENU_ITEM_WIDTH = 88;
 const AVATAR_SIZE = 48;
