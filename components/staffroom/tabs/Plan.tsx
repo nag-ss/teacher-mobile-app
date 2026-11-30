@@ -8,9 +8,7 @@ const Plan = () => (
 );
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   text: {
     fontSize: 24,
     color: '#1F1E1C',

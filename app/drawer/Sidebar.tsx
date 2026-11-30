@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 
-// Align with ClassDetail white box: centered in 56px header → (56-48)/2 = 4
 const LOGO_MARGIN_TOP = 6;
 const LOGO_SIZE = 48;
 const MENU_ITEM_WIDTH = 88;
@@ -41,7 +40,9 @@ const Sidebar = ({
   const initials = getInitials(user?.first_name, user?.last_name);
 
   const isActive = (route: string) =>
-    currentRoute === route || (currentRoute === 'live-monitoring' && route === 'Home');
+    currentRoute === route ||
+    (currentRoute === 'live-monitoring' && route === 'Home') ||
+    (currentRoute === 'class-detail' && route === 'Classes');
 
   const logoBoxHeight = LOGO_SIZE;
   const menuMarginTop = Math.max(
