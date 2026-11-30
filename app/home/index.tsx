@@ -106,20 +106,21 @@ const styles = StyleSheet.create({
     minHeight: 56,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     alignSelf: 'stretch',
     marginBottom: 16,
   },
   greetingWrap: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
   greetingBox: {
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'center',
     gap: 12,
   },
   headerAction: {

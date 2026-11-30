@@ -3,7 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 
-const LOGO_MARGIN_TOP = 8;
+// Align with ClassDetail white box: centered in 56px header → (56-48)/2 = 4
+const LOGO_MARGIN_TOP = 4;
 const LOGO_SIZE = 48;
 const MENU_ITEM_WIDTH = 88;
 const AVATAR_SIZE = 48;
@@ -42,7 +43,7 @@ const Sidebar = ({
   const isActive = (route: string) =>
     currentRoute === route || (currentRoute === 'live-monitoring' && route === 'Home');
 
-  const logoBoxHeight = LOGO_SIZE + 4;
+  const logoBoxHeight = LOGO_SIZE;
   const menuMarginTop = Math.max(
     0,
     HOME_HEADER_HEIGHT + HOME_HEADER_MARGIN_BOTTOM - LOGO_MARGIN_TOP - logoBoxHeight
@@ -78,8 +79,8 @@ const Sidebar = ({
           >
             <SvgLoader
               svgFilePath="sidebarLogo"
-              width={Math.round(LOGO_SIZE * 0.83)}
-              height={Math.round(LOGO_SIZE * 0.83)}
+              width={LOGO_SIZE}
+              height={LOGO_SIZE}
             />
           </View>
         </View>

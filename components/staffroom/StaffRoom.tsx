@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   header: {
     height: 56,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     marginBottom: 16,
   },
   title: {
