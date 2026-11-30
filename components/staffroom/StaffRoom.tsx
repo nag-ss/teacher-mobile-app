@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import moment from 'moment';
+import { useNavigation } from '@react-navigation/native';
 import {
   DEMO_STAFF_ROOM_CARDS,
   STAFF_ROOM_STATE_META,
@@ -12,11 +13,24 @@ const CARD_HEIGHT = 196;
 const COLUMNS = 3;
 const CARD_GAP = 16;
 
-const StaffRoomCard = ({ card }: { card: StaffRoomCardDemo }) => {
+const StaffRoomCard = ({
+  card,
+  onPress,
+}: {
+  card: StaffRoomCardDemo;
+  onPress: () => void;
+}) => {
   const meta = STAFF_ROOM_STATE_META[card.state];
 
   return (
-    <View style={[styles.card, card.state === 'live_now' && styles.cardLive]}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        card.state === 'live_now' && styles.cardLive,
+        pressed && styles.cardPressed,
+      ]}
+    >
       <View style={styles.cardBody}>
         <View style={styles.cardHeader}>
           <View style={styles.cardHeaderLeft}>
@@ -59,33 +73,42 @@ const StaffRoomCard = ({ card }: { card: StaffRoomCardDemo }) => {
           </View>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
-const StaffRoom = () => (
-  <View style={styles.screen}>
-    <View style={styles.header}>
-      <Text style={styles.title}>Staff Room</Text>
-      <Text style={styles.subtitle}>{moment().format('ddd D MMM')}</Text>
-    </View>
+const StaffRoom = () => {
+  const navigation = useNavigation<any>();
 
-    <FlatList
-      data={DEMO_STAFF_ROOM_CARDS}
-      numColumns={COLUMNS}
-      keyExtractor={(item) => item.id}
-      style={styles.grid}
-      contentContainerStyle={styles.gridContent}
-      columnWrapperStyle={styles.row}
-      showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <View style={styles.cardSlot}>
-          <StaffRoomCard card={item} />
-        </View>
-      )}
-    />
-  </View>
-);
+  return (
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Staff Room</Text>
+        <Text style={styles.subtitle}>{moment().format('ddd D MMM')}</Text>
+      </View>
+
+      <FlatList
+        data={DEMO_STAFF_ROOM_CARDS}
+        numColumns={COLUMNS}
+        keyExtractor={(item) => item.id}
+        style={styles.grid}
+        contentContainerStyle={styles.gridContent}
+        columnWrapperStyle={styles.row}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <View style={styles.cardSlot}>
+            <StaffRoomCard
+              card={item}
+              onPress={() =>
+                navigation.navigate('class-detail', { cardId: item.id })
+              }
+            />
+          </View>
+        )}
+      />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   screen: {
@@ -130,6 +153,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     overflow: 'hidden',
+  },
+  cardPressed: {
+    backgroundColor: '#F1EFEA',
   },
   cardLive: {
     borderWidth: 2,

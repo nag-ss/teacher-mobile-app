@@ -8,6 +8,7 @@ import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/
 import Sidebar from './Sidebar';
 import Home from '../home';
 import Classes from '../staffroom';
+import ClassDetail from '../class-detail';
 import Analytics from '../analytics';
 import Profile from '../profile';
 import Logout from '../logout';
@@ -53,6 +54,7 @@ export default function App() {
             >
               <Stack.Screen name="Home" component={Home} />
               <Stack.Screen name="Classes" component={Classes} />
+              <Stack.Screen name="class-detail" component={ClassDetail} />
               <Stack.Screen name="Calendar" component={Calendar} />
               <Stack.Screen name="Analytics" component={Analytics} />
               <Stack.Screen name="Profile" component={Profile} />
