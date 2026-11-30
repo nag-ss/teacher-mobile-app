@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   header: {
-    height: 56,
+    minHeight: 56,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -112,11 +112,9 @@ const styles = StyleSheet.create({
   },
   greetingWrap: {
     flex: 1,
-    height: 52,
     justifyContent: 'center',
   },
   greetingBox: {
-    height: 32,
     justifyContent: 'center',
   },
   headerRight: {
@@ -149,12 +147,11 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   subGreetingBox: {
-    height: 16,
     justifyContent: 'center',
   },
   subGreetingText: {
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 18,
     color: '#8A8880',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,

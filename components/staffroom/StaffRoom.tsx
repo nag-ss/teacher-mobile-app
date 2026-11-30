@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import moment from 'moment';
 import {
   DEMO_STAFF_ROOM_CARDS,
@@ -7,25 +7,16 @@ import {
   type StaffRoomCardDemo,
 } from '@/demoData/staffRoomDemoData';
 
-const COLUMN_GAP = 16;
-const COLUMNS = 3;
+const CARD_WIDTH = 376;
 const CARD_HEIGHT = 196;
+const COLUMNS = 3;
+const CARD_GAP = 16;
 
-const StaffRoomCard = ({
-  card,
-  width,
-}: {
-  card: StaffRoomCardDemo;
-  width: number;
-}) => {
+const StaffRoomCard = ({ card }: { card: StaffRoomCardDemo }) => {
   const meta = STAFF_ROOM_STATE_META[card.state];
-  const progress =
-    card.total > 0
-      ? Math.min(Math.max(card.completed / card.total, 0), 1)
-      : 0;
 
   return (
-    <View style={[styles.card, { width }]}>
+    <View style={[styles.card, card.state === 'live_now' && styles.cardLive]}>
       <View style={styles.cardBody}>
         <View style={styles.cardHeader}>
           <View style={styles.cardHeaderLeft}>
@@ -60,43 +51,41 @@ const StaffRoomCard = ({
           </View>
           <View style={styles.progressTrack}>
             <View
-              style={[styles.progressFill, { width: `${progress * 100}%` }]}
+              style={[
+                styles.progressFill,
+                { width: `${(card.completed / card.total) * 100}%` },
+              ]}
             />
           </View>
         </View>
       </View>
-      {card.state === 'live_now' ? <View style={styles.cardLiveBorder} /> : null}
     </View>
   );
 };
 
-const StaffRoom = () => {
-  const dateLabel = moment().format('ddd D MMM');
-  const [gridWidth, setGridWidth] = useState(0);
-  const cardWidth =
-    gridWidth > 0
-      ? (gridWidth - COLUMN_GAP * (COLUMNS - 1)) / COLUMNS
-      : 0;
-
-  return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Staff Room</Text>
-        <Text style={styles.subtitle}>{dateLabel}</Text>
-      </View>
-
-      <View
-        style={styles.grid}
-        onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
-      >
-        {cardWidth > 0 &&
-          DEMO_STAFF_ROOM_CARDS.map((card) => (
-            <StaffRoomCard key={card.id} card={card} width={cardWidth} />
-          ))}
-      </View>
+const StaffRoom = () => (
+  <View style={styles.screen}>
+    <View style={styles.header}>
+      <Text style={styles.title}>Staff Room</Text>
+      <Text style={styles.subtitle}>{moment().format('ddd D MMM')}</Text>
     </View>
-  );
-};
+
+    <FlatList
+      data={DEMO_STAFF_ROOM_CARDS}
+      numColumns={COLUMNS}
+      keyExtractor={(item) => item.id}
+      style={styles.grid}
+      contentContainerStyle={styles.gridContent}
+      columnWrapperStyle={styles.row}
+      showsVerticalScrollIndicator={false}
+      renderItem={({ item }) => (
+        <View style={styles.cardSlot}>
+          <StaffRoomCard card={item} />
+        </View>
+      )}
+    />
+  </View>
+);
 
 const styles = StyleSheet.create({
   screen: {
@@ -125,25 +114,24 @@ const styles = StyleSheet.create({
   },
   grid: {
     flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: COLUMN_GAP,
-    alignContent: 'space-between',
+  },
+  gridContent: {
+    gap: CARD_GAP,
+  },
+  row: {
+    gap: CARD_GAP,
+  },
+  cardSlot: {
+    width: CARD_WIDTH,
   },
   card: {
+    width: CARD_WIDTH,
     height: CARD_HEIGHT,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
   },
-  cardLiveBorder: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 16,
+  cardLive: {
     borderWidth: 2,
     borderColor: '#1F1E1C',
   },
