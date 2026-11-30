@@ -1,5 +1,5 @@
 import LogoutConfirmModal from '@/components/Modals/LogoutConfirmModal';
-import { logout } from '@/store/authSlice';
+import { userLogout } from '@/store/authSlice';
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
@@ -20,7 +20,7 @@ const Logout = () => {
             navigation.navigate('Home');
           }
         }}
-        onConfirm={() => dispatch(logout())}
+        onConfirm={() => dispatch(userLogout())}
       />
     </View>
   );

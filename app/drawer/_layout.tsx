@@ -1,5 +1,5 @@
 import LogoutConfirmModal from '@/components/Modals/LogoutConfirmModal';
-import { logout } from '@/store/authSlice';
+import { userLogout } from '@/store/authSlice';
 import { closeNotifications } from '@/utils/notificationEvents';
 import React, { useState } from 'react';
 import { View, StyleSheet, SafeAreaView } from 'react-native';
@@ -72,7 +72,7 @@ export default function App() {
             onCancel={() => setShowLogoutModal(false)}
             onConfirm={() => {
               setShowLogoutModal(false);
-              dispatch(logout());
+              dispatch(userLogout());
             }}
           />
         </View>

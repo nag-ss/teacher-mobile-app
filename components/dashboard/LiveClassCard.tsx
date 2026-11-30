@@ -5,7 +5,7 @@ import { getLiveClass, getScheduleClasses, setUnAuth } from '@/store/classSlice'
 import moment from 'moment';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { setClassId, setSelectedTask } from '@/store/liveMonitoringSlice';
-import { logout } from '@/store/authSlice';
+import { userLogout } from '@/store/authSlice';
 import SvgLoader from '@/utils/SvgLoader';
 import ClassPrep from './ClassPrep';
 import { getGradeLabel } from '@/utils/grade';
@@ -189,7 +189,7 @@ const LiveSessionCard = ({ selectedDate }: { selectedDate?: string }) => {
   useEffect(() => {
     if (unAuthorised) {
       dispatch(setUnAuth());
-      dispatch(logout());
+      dispatch(userLogout());
     }
   }, [unAuthorised, dispatch]);
 

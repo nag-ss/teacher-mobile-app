@@ -35,6 +35,28 @@ export const userLogin = createAsyncThunk<any>('auth/userLogin', async (user, th
   console.log(user)
     return handleAuthApiCall(authService.login, user, thunkAPI);
 });
+
+export const userLogout = createAsyncThunk('auth/userLogout', async () => {
+  try {
+    const userToken = await AsyncStorage.getItem('userToken');
+    if (userToken) {
+      await authService.logout(userToken);
+    }
+  } catch (_) {
+    // Still clear local session even if revoke fails
+  }
+});
+
+const clearLocalAuth = (state: any) => {
+  state.user = null;
+  state.isAuthenticated = false;
+  state.userToken = null;
+  state.mobileNumber = null;
+  state.error = null;
+  AsyncStorage.removeItem('user');
+  AsyncStorage.removeItem('userToken');
+  AsyncStorage.removeItem('userRefreshToken');
+};
   
 const userSlice = createSlice({
     name: 'user',
@@ -51,14 +73,7 @@ const userSlice = createSlice({
     },
     reducers: {
       logout: (state) => {
-        console.log("calling login dis .....")
-        state.user = null;
-        state.isAuthenticated = false;
-        state.userToken = null;
-        state.mobileNumber = null;
-        AsyncStorage.removeItem('user');
-        AsyncStorage.removeItem('userToken');
-        state.error = null;
+        clearLocalAuth(state);
       },
       clearError: (state) => {
         state.error = null;
@@ -88,9 +103,17 @@ const userSlice = createSlice({
       .addCase(userLogin.fulfilled, (state, action) => {
           console.log("login action.payload ....")
           console.log(action.payload)
-          state.userToken = action.payload.access_token
-          AsyncStorage.setItem('userToken', action.payload.access_token);
-          AsyncStorage.setItem('userRefreshToken', action.payload.refresh_token);
+          const { access_token, refresh_token, user } = action.payload
+          state.userToken = access_token
+          state.user = user ?? null
+          state.isAuthenticated = true
+          state.loading = false
+          state.error = null
+          AsyncStorage.setItem('userToken', access_token);
+          AsyncStorage.setItem('userRefreshToken', refresh_token);
+          if (user) {
+            AsyncStorage.setItem('user', JSON.stringify(user));
+          }
       })
       .addCase(userLogin.rejected, (state, action) => {
         state.loading = false
@@ -119,6 +142,9 @@ const userSlice = createSlice({
         })
         .addCase(userDetails.rejected, (state, action) => {
         state.loading = false
+        })
+        .addCase(userLogout.fulfilled, (state) => {
+          clearLocalAuth(state);
         })
     },
 });

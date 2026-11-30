@@ -1,21 +1,15 @@
 import axios from 'axios';
-import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { USER_LOGIN } from '../utils/apiRoutes'
-import { useDispatch } from 'react-redux';
-import { logout } from '@/store/authSlice';
 
 // const API_URL = 'http://localhost:3002/api/';
 //test url
 // const API_URL = 'https://superslate-ss.onrender.com/';
 //prod url
-const API_URL = 'https://superslate-web.calmsky-d7431561.centralindia.azurecontainerapps.io/'
+const API_URL = 'https://ss-api-81kv.onrender.com/api/v1/'
 
 const getHeaders = (token: string | null, isFile: boolean, endpoint: string) => {
   let headers: any = {
-    'Content-Type': endpoint == USER_LOGIN ? 'application/x-www-form-urlencoded' : 'application/json',
-    // 'Content-Type': 'application/x-www-form-urlencoded',
-    // 'accept': 'application/json'
+    'Content-Type': 'application/json',
   };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;

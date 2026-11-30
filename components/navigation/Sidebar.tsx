@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native'; // Import useNavigatio
 import { DrawerNavigationProp } from '@react-navigation/drawer'; // Import navigation prop type
 import { RootDrawerParamList } from './types'; // Define your types for the drawer screens
 import LogoutConfirmModal from '@/components/Modals/LogoutConfirmModal';
-import { logout } from '@/store/authSlice';
+import { userLogout } from '@/store/authSlice';
 import { closeNotifications } from '@/utils/notificationEvents';
 import SvgLoader from '@/utils/SvgLoader';
 import { usePathname, useRouter } from 'expo-router';
@@ -116,7 +116,7 @@ const CustomDrawerContent = () => {
         onCancel={() => setShowLogoutModal(false)}
         onConfirm={() => {
           setShowLogoutModal(false);
-          dispatch(logout());
+          dispatch(userLogout());
         }}
       />
     </View>
