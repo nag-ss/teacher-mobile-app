@@ -33,6 +33,7 @@ const TAB_CONTENT: Record<TabName, React.ComponentType> = {
 const ClassDetail = () => {
   const navigation = useNavigation<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const ActiveContent = TAB_CONTENT[activeTab];
 
   return (
@@ -47,18 +48,31 @@ const ClassDetail = () => {
           />
         </Pressable>
         <View style={styles.titleBlock}>
-          <View style={styles.titleRow}>
+          <Pressable
+            style={styles.titleRow}
+            onPress={() => setDropdownOpen((open) => !open)}
+          >
             <Text style={styles.title}>VIII-A · Algebra</Text>
-            <SvgLoader
-              svgFilePath="classDetailDownArrow"
-              width={20}
-              height={20}
-              color="#1F1E1C"
-            />
-          </View>
+            <View style={dropdownOpen ? styles.arrowOpen : undefined}>
+              <SvgLoader
+                svgFilePath="classDetailDownArrow"
+                width={24}
+                height={24}
+                color="#1F1E1C"
+              />
+            </View>
+          </Pressable>
           <Text style={styles.subtitle}>{moment().format('ddd D MMM')}</Text>
+          {dropdownOpen ? <View style={styles.dropdown} /> : null}
         </View>
       </View>
+
+      {dropdownOpen ? (
+        <Pressable
+          style={styles.dropdownBackdrop}
+          onPress={() => setDropdownOpen(false)}
+        />
+      ) : null}
 
       <View style={styles.tabBar}>
         {TABS.map((tab, index) => {
@@ -99,6 +113,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
+    zIndex: 20,
+  },
+  arrowOpen: {
+    transform: [{ rotate: '180deg' }],
+  },
+  dropdownBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 10,
+  },
+  dropdown: {
+    position: 'absolute',
+    top: 56,
+    left: 0,
+    width: 420,
+    height: 298,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    zIndex: 20,
+    shadowColor: '#1F1E1C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
   backButton: {
     width: 48,
