@@ -1,18 +1,33 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 
 const Plan = () => (
   <View style={styles.container}>
-    <Text style={styles.text}>hi</Text>
+    <View style={styles.leftBox} />
+    <View style={styles.rightBox} />
   </View>
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  text: {
-    fontSize: 24,
-    color: '#1F1E1C',
-    fontFamily: 'Montserrat_700Bold',
+  container: {
+    flex: 1,
+    minHeight: 0,
+    flexDirection: 'row',
+    gap: 16,
+  },
+  leftBox: {
+    flex: 740,
+    minWidth: 0,
+    minHeight: 0,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+  },
+  rightBox: {
+    flex: 412,
+    minWidth: 0,
+    minHeight: 0,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
   },
 });
 

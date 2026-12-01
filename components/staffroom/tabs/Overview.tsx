@@ -31,13 +31,13 @@ const styles = StyleSheet.create({
     flex: 252,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 20,
   },
   leftBottom: {
     flex: 327,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
   },
   rightBox: {
     flex: 472,
@@ -49,13 +49,13 @@ const styles = StyleSheet.create({
     flex: 176,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 20,
   },
   rightBottom: {
     flex: 403,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 20,
   },
 });
 
