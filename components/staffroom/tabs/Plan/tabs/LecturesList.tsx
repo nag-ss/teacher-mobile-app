@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Modal,
+  Dimensions,
   type View as RNView,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
@@ -20,6 +21,7 @@ import {
 } from '@/demoData/planDemoData';
 
 const MENU_WIDTH = 256;
+const MENU_WIDTH_SINGLE = 360;
 const MENU_HEIGHT = 114;
 
 const LecturesList = () => {
@@ -32,8 +34,11 @@ const LecturesList = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
+  const lectureCount = DEMO_PLAN_LECTURES.length;
+  const singleLecture = lectureCount === 1;
+  const menuWidth = singleLecture ? MENU_WIDTH_SINGLE : MENU_WIDTH;
   const lastLectureNumber =
-    DEMO_PLAN_LECTURES[DEMO_PLAN_LECTURES.length - 1]?.number;
+    DEMO_PLAN_LECTURES[lectureCount - 1]?.number;
   const menuOpen = menuLectureNumber != null;
 
   const closeMenu = () => setMenuLectureNumber(null);
@@ -55,9 +60,15 @@ const LecturesList = () => {
     const openAbove = lectureNumber === lastLectureNumber;
 
     anchor.measureInWindow((x, y, width, height) => {
+      const screenWidth = Dimensions.get('window').width;
+      const edgePad = 16;
+      const preferredLeft = x + width - menuWidth;
+      const maxLeft = screenWidth - menuWidth - edgePad;
+      const left = Math.min(Math.max(edgePad, preferredLeft), maxLeft);
+
       setMenuPos({
         top: openAbove ? y - MENU_HEIGHT + 8 : y + height - 8,
-        left: Math.max(8, x + width - MENU_WIDTH),
+        left,
       });
       setMenuLectureNumber(lectureNumber);
     });
@@ -163,33 +174,57 @@ const LecturesList = () => {
         onRequestClose={closeMenu}
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu} />
-        <View style={[styles.menu, menuPos]}>
-          {DEMO_PLAN_LECTURE_MENU.map((item) => (
-            <Pressable
-              key={item.id}
-              style={({ pressed }) => [
-                styles.menuItem,
-                pressed && styles.menuItemPressed,
-              ]}
-              onPress={
-                item.id === 'edit'
-                  ? openEditModal
-                  : item.id === 'delete'
-                    ? openDeleteModal
-                    : closeMenu
-              }
-            >
-              <SvgLoader svgFilePath={item.icon} width={20} height={20} />
-              <Text
-                style={[
-                  styles.menuText,
-                  item.variant === 'danger' && styles.menuTextDanger,
+        <View
+          style={[
+            styles.menu,
+            { width: menuWidth },
+            singleLecture && styles.menuSingle,
+            menuPos,
+          ]}
+        >
+          {DEMO_PLAN_LECTURE_MENU.map((item) => {
+            const deleteDisabled = item.id === 'delete' && singleLecture;
+            const label = deleteDisabled
+              ? 'Delete · a chapter needs at least one lecture'
+              : item.label;
+
+            return (
+              <Pressable
+                key={item.id}
+                style={({ pressed }) => [
+                  styles.menuItem,
+                  deleteDisabled && styles.menuItemDisabled,
+                  pressed && !deleteDisabled && styles.menuItemPressed,
                 ]}
+                disabled={deleteDisabled}
+                onPress={
+                  item.id === 'edit'
+                    ? openEditModal
+                    : item.id === 'delete'
+                      ? openDeleteModal
+                      : closeMenu
+                }
               >
-                {item.label}
-              </Text>
-            </Pressable>
-          ))}
+                <SvgLoader
+                  svgFilePath={item.icon}
+                  width={20}
+                  height={20}
+                  color={deleteDisabled ? '#B5B2AA' : undefined}
+                />
+                <Text
+                  style={[
+                    styles.menuText,
+                    item.variant === 'danger' &&
+                      !deleteDisabled &&
+                      styles.menuTextDanger,
+                    deleteDisabled && styles.menuTextDisabled,
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       </Modal>
 
@@ -360,7 +395,6 @@ const styles = StyleSheet.create({
   },
   menu: {
     position: 'absolute',
-    width: MENU_WIDTH,
     height: MENU_HEIGHT,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -373,6 +407,10 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 8,
   },
+  menuSingle: {
+    height: 'auto',
+    minHeight: MENU_HEIGHT,
+  },
   menuItem: {
     height: 40,
     flexDirection: 'row',
@@ -381,10 +419,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 12,
   },
+  menuItemDisabled: {
+    height: 'auto',
+    minHeight: 40,
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
   menuItemPressed: {
     backgroundColor: '#F6F5F1',
   },
   menuText: {
+    flex: 1,
     fontSize: 14,
     lineHeight: 20,
     color: '#1F1E1C',
@@ -393,6 +438,9 @@ const styles = StyleSheet.create({
   },
   menuTextDanger: {
     color: '#9E2F25',
+  },
+  menuTextDisabled: {
+    color: '#B5B2AA',
   },
 });
 

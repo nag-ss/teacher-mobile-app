@@ -23,7 +23,7 @@ export const PLAN_CHAPTERS_HEADER = 'Chapters';
 export const PLAN_CHAPTERS_SUMMARY = '8 chapters · 57 lectures';
 
 export const PLAN_LECTURES_HEADER = 'Lectures';
-export const PLAN_LECTURES_SUMMARY = '8 lectures · 8 classes';
+export const PLAN_LECTURES_SUMMARY = '1 lecture · 1 class';
 
 export const PLAN_ADD_LECTURE = {
   title: 'Add a lecture',
@@ -43,11 +43,6 @@ export const DEMO_PLAN_CHAPTERS: PlanChapterDemo[] = [
 
 export const DEMO_PLAN_LECTURES: PlanLectureDemo[] = [
   { number: 1, title: 'Numbers', tags: ['meaning', 'place value'] },
-  { number: 2, title: 'Comparing numbers', tags: ['order', 'symbols'] },
-  { number: 3, title: 'Large numbers', tags: ['lakhs', 'crores'] },
-  { number: 4, title: 'Rounding off', tags: ['estimate', 'nearest 10'] },
-  { number: 5, title: 'Roman numerals', tags: ['history', 'symbols'] },
-  { number: 6, title: 'Word problems', tags: ['practice', 'application'] },
 ];
 
 export const DEMO_PLAN_LECTURE_MENU: PlanLectureMenuItem[] = [
