@@ -52,6 +52,8 @@ const svgAssets = {
   skipped: require('../assets/beta_images/skipped.svg'),
   dottedMenu: require('../assets/beta_images/dotted_menu.svg'),
   plus: require('../assets/beta_images/plus.svg'),
+  editPen: require('../assets/beta_images/edit_pen.svg'),
+  bin: require('../assets/beta_images/bin.svg'),
 };
 
 interface SvgLoaderProps {

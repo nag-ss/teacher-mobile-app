@@ -3,20 +3,17 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   DEMO_PLAN_CHAPTERS,
-  DEMO_PLAN_SKIPPED,
+  PLAN_CHAPTERS_HEADER,
   PLAN_CHAPTERS_SUMMARY,
 } from '@/demoData/planDemoData';
 
-type SelectedId = number | 'skipped';
-
 const ChaptersList = () => {
-  const [selectedId, setSelectedId] = useState<SelectedId>(1);
-  const skippedSelected = selectedId === 'skipped';
+  const [selectedId, setSelectedId] = useState(1);
 
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Chapters</Text>
+        <Text style={styles.headerTitle}>{PLAN_CHAPTERS_HEADER}</Text>
         <Text style={styles.headerMeta}>{PLAN_CHAPTERS_SUMMARY}</Text>
       </View>
 
@@ -68,35 +65,6 @@ const ChaptersList = () => {
             </Pressable>
           );
         })}
-
-        <View style={styles.divider} />
-
-        <Pressable
-          style={[styles.row, skippedSelected && styles.rowSelected]}
-          onPress={() => setSelectedId('skipped')}
-        >
-          <View style={styles.circle}>
-            <SvgLoader
-              svgFilePath="skipped"
-              width={14}
-              height={14}
-              color={skippedSelected ? '#1F1E1C' : undefined}
-            />
-          </View>
-          <Text
-            style={[
-              styles.title,
-              styles.skippedTitle,
-              skippedSelected && styles.textSelected,
-            ]}
-            numberOfLines={1}
-          >
-            {DEMO_PLAN_SKIPPED.title}
-          </Text>
-          <Text style={[styles.meta, skippedSelected && styles.textSelected]}>
-            {DEMO_PLAN_SKIPPED.meta}
-          </Text>
-        </Pressable>
       </View>
     </View>
   );
@@ -136,7 +104,6 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     minHeight: 0,
-    justifyContent: 'space-between',
   },
   row: {
     height: 52,
@@ -148,10 +115,6 @@ const styles = StyleSheet.create({
   rowSelected: {
     backgroundColor: '#F6F5F1',
     borderRadius: 12,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#EDEBE6',
   },
   circle: {
     width: 28,
@@ -181,9 +144,6 @@ const styles = StyleSheet.create({
     color: '#8A8880',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
-  },
-  skippedTitle: {
-    color: '#1F1E1C',
   },
   textSelected: {
     color: '#1F1E1C',

@@ -1,54 +1,169 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Modal,
+  type View as RNView,
+} from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
+  DEMO_PLAN_LECTURE_MENU,
   DEMO_PLAN_LECTURES,
+  PLAN_ADD_LECTURE,
+  PLAN_LECTURES_HEADER,
   PLAN_LECTURES_SUMMARY,
 } from '@/demoData/planDemoData';
 
-const LecturesList = () => (
-  <View style={styles.panel}>
-    <View style={styles.header}>
-      <Text style={styles.headerTitle}>Lectures</Text>
-      <Text style={styles.headerMeta}>{PLAN_LECTURES_SUMMARY}</Text>
-    </View>
+const MENU_WIDTH = 256;
+const MENU_HEIGHT = 114;
 
-    <View style={styles.content}>
-      <View style={styles.list}>
-        {DEMO_PLAN_LECTURES.map((lecture) => (
-          <View key={lecture.number} style={styles.lectureCard}>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>{lecture.number}</Text>
-            </View>
+const LecturesList = () => {
+  const [menuLectureNumber, setMenuLectureNumber] = useState<number | null>(
+    null,
+  );
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
-            <View style={styles.titleBlock}>
-              <Text style={styles.title} numberOfLines={1}>
-                {lecture.title}
-              </Text>
-              <View style={styles.tagsRow}>
-                {lecture.tags.map((tag) => (
-                  <View key={tag} style={styles.tag}>
-                    <Text style={styles.tagText}>{tag}</Text>
+  const lastLectureNumber =
+    DEMO_PLAN_LECTURES[DEMO_PLAN_LECTURES.length - 1]?.number;
+  const menuOpen = menuLectureNumber != null;
+
+  const closeMenu = () => setMenuLectureNumber(null);
+
+  const openMenu = (lectureNumber: number) => {
+    const anchor = menuAnchorRefs.current[lectureNumber];
+    if (!anchor) return;
+
+    const openAbove = lectureNumber === lastLectureNumber;
+
+    anchor.measureInWindow((x, y, width, height) => {
+      setMenuPos({
+        top: openAbove ? y - MENU_HEIGHT + 8 : y + height - 8,
+        left: Math.max(8, x + width - MENU_WIDTH),
+      });
+      setMenuLectureNumber(lectureNumber);
+    });
+  };
+
+  return (
+    <>
+      <View style={styles.panel}>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>{PLAN_LECTURES_HEADER}</Text>
+          <Text style={styles.headerMeta}>{PLAN_LECTURES_SUMMARY}</Text>
+        </View>
+
+        <View style={styles.content}>
+          <View style={styles.list}>
+            {DEMO_PLAN_LECTURES.map((lecture) => {
+              const selected = menuLectureNumber === lecture.number;
+
+              return (
+                <View
+                  key={lecture.number}
+                  style={[
+                    styles.lectureCard,
+                    selected && styles.lectureCardSelected,
+                  ]}
+                >
+                  <View
+                    style={[styles.circle, selected && styles.circleSelected]}
+                  >
+                    <Text
+                      style={[
+                        styles.circleText,
+                        selected && styles.circleTextSelected,
+                      ]}
+                    >
+                      {lecture.number}
+                    </Text>
                   </View>
-                ))}
-              </View>
-            </View>
 
-            <View style={styles.menuWrap}>
-              <SvgLoader svgFilePath="dottedMenu" width={20} height={20} />
-            </View>
+                  <View style={styles.titleBlock}>
+                    <Text
+                      style={[styles.title, selected && styles.textSelected]}
+                      numberOfLines={1}
+                    >
+                      {lecture.title}
+                    </Text>
+                    <View style={styles.tagsRow}>
+                      {lecture.tags.map((tag) => (
+                        <View
+                          key={tag}
+                          style={[styles.tag, selected && styles.tagSelected]}
+                        >
+                          <Text
+                            style={[
+                              styles.tagText,
+                              selected && styles.tagTextSelected,
+                            ]}
+                          >
+                            {tag}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+
+                  <Pressable
+                    ref={(node) => {
+                      menuAnchorRefs.current[lecture.number] = node;
+                    }}
+                    style={styles.menuWrap}
+                    onPress={() => openMenu(lecture.number)}
+                  >
+                    <SvgLoader
+                      svgFilePath="dottedMenu"
+                      width={20}
+                      height={20}
+                      color={selected ? '#1F1E1C' : undefined}
+                    />
+                  </Pressable>
+                </View>
+              );
+            })}
           </View>
-        ))}
+
+          <View style={styles.dashedBox}>
+            <SvgLoader svgFilePath="plus" width={16} height={16} />
+            <Text style={styles.addTitle}>{PLAN_ADD_LECTURE.title}</Text>
+            <Text style={styles.addHint}>{PLAN_ADD_LECTURE.hint}</Text>
+          </View>
+        </View>
       </View>
 
-      <View style={styles.dashedBox}>
-        <SvgLoader svgFilePath="plus" width={16} height={16} />
-        <Text style={styles.addTitle}>Add a lecture</Text>
-        <Text style={styles.addHint}>you choose where it goes</Text>
-      </View>
-    </View>
-  </View>
-);
+      <Modal
+        transparent
+        visible={menuOpen}
+        animationType="none"
+        onRequestClose={closeMenu}
+      >
+        <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu} />
+        <View style={[styles.menu, menuPos]}>
+          {DEMO_PLAN_LECTURE_MENU.map((item) => (
+            <Pressable
+              key={item.id}
+              style={styles.menuItem}
+              onPress={closeMenu}
+            >
+              <SvgLoader svgFilePath={item.icon} width={20} height={20} />
+              <Text
+                style={[
+                  styles.menuText,
+                  item.variant === 'danger' && styles.menuTextDanger,
+                ]}
+              >
+                {item.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </Modal>
+    </>
+  );
+};
 
 const styles = StyleSheet.create({
   panel: {
@@ -84,15 +199,95 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     minHeight: 0,
-    justifyContent: 'space-between',
   },
   list: {
     flex: 1,
     minHeight: 0,
     gap: 8,
   },
+  lectureCard: {
+    height: 64,
+    borderWidth: 1,
+    borderColor: '#D9D7D0',
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 12,
+  },
+  lectureCardSelected: {
+    backgroundColor: '#F6F5F1',
+    borderColor: '#D9D7D0',
+  },
+  circle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#F1EFEA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  circleSelected: {
+    backgroundColor: '#1F1E1C',
+  },
+  circleText: {
+    fontSize: 12,
+    lineHeight: 15,
+    color: '#8A8880',
+    fontFamily: 'Inter_700Bold',
+    includeFontPadding: false,
+  },
+  circleTextSelected: {
+    color: '#FFFFFF',
+  },
+  titleBlock: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  title: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#8A8880',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  textSelected: {
+    color: '#1F1E1C',
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tag: {
+    height: 24,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    backgroundColor: '#F1EFEA',
+    borderRadius: 12,
+  },
+  tagSelected: {
+    backgroundColor: '#1F1E1C',
+  },
+  tagText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#4A4844',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  tagTextSelected: {
+    color: '#FFFFFF',
+  },
+  menuWrap: {
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   dashedBox: {
     height: 48,
+    marginTop: 'auto',
     borderWidth: 1,
     borderColor: '#D9D7D0',
     borderStyle: 'dashed',
@@ -116,66 +311,37 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  lectureCard: {
-    height: 64,
-    borderWidth: 1,
-    borderColor: '#EDEBE6',
-    borderRadius: 12,
+  menu: {
+    position: 'absolute',
+    width: MENU_WIDTH,
+    height: MENU_HEIGHT,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    justifyContent: 'center',
+    gap: 4,
+    shadowColor: '#1F1E1C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  menuItem: {
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 12,
   },
-  circle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#F1EFEA',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  circleText: {
-    fontSize: 12,
-    lineHeight: 15,
-    color: '#8A8880',
-    fontFamily: 'Inter_700Bold',
-    includeFontPadding: false,
-  },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0,
-    gap: 4,
-  },
-  title: {
+  menuText: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#8A8880',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-  },
-  tagsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  tag: {
-    height: 24,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    backgroundColor: '#F1EFEA',
-    borderRadius: 12,
-  },
-  tagText: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#4A4844',
+    color: '#1F1E1C',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  menuWrap: {
-    height: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
+  menuTextDanger: {
+    color: '#9E2F25',
   },
 });
 

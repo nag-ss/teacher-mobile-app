@@ -6,14 +6,29 @@ export type PlanChapterDemo = {
   selectedMeta?: string;
 };
 
-export type PlanSkippedDemo = {
+export type PlanLectureDemo = {
+  number: number;
   title: string;
-  meta: string;
+  tags: string[];
 };
 
+export type PlanLectureMenuItem = {
+  id: 'edit' | 'delete';
+  label: string;
+  icon: 'editPen' | 'bin';
+  variant: 'default' | 'danger';
+};
+
+export const PLAN_CHAPTERS_HEADER = 'Chapters';
 export const PLAN_CHAPTERS_SUMMARY = '8 chapters · 57 lectures';
 
+export const PLAN_LECTURES_HEADER = 'Lectures';
 export const PLAN_LECTURES_SUMMARY = '8 lectures · 8 classes';
+
+export const PLAN_ADD_LECTURE = {
+  title: 'Add a lecture',
+  hint: 'you choose where it goes',
+};
 
 export const DEMO_PLAN_CHAPTERS: PlanChapterDemo[] = [
   { number: 1, title: 'Numbers', done: true, meta: 'Done' },
@@ -26,17 +41,6 @@ export const DEMO_PLAN_CHAPTERS: PlanChapterDemo[] = [
   { number: 8, title: 'Data Handling', done: false, meta: '5 lectures', selectedMeta: 'Lecture 1 of 5' },
 ];
 
-export const DEMO_PLAN_SKIPPED: PlanSkippedDemo = {
-  title: 'Skipped',
-  meta: '2 topics',
-};
-
-export type PlanLectureDemo = {
-  number: number;
-  title: string;
-  tags: string[];
-};
-
 export const DEMO_PLAN_LECTURES: PlanLectureDemo[] = [
   { number: 1, title: 'Numbers', tags: ['meaning', 'place value'] },
   { number: 2, title: 'Comparing numbers', tags: ['order', 'symbols'] },
@@ -44,4 +48,9 @@ export const DEMO_PLAN_LECTURES: PlanLectureDemo[] = [
   { number: 4, title: 'Rounding off', tags: ['estimate', 'nearest 10'] },
   { number: 5, title: 'Roman numerals', tags: ['history', 'symbols'] },
   { number: 6, title: 'Word problems', tags: ['practice', 'application'] },
+];
+
+export const DEMO_PLAN_LECTURE_MENU: PlanLectureMenuItem[] = [
+  { id: 'edit', label: 'Edit', icon: 'editPen', variant: 'default' },
+  { id: 'delete', label: 'Delete', icon: 'bin', variant: 'danger' },
 ];
