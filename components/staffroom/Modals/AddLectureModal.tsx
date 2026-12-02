@@ -9,6 +9,7 @@ import {
   FlatList,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import { useKeyboardDownNudge } from './hooks/useKeyboardDownNudge';
 import type { PlanLectureDemo } from '@/demoData/planDemoData';
 
 const MODAL_WIDTH = 640;
@@ -38,6 +39,7 @@ const AddLectureModal = ({
   const [title, setTitle] = useState('');
   const [afterLectureNumber, setAfterLectureNumber] = useState(START_OF_CHAPTER);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const keyboardStyle = useKeyboardDownNudge(visible);
 
   useEffect(() => {
     if (!visible) return;
@@ -75,7 +77,7 @@ const AddLectureModal = ({
     >
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.modal}>
+        <View style={[styles.modal, keyboardStyle]}>
           <View style={styles.header}>
             <View style={styles.headerInner}>
               <Text style={styles.title}>Add a lecture</Text>

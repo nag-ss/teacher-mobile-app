@@ -8,6 +8,7 @@ import {
   TextInput,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import { useKeyboardDownNudge } from './hooks/useKeyboardDownNudge';
 
 const MODAL_WIDTH = 640;
 const MODAL_HEIGHT = 404;
@@ -28,6 +29,7 @@ const EditLectureModal = ({
   onSave,
 }: Props) => {
   const [title, setTitle] = useState(initialTitle);
+  const keyboardStyle = useKeyboardDownNudge(visible);
 
   useEffect(() => {
     if (visible) setTitle(initialTitle);
@@ -42,7 +44,7 @@ const EditLectureModal = ({
     >
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.modal}>
+        <View style={[styles.modal, keyboardStyle]}>
           <View style={styles.header}>
             <View style={styles.headerInner}>
               <Text style={styles.title}>Edit</Text>
