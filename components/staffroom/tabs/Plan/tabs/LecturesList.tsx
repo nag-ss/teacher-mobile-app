@@ -8,6 +8,7 @@ import {
   type View as RNView,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
 import {
   DEMO_PLAN_LECTURE_MENU,
   DEMO_PLAN_LECTURES,
@@ -24,6 +25,7 @@ const LecturesList = () => {
     null,
   );
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
   const lastLectureNumber =
@@ -31,6 +33,11 @@ const LecturesList = () => {
   const menuOpen = menuLectureNumber != null;
 
   const closeMenu = () => setMenuLectureNumber(null);
+
+  const openEditModal = () => {
+    closeMenu();
+    setEditModalOpen(true);
+  };
 
   const openMenu = (lectureNumber: number) => {
     const anchor = menuAnchorRefs.current[lectureNumber];
@@ -145,8 +152,11 @@ const LecturesList = () => {
           {DEMO_PLAN_LECTURE_MENU.map((item) => (
             <Pressable
               key={item.id}
-              style={styles.menuItem}
-              onPress={closeMenu}
+              style={({ pressed }) => [
+                styles.menuItem,
+                pressed && styles.menuItemPressed,
+              ]}
+              onPress={item.id === 'edit' ? openEditModal : closeMenu}
             >
               <SvgLoader svgFilePath={item.icon} width={20} height={20} />
               <Text
@@ -161,6 +171,11 @@ const LecturesList = () => {
           ))}
         </View>
       </Modal>
+
+      <EditLectureModal
+        visible={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+      />
     </>
   );
 };
@@ -332,6 +347,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  menuItemPressed: {
+    backgroundColor: '#F6F5F1',
   },
   menuText: {
     fontSize: 14,
