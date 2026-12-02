@@ -1,0 +1,30 @@
+export type PlanChapterDemo = {
+  number: number;
+  title: string;
+  done: boolean;
+  meta: string;
+  selectedMeta?: string;
+};
+
+export type PlanSkippedDemo = {
+  title: string;
+  meta: string;
+};
+
+export const PLAN_CHAPTERS_SUMMARY = '8 chapters · 57 lectures';
+
+export const DEMO_PLAN_CHAPTERS: PlanChapterDemo[] = [
+  { number: 1, title: 'Numbers', done: true, meta: 'Done' },
+  { number: 2, title: 'Integers', done: true, meta: 'Done' },
+  { number: 3, title: 'Fractions', done: false, meta: '8 lectures', selectedMeta: 'Lecture 5 of 8' },
+  { number: 4, title: 'Decimals', done: false, meta: '7 lectures', selectedMeta: 'Lecture 2 of 7' },
+  { number: 5, title: 'Ratio & Proportion', done: false, meta: '6 lectures', selectedMeta: 'Lecture 1 of 6' },
+  { number: 6, title: 'Algebra Basics', done: false, meta: '9 lectures', selectedMeta: 'Lecture 4 of 9' },
+  { number: 7, title: 'Geometry', done: false, meta: '8 lectures', selectedMeta: 'Lecture 3 of 8' },
+  { number: 8, title: 'Data Handling', done: false, meta: '5 lectures', selectedMeta: 'Lecture 1 of 5' },
+];
+
+export const DEMO_PLAN_SKIPPED: PlanSkippedDemo = {
+  title: 'Skipped',
+  meta: '2 topics',
+};

@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
-import Overview from '@/components/staffroom/tabs/Overview';
-import Plan from '@/components/staffroom/tabs/Plan';
-import Documents from '@/components/staffroom/tabs/Documents';
-import Assessments from '@/components/staffroom/tabs/Assessments';
-import Students from '@/components/staffroom/tabs/Students';
-import Analytics from '@/components/staffroom/tabs/Analytics';
+import Overview from '@/components/staffroom/tabs/Overview/Overview';
+import Plan from '@/components/staffroom/tabs/Plan/Plan';
+import Documents from '@/components/staffroom/tabs/Documents/Documents';
+import Assessments from '@/components/staffroom/tabs/Assessments/Assessments';
+import Students from '@/components/staffroom/tabs/Students/Students';
+import Analytics from '@/components/staffroom/tabs/Analytics/Analytics';
 
 const TABS = [
   'Overview',
