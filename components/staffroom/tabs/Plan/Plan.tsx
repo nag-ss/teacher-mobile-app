@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import LeftBox from '@/components/staffroom/tabs/Plan/tabs/LeftBox';
+import ChaptersList from '@/components/staffroom/tabs/Plan/tabs/ChaptersList';
+import LecturesList from '@/components/staffroom/tabs/Plan/tabs/LecturesList';
 
 const Plan = () => (
   <View style={styles.container}>
-    <LeftBox />
-    <View style={styles.rightBox} />
+    <ChaptersList />
+    <LecturesList />
   </View>
 );
 
@@ -15,13 +16,6 @@ const styles = StyleSheet.create({
     minHeight: 0,
     flexDirection: 'row',
     gap: 16,
-  },
-  rightBox: {
-    flex: 696,
-    minWidth: 0,
-    minHeight: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
   },
 });
 

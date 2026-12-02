@@ -9,12 +9,12 @@ import {
 
 type SelectedId = number | 'skipped';
 
-const LeftBox = () => {
+const ChaptersList = () => {
   const [selectedId, setSelectedId] = useState<SelectedId>(1);
   const skippedSelected = selectedId === 'skipped';
 
   return (
-    <View style={styles.leftBox}>
+    <View style={styles.panel}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Chapters</Text>
         <Text style={styles.headerMeta}>{PLAN_CHAPTERS_SUMMARY}</Text>
@@ -103,7 +103,7 @@ const LeftBox = () => {
 };
 
 const styles = StyleSheet.create({
-  leftBox: {
+  panel: {
     flex: 452,
     minWidth: 0,
     minHeight: 0,
@@ -208,4 +208,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LeftBox;
+export default ChaptersList;
