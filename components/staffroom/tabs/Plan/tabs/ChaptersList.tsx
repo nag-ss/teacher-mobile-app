@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     padding: 20,
+    gap: 8,
   },
   header: {
     height: 32,

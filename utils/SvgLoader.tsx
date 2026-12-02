@@ -50,6 +50,8 @@ const svgAssets = {
   timelinePopupClose: require('../assets/beta_images/close.svg'),
   generateIcon: require('../assets/beta_images/genrate.svg'),
   skipped: require('../assets/beta_images/skipped.svg'),
+  dottedMenu: require('../assets/beta_images/dotted_menu.svg'),
+  plus: require('../assets/beta_images/plus.svg'),
 };
 
 interface SvgLoaderProps {

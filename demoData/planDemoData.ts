@@ -13,6 +13,8 @@ export type PlanSkippedDemo = {
 
 export const PLAN_CHAPTERS_SUMMARY = '8 chapters · 57 lectures';
 
+export const PLAN_LECTURES_SUMMARY = '8 lectures · 8 classes';
+
 export const DEMO_PLAN_CHAPTERS: PlanChapterDemo[] = [
   { number: 1, title: 'Numbers', done: true, meta: 'Done' },
   { number: 2, title: 'Integers', done: true, meta: 'Done' },
