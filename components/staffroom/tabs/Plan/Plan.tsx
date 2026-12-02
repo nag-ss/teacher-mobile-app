@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import ChaptersList from '@/components/staffroom/tabs/Plan/tabs/ChaptersList';
 import LecturesList from '@/components/staffroom/tabs/Plan/tabs/LecturesList';
+import { useToastMessage } from '@/components/staffroom/Modals/hooks/useToastMessage';
 import {
   getChaptersSummary,
   getLecturesSummary,
@@ -22,7 +23,6 @@ const cloneChapters = (chapters: PlanChapterDemo[]): PlanChapterDemo[] =>
 const withLectureMeta = (
   chapter: PlanChapterDemo,
   lectures: PlanChapterDemo['lectures'],
-  progressLecture?: number,
 ): PlanChapterDemo => {
   const count = lectures.length;
   return {
@@ -33,9 +33,6 @@ const withLectureMeta = (
       : count === 1
         ? '1 lecture'
         : `${count} lectures`,
-    selectedMeta: chapter.done
-      ? undefined
-      : `Lecture ${progressLecture ?? count} of ${count}`,
   };
 };
 
@@ -46,6 +43,7 @@ const Plan = ({ classId }: Props) => {
   const [selectedChapterNumber, setSelectedChapterNumber] = useState(
     () => getPlanForClass(classId).chapters[0]?.number ?? 1,
   );
+  const { toastMessage, showToast } = useToastMessage();
 
   useEffect(() => {
     const next = cloneChapters(getPlanForClass(classId).chapters);
@@ -75,6 +73,7 @@ const Plan = ({ classId }: Props) => {
         selectedId={selectedChapter?.number ?? 1}
         onSelect={setSelectedChapterNumber}
         summary={getChaptersSummary(chapters)}
+        toastMessage={toastMessage}
       />
       <LecturesList
         lectures={lectures}
@@ -87,6 +86,7 @@ const Plan = ({ classId }: Props) => {
               lecture.number === lectureNumber ? { ...lecture, title } : lecture,
             ),
           }));
+          showToast('Lecture edited');
         }}
         onAddLecture={(title, afterLectureNumber) => {
           updateSelectedChapter((chapter) => {
@@ -105,8 +105,9 @@ const Plan = ({ classId }: Props) => {
               ...lecture,
               number: index + 1,
             }));
-            return withLectureMeta(chapter, renumbered, insertAt + 1);
+            return withLectureMeta(chapter, renumbered);
           });
+          showToast('Lecture added');
         }}
         onDeleteLecture={(lectureNumber) => {
           updateSelectedChapter((chapter) => {
@@ -117,12 +118,9 @@ const Plan = ({ classId }: Props) => {
               ...lecture,
               number: index + 1,
             }));
-            return withLectureMeta(
-              chapter,
-              renumbered,
-              Math.min(lectureNumber, renumbered.length),
-            );
+            return withLectureMeta(chapter, renumbered);
           });
+          showToast('Lecture deleted');
         }}
       />
     </View>

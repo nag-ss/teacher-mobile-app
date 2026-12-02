@@ -9,7 +9,6 @@ export type PlanChapterDemo = {
   title: string;
   done: boolean;
   meta: string;
-  selectedMeta?: string;
   lectures: PlanLectureDemo[];
 };
 
@@ -41,7 +40,7 @@ const makeChapter = (
   number: number,
   title: string,
   lectures: PlanLectureDemo[],
-  options?: { done?: boolean; progressLecture?: number },
+  options?: { done?: boolean },
 ): PlanChapterDemo => {
   const done = options?.done ?? false;
   const count = lectures.length;
@@ -56,10 +55,6 @@ const makeChapter = (
     title,
     done,
     meta,
-    selectedMeta:
-      done || options?.progressLecture == null
-        ? undefined
-        : `Lecture ${options.progressLecture} of ${count}`,
     lectures,
   };
 };
@@ -80,10 +75,10 @@ const CLASS_1_CHAPTERS: PlanChapterDemo[] = [
     { number: 3, title: 'Difference of squares', tags: ['identity', 'algebra'] },
     { number: 4, title: 'Perfect squares', tags: ['squares'] },
     { number: 5, title: 'Word problems', tags: ['practice'] },
-  ], { progressLecture: 4 }),
+  ]),
   makeChapter(4, 'Algebra Basics', [
     { number: 1, title: 'Variables', tags: ['intro'] },
-  ], { progressLecture: 1 }),
+  ]),
 ];
 
 /** VII-B · Geometry */
@@ -97,11 +92,11 @@ const CLASS_2_CHAPTERS: PlanChapterDemo[] = [
     { number: 2, title: 'Congruence criteria', tags: ['SAS', 'ASA'] },
     { number: 3, title: 'Isosceles triangles', tags: ['properties'] },
     { number: 4, title: 'Right triangles', tags: ['pythagoras'] },
-  ], { progressLecture: 2 }),
+  ]),
   makeChapter(3, 'Quadrilaterals', [
     { number: 1, title: 'Parallelogram', tags: ['properties'] },
     { number: 2, title: 'Rhombus & square', tags: ['special'] },
-  ], { progressLecture: 1 }),
+  ]),
 ];
 
 /** IX-C · Science */
@@ -115,11 +110,11 @@ const CLASS_3_CHAPTERS: PlanChapterDemo[] = [
     { number: 2, title: 'Speed & velocity', tags: ['graphs'] },
     { number: 3, title: 'Acceleration', tags: ['equations'] },
     { number: 4, title: 'Uniform motion', tags: ['practice'] },
-  ], { progressLecture: 3 }),
+  ]),
   makeChapter(3, 'Force & Laws', [
     { number: 1, title: 'Newton’s first law', tags: ['inertia'] },
     { number: 2, title: 'Newton’s second law', tags: ['F=ma'] },
-  ], { progressLecture: 1 }),
+  ]),
 ];
 
 /** VIII-B · Algebra */
@@ -135,7 +130,7 @@ const CLASS_4_CHAPTERS: PlanChapterDemo[] = [
   ], { done: true }),
   makeChapter(3, 'Graphs', [
     { number: 1, title: 'Plotting points', tags: ['coordinate'] },
-  ], { progressLecture: 1 }),
+  ]),
 ];
 
 /** X-A · Trigonometry */
@@ -144,14 +139,14 @@ const CLASS_5_CHAPTERS: PlanChapterDemo[] = [
     { number: 1, title: 'Ratios in a right triangle', tags: ['SOHCAHTOA'] },
     { number: 2, title: 'Sin & Cos', tags: ['identities'] },
     { number: 3, title: 'Tan and reciprocal', tags: ['ratios'] },
-  ], { progressLecture: 2 }),
+  ]),
   makeChapter(2, 'Identities', [
     { number: 1, title: 'Basic identities', tags: ['prove'] },
     { number: 2, title: 'Complementary angles', tags: ['co-function'] },
-  ], { progressLecture: 1 }),
+  ]),
   makeChapter(3, 'Heights & Distances', [
     { number: 1, title: 'Angle of elevation', tags: ['application'] },
-  ], { progressLecture: 1 }),
+  ]),
 ];
 
 export const DEMO_PLAN_BY_CLASS_ID: Record<string, PlanClassDemo> = {

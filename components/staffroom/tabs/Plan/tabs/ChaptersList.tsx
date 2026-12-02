@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import PlanToast from '@/components/staffroom/tabs/Plan/PlanToast';
 import {
   PLAN_CHAPTERS_HEADER,
   type PlanChapterDemo,
@@ -11,9 +12,16 @@ type Props = {
   selectedId: number;
   onSelect: (chapterNumber: number) => void;
   summary: string;
+  toastMessage?: string | null;
 };
 
-const ChaptersList = ({ chapters, selectedId, onSelect, summary }: Props) => {
+const ChaptersList = ({
+  chapters,
+  selectedId,
+  onSelect,
+  summary,
+  toastMessage = null,
+}: Props) => {
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
@@ -24,8 +32,6 @@ const ChaptersList = ({ chapters, selectedId, onSelect, summary }: Props) => {
       <View style={styles.list}>
         {chapters.map((chapter) => {
           const selected = selectedId === chapter.number;
-          const meta =
-            !chapter.done && selected ? chapter.selectedMeta : chapter.meta;
 
           return (
             <Pressable
@@ -59,17 +65,17 @@ const ChaptersList = ({ chapters, selectedId, onSelect, summary }: Props) => {
                     height={11}
                     color={selected ? '#1F1E1C' : '#6F6C66'}
                   />
-                ) : selected ? (
-                  <View style={styles.statusDot} />
                 ) : null}
                 <Text style={[styles.meta, selected && styles.textSelected]}>
-                  {meta}
+                  {chapter.meta}
                 </Text>
               </View>
             </Pressable>
           );
         })}
       </View>
+
+      <PlanToast message={toastMessage} />
     </View>
   );
 };
@@ -157,12 +163,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#1F1E1C',
   },
   meta: {
     fontSize: 12,
