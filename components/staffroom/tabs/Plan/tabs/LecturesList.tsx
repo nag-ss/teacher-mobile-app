@@ -67,7 +67,8 @@ const LecturesList = ({ lectures, summary }: Props) => {
     const anchor = menuAnchorRefs.current[lectureNumber];
     if (!anchor) return;
 
-    const openAbove = lectureNumber === lastLectureNumber;
+    // With one lecture, always open below; otherwise open above only for the last row.
+    const openAbove = !singleLecture && lectureNumber === lastLectureNumber;
 
     anchor.measureInWindow((x, y, width, height) => {
       const screenWidth = Dimensions.get('window').width;
