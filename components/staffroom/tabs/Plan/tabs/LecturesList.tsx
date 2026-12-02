@@ -26,14 +26,23 @@ const MENU_HEIGHT = 114;
 type Props = {
   lectures: PlanLectureDemo[];
   summary: string;
+  chapterTitle: string;
+  onUpdateLectureTitle: (lectureNumber: number, title: string) => void;
 };
 
-const LecturesList = ({ lectures, summary }: Props) => {
+const LecturesList = ({
+  lectures,
+  summary,
+  chapterTitle,
+  onUpdateLectureTitle,
+}: Props) => {
   const [menuLectureNumber, setMenuLectureNumber] = useState<number | null>(
     null,
   );
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingLecture, setEditingLecture] = useState<PlanLectureDemo | null>(
+    null,
+  );
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
@@ -43,19 +52,17 @@ const LecturesList = ({ lectures, summary }: Props) => {
   const menuWidth = singleLecture ? MENU_WIDTH_SINGLE : MENU_WIDTH;
   const lastLectureNumber = lectures[lectureCount - 1]?.number;
   const menuOpen = menuLectureNumber != null;
-  const lecturesKey = lectures
-    .map((lecture) => `${lecture.number}:${lecture.title}`)
-    .join('|');
 
   useEffect(() => {
     setMenuLectureNumber(null);
-  }, [lecturesKey]);
+  }, [chapterTitle]);
 
   const closeMenu = () => setMenuLectureNumber(null);
 
   const openEditModal = () => {
+    const lecture = lectures.find((item) => item.number === menuLectureNumber);
+    setEditingLecture(lecture ?? null);
     closeMenu();
-    setEditModalOpen(true);
   };
 
   const openDeleteModal = () => {
@@ -246,8 +253,16 @@ const LecturesList = ({ lectures, summary }: Props) => {
       </Modal>
 
       <EditLectureModal
-        visible={editModalOpen}
-        onClose={() => setEditModalOpen(false)}
+        visible={editingLecture != null}
+        initialTitle={editingLecture?.title ?? ''}
+        subtitle={`${chapterTitle} · lecture ${editingLecture?.number ?? ''}`}
+        onClose={() => setEditingLecture(null)}
+        onSave={(title) => {
+          if (editingLecture) {
+            onUpdateLectureTitle(editingLecture.number, title.trim());
+          }
+          setEditingLecture(null);
+        }}
       />
       <AddLectureModal
         visible={addModalOpen}

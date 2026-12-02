@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import ChaptersList from '@/components/staffroom/tabs/Plan/tabs/ChaptersList';
 import LecturesList from '@/components/staffroom/tabs/Plan/tabs/LecturesList';
@@ -6,40 +6,66 @@ import {
   getChaptersSummary,
   getLecturesSummary,
   getPlanForClass,
+  type PlanChapterDemo,
 } from '@/demoData/planDemoData';
 
 type Props = {
   classId: string;
 };
 
+const cloneChapters = (chapters: PlanChapterDemo[]): PlanChapterDemo[] =>
+  chapters.map((chapter) => ({
+    ...chapter,
+    lectures: chapter.lectures.map((lecture) => ({ ...lecture })),
+  }));
+
 const Plan = ({ classId }: Props) => {
-  const plan = useMemo(() => getPlanForClass(classId), [classId]);
+  const [chapters, setChapters] = useState(() =>
+    cloneChapters(getPlanForClass(classId).chapters),
+  );
   const [selectedChapterNumber, setSelectedChapterNumber] = useState(
-    () => plan.chapters[0]?.number ?? 1,
+    () => getPlanForClass(classId).chapters[0]?.number ?? 1,
   );
 
   useEffect(() => {
-    setSelectedChapterNumber(
-      getPlanForClass(classId).chapters[0]?.number ?? 1,
-    );
+    const next = cloneChapters(getPlanForClass(classId).chapters);
+    setChapters(next);
+    setSelectedChapterNumber(next[0]?.number ?? 1);
   }, [classId]);
 
   const selectedChapter =
-    plan.chapters.find((chapter) => chapter.number === selectedChapterNumber) ??
-    plan.chapters[0];
+    chapters.find((chapter) => chapter.number === selectedChapterNumber) ??
+    chapters[0];
   const lectures = selectedChapter?.lectures ?? [];
 
   return (
     <View style={styles.container}>
       <ChaptersList
-        chapters={plan.chapters}
+        chapters={chapters}
         selectedId={selectedChapter?.number ?? 1}
         onSelect={setSelectedChapterNumber}
-        summary={getChaptersSummary(plan.chapters)}
+        summary={getChaptersSummary(chapters)}
       />
       <LecturesList
         lectures={lectures}
         summary={getLecturesSummary(lectures)}
+        chapterTitle={selectedChapter?.title ?? ''}
+        onUpdateLectureTitle={(lectureNumber, title) => {
+          setChapters((prev) =>
+            prev.map((chapter) =>
+              chapter.number !== selectedChapterNumber
+                ? chapter
+                : {
+                    ...chapter,
+                    lectures: chapter.lectures.map((lecture) =>
+                      lecture.number === lectureNumber
+                        ? { ...lecture, title }
+                        : lecture,
+                    ),
+                  },
+            ),
+          );
+        }}
       />
     </View>
   );

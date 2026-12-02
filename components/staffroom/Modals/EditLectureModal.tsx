@@ -1,5 +1,12 @@
-import React from 'react';
-import { View, Text, StyleSheet, Pressable, Modal } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Modal,
+  TextInput,
+} from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 
 const MODAL_WIDTH = 640;
@@ -7,10 +14,25 @@ const MODAL_HEIGHT = 404;
 
 type Props = {
   visible: boolean;
+  initialTitle: string;
+  subtitle: string;
   onClose: () => void;
+  onSave: (title: string) => void;
 };
 
-const EditLectureModal = ({ visible, onClose }: Props) => {
+const EditLectureModal = ({
+  visible,
+  initialTitle,
+  subtitle,
+  onClose,
+  onSave,
+}: Props) => {
+  const [title, setTitle] = useState(initialTitle);
+
+  useEffect(() => {
+    if (visible) setTitle(initialTitle);
+  }, [visible, initialTitle]);
+
   return (
     <Modal
       transparent
@@ -24,7 +46,7 @@ const EditLectureModal = ({ visible, onClose }: Props) => {
           <View style={styles.header}>
             <View style={styles.headerInner}>
               <Text style={styles.title}>Edit</Text>
-              <Text style={styles.subtitle}>Factorisation · lecture 6</Text>
+              <Text style={styles.subtitle}>{subtitle}</Text>
             </View>
             <Pressable style={styles.close} onPress={onClose} hitSlop={8}>
               <SvgLoader
@@ -38,7 +60,14 @@ const EditLectureModal = ({ visible, onClose }: Props) => {
 
           <View style={styles.body}>
             <Text style={styles.fieldLabel}>Title</Text>
-            <View style={styles.titleInput} />
+            <TextInput
+              style={styles.titleInput}
+              value={title}
+              onChangeText={setTitle}
+              placeholder="Add title"
+              placeholderTextColor="#B5B2AA"
+              selectionColor="#1F1E1C"
+            />
             <View style={styles.hintBox}>
               <SvgLoader
                 svgFilePath="editPen"
@@ -77,7 +106,7 @@ const EditLectureModal = ({ visible, onClose }: Props) => {
             >
               <Text style={styles.buttonText}>Cancel</Text>
             </Pressable>
-            <Pressable style={styles.button}>
+            <Pressable style={styles.button} onPress={() => onSave(title)}>
               <Text style={[styles.buttonText, styles.buttonPrimaryText]}>
                 Save
               </Text>
@@ -152,6 +181,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#1F1E1C',
     borderRadius: 12,
+    paddingHorizontal: 12,
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
   },
   hintBox: {
     minHeight: 16,
