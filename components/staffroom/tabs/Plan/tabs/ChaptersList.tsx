@@ -1,24 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
-  DEMO_PLAN_CHAPTERS,
   PLAN_CHAPTERS_HEADER,
-  PLAN_CHAPTERS_SUMMARY,
+  type PlanChapterDemo,
 } from '@/demoData/planDemoData';
 
-const ChaptersList = () => {
-  const [selectedId, setSelectedId] = useState(1);
+type Props = {
+  chapters: PlanChapterDemo[];
+  selectedId: number;
+  onSelect: (chapterNumber: number) => void;
+  summary: string;
+};
 
+const ChaptersList = ({ chapters, selectedId, onSelect, summary }: Props) => {
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{PLAN_CHAPTERS_HEADER}</Text>
-        <Text style={styles.headerMeta}>{PLAN_CHAPTERS_SUMMARY}</Text>
+        <Text style={styles.headerMeta}>{summary}</Text>
       </View>
 
       <View style={styles.list}>
-        {DEMO_PLAN_CHAPTERS.map((chapter) => {
+        {chapters.map((chapter) => {
           const selected = selectedId === chapter.number;
           const meta =
             !chapter.done && selected ? chapter.selectedMeta : chapter.meta;
@@ -27,7 +31,7 @@ const ChaptersList = () => {
             <Pressable
               key={chapter.number}
               style={[styles.row, selected && styles.rowSelected]}
-              onPress={() => setSelectedId(chapter.number)}
+              onPress={() => onSelect(chapter.number)}
             >
               <View style={[styles.circle, selected && styles.circleSelected]}>
                 <Text

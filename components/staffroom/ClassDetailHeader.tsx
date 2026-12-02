@@ -8,7 +8,7 @@ import {
   Modal,
 } from 'react-native';
 import moment from 'moment';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   DEMO_STAFF_ROOM_CARDS,
@@ -18,18 +18,17 @@ import {
 
 const LIST_HEIGHT = 56 * 4 + 4 * 3; // 4 rows + gaps
 
-const ClassDetailHeader = () => {
+type Props = {
+  selected: StaffRoomCardDemo;
+  onSelect: (card: StaffRoomCardDemo) => void;
+};
+
+const ClassDetailHeader = ({ selected, onSelect }: Props) => {
   const navigation = useNavigation<any>();
-  const route = useRoute<any>();
   const subtitleRef = useRef<Text>(null);
 
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-  const [selected, setSelected] = useState<StaffRoomCardDemo>(
-    () =>
-      DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.cardId) ||
-      DEMO_STAFF_ROOM_CARDS[0]
-  );
 
   const openMenu = () => {
     subtitleRef.current?.measureInWindow((x, y, _w, h) => {
@@ -39,7 +38,7 @@ const ClassDetailHeader = () => {
   };
 
   const pick = (card: StaffRoomCardDemo) => {
-    setSelected(card);
+    onSelect(card);
     setOpen(false);
   };
 

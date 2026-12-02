@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
 import Overview from '@/components/staffroom/tabs/Overview/Overview';
 import Plan from '@/components/staffroom/tabs/Plan/Plan';
@@ -7,6 +8,10 @@ import Documents from '@/components/staffroom/tabs/Documents/Documents';
 import Assessments from '@/components/staffroom/tabs/Assessments/Assessments';
 import Students from '@/components/staffroom/tabs/Students/Students';
 import Analytics from '@/components/staffroom/tabs/Analytics/Analytics';
+import {
+  DEMO_STAFF_ROOM_CARDS,
+  type StaffRoomCardDemo,
+} from '@/demoData/staffRoomDemoData';
 
 const TABS = [
   'Overview',
@@ -19,9 +24,8 @@ const TABS = [
 
 type TabName = (typeof TABS)[number];
 
-const TAB_CONTENT: Record<TabName, React.ComponentType> = {
+const TAB_CONTENT: Partial<Record<TabName, React.ComponentType>> = {
   Overview,
-  Plan,
   Documents,
   Assessments,
   Students,
@@ -29,12 +33,22 @@ const TAB_CONTENT: Record<TabName, React.ComponentType> = {
 };
 
 const ClassDetail = () => {
+  const route = useRoute<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
+  const [selectedClass, setSelectedClass] = useState<StaffRoomCardDemo>(
+    () =>
+      DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.cardId) ||
+      DEMO_STAFF_ROOM_CARDS[0],
+  );
+
   const ActiveContent = TAB_CONTENT[activeTab];
 
   return (
     <View style={styles.screen}>
-      <ClassDetailHeader />
+      <ClassDetailHeader
+        selected={selectedClass}
+        onSelect={setSelectedClass}
+      />
 
       <View style={styles.tabBar}>
         {TABS.map((tab, index) => {
@@ -57,7 +71,11 @@ const ClassDetail = () => {
       </View>
 
       <View style={styles.tabContent}>
-        <ActiveContent />
+        {activeTab === 'Plan' ? (
+          <Plan classId={selectedClass.id} />
+        ) : ActiveContent ? (
+          <ActiveContent />
+        ) : null}
       </View>
     </View>
   );

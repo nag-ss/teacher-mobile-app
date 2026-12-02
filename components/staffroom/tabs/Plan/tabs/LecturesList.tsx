@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -14,17 +14,21 @@ import AddLectureModal from '@/components/staffroom/Modals/AddLectureModal';
 import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
 import {
   DEMO_PLAN_LECTURE_MENU,
-  DEMO_PLAN_LECTURES,
   PLAN_ADD_LECTURE,
   PLAN_LECTURES_HEADER,
-  PLAN_LECTURES_SUMMARY,
+  type PlanLectureDemo,
 } from '@/demoData/planDemoData';
 
 const MENU_WIDTH = 256;
 const MENU_WIDTH_SINGLE = 360;
 const MENU_HEIGHT = 114;
 
-const LecturesList = () => {
+type Props = {
+  lectures: PlanLectureDemo[];
+  summary: string;
+};
+
+const LecturesList = ({ lectures, summary }: Props) => {
   const [menuLectureNumber, setMenuLectureNumber] = useState<number | null>(
     null,
   );
@@ -34,12 +38,18 @@ const LecturesList = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
-  const lectureCount = DEMO_PLAN_LECTURES.length;
+  const lectureCount = lectures.length;
   const singleLecture = lectureCount === 1;
   const menuWidth = singleLecture ? MENU_WIDTH_SINGLE : MENU_WIDTH;
-  const lastLectureNumber =
-    DEMO_PLAN_LECTURES[lectureCount - 1]?.number;
+  const lastLectureNumber = lectures[lectureCount - 1]?.number;
   const menuOpen = menuLectureNumber != null;
+  const lecturesKey = lectures
+    .map((lecture) => `${lecture.number}:${lecture.title}`)
+    .join('|');
+
+  useEffect(() => {
+    setMenuLectureNumber(null);
+  }, [lecturesKey]);
 
   const closeMenu = () => setMenuLectureNumber(null);
 
@@ -63,7 +73,7 @@ const LecturesList = () => {
       const screenWidth = Dimensions.get('window').width;
       const edgePad = 16;
       const preferredLeft = x + width - menuWidth;
-      const maxLeft = screenWidth - menuWidth - edgePad;
+      const maxLeft = Math.max(edgePad, screenWidth - menuWidth - edgePad);
       const left = Math.min(Math.max(edgePad, preferredLeft), maxLeft);
 
       setMenuPos({
@@ -79,12 +89,12 @@ const LecturesList = () => {
       <View style={styles.panel}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{PLAN_LECTURES_HEADER}</Text>
-          <Text style={styles.headerMeta}>{PLAN_LECTURES_SUMMARY}</Text>
+          <Text style={styles.headerMeta}>{summary}</Text>
         </View>
 
         <View style={styles.content}>
           <View style={styles.list}>
-            {DEMO_PLAN_LECTURES.map((lecture) => {
+            {lectures.map((lecture) => {
               const selected = menuLectureNumber === lecture.number;
 
               return (
@@ -134,20 +144,26 @@ const LecturesList = () => {
                     </View>
                   </View>
 
-                  <Pressable
+                  <View
                     ref={(node) => {
                       menuAnchorRefs.current[lecture.number] = node;
                     }}
                     style={styles.menuWrap}
-                    onPress={() => openMenu(lecture.number)}
+                    collapsable={false}
                   >
-                    <SvgLoader
-                      svgFilePath="dottedMenu"
-                      width={20}
-                      height={20}
-                      color={selected ? '#1F1E1C' : undefined}
-                    />
-                  </Pressable>
+                    <Pressable
+                      style={styles.menuButton}
+                      hitSlop={8}
+                      onPress={() => openMenu(lecture.number)}
+                    >
+                      <SvgLoader
+                        svgFilePath="dottedMenu"
+                        width={20}
+                        height={20}
+                        color={selected ? '#1F1E1C' : undefined}
+                      />
+                    </Pressable>
+                  </View>
                 </View>
               );
             })}
@@ -363,6 +379,12 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  menuButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dashedBox: {
     height: 48,
