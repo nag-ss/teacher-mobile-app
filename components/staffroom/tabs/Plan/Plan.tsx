@@ -108,6 +108,22 @@ const Plan = ({ classId }: Props) => {
             return withLectureMeta(chapter, renumbered, insertAt + 1);
           });
         }}
+        onDeleteLecture={(lectureNumber) => {
+          updateSelectedChapter((chapter) => {
+            const filtered = chapter.lectures.filter(
+              (lecture) => lecture.number !== lectureNumber,
+            );
+            const renumbered = filtered.map((lecture, index) => ({
+              ...lecture,
+              number: index + 1,
+            }));
+            return withLectureMeta(
+              chapter,
+              renumbered,
+              Math.min(lectureNumber, renumbered.length),
+            );
+          });
+        }}
       />
     </View>
   );

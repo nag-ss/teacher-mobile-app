@@ -7,10 +7,19 @@ const MODAL_HEIGHT = 248;
 
 type Props = {
   visible: boolean;
+  lectureTitle: string;
+  subtitle: string;
   onClose: () => void;
+  onConfirm: () => void;
 };
 
-const DeleteLectureModal = ({ visible, onClose }: Props) => {
+const DeleteLectureModal = ({
+  visible,
+  lectureTitle,
+  subtitle,
+  onClose,
+  onConfirm,
+}: Props) => {
   return (
     <Modal
       transparent
@@ -23,8 +32,10 @@ const DeleteLectureModal = ({ visible, onClose }: Props) => {
         <View style={styles.modal}>
           <View style={styles.header}>
             <View style={styles.headerInner}>
-              <Text style={styles.title}>Delete “Difference of squares”?</Text>
-              <Text style={styles.subtitle}>Factorisation · lecture 7</Text>
+              <Text style={styles.title} numberOfLines={2}>
+                {`Delete “${lectureTitle}”?`}
+              </Text>
+              <Text style={styles.subtitle}>{subtitle}</Text>
             </View>
             <Pressable style={styles.close} onPress={onClose} hitSlop={8}>
               <SvgLoader
@@ -54,7 +65,10 @@ const DeleteLectureModal = ({ visible, onClose }: Props) => {
             >
               <Text style={styles.buttonText}>Cancel</Text>
             </Pressable>
-            <Pressable style={[styles.button, styles.buttonDanger]}>
+            <Pressable
+              style={[styles.button, styles.buttonDanger]}
+              onPress={onConfirm}
+            >
               <Text style={[styles.buttonText, styles.buttonPrimaryText]}>
                 Delete
               </Text>

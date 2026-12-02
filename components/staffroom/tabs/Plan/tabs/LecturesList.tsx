@@ -29,6 +29,7 @@ type Props = {
   chapterTitle: string;
   onUpdateLectureTitle: (lectureNumber: number, title: string) => void;
   onAddLecture: (title: string, afterLectureNumber: number | null) => void;
+  onDeleteLecture: (lectureNumber: number) => void;
 };
 
 const LecturesList = ({
@@ -37,6 +38,7 @@ const LecturesList = ({
   chapterTitle,
   onUpdateLectureTitle,
   onAddLecture,
+  onDeleteLecture,
 }: Props) => {
   const [menuLectureNumber, setMenuLectureNumber] = useState<number | null>(
     null,
@@ -45,8 +47,10 @@ const LecturesList = ({
   const [editingLecture, setEditingLecture] = useState<PlanLectureDemo | null>(
     null,
   );
+  const [deletingLecture, setDeletingLecture] = useState<PlanLectureDemo | null>(
+    null,
+  );
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
   const lectureCount = lectures.length;
@@ -68,8 +72,9 @@ const LecturesList = ({
   };
 
   const openDeleteModal = () => {
+    const lecture = lectures.find((item) => item.number === menuLectureNumber);
+    setDeletingLecture(lecture ?? null);
     closeMenu();
-    setDeleteModalOpen(true);
   };
 
   const openMenu = (lectureNumber: number) => {
@@ -278,8 +283,16 @@ const LecturesList = ({
         }}
       />
       <DeleteLectureModal
-        visible={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
+        visible={deletingLecture != null}
+        lectureTitle={deletingLecture?.title ?? ''}
+        subtitle={`${chapterTitle} · lecture ${deletingLecture?.number ?? ''}`}
+        onClose={() => setDeletingLecture(null)}
+        onConfirm={() => {
+          if (deletingLecture) {
+            onDeleteLecture(deletingLecture.number);
+          }
+          setDeletingLecture(null);
+        }}
       />
     </>
   );
