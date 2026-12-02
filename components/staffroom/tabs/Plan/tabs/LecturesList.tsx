@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import { PLAN_LECTURES_SUMMARY } from '@/demoData/planDemoData';
-
-const TAGS = ['meaning', 'place value'];
+import {
+  DEMO_PLAN_LECTURES,
+  PLAN_LECTURES_SUMMARY,
+} from '@/demoData/planDemoData';
 
 const LecturesList = () => (
   <View style={styles.panel}>
@@ -13,27 +14,31 @@ const LecturesList = () => (
     </View>
 
     <View style={styles.content}>
-      <View style={styles.lectureCard}>
-        <View style={styles.circle}>
-          <Text style={styles.circleText}>1</Text>
-        </View>
+      <View style={styles.list}>
+        {DEMO_PLAN_LECTURES.map((lecture) => (
+          <View key={lecture.number} style={styles.lectureCard}>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>{lecture.number}</Text>
+            </View>
 
-        <View style={styles.titleBlock}>
-          <Text style={styles.title} numberOfLines={1}>
-            Numbers
-          </Text>
-          <View style={styles.tagsRow}>
-            {TAGS.map((tag) => (
-              <View key={tag} style={styles.tag}>
-                <Text style={styles.tagText}>{tag}</Text>
+            <View style={styles.titleBlock}>
+              <Text style={styles.title} numberOfLines={1}>
+                {lecture.title}
+              </Text>
+              <View style={styles.tagsRow}>
+                {lecture.tags.map((tag) => (
+                  <View key={tag} style={styles.tag}>
+                    <Text style={styles.tagText}>{tag}</Text>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-        </View>
+            </View>
 
-        <View style={styles.menuWrap}>
-          <SvgLoader svgFilePath="dottedMenu" width={20} height={20} />
-        </View>
+            <View style={styles.menuWrap}>
+              <SvgLoader svgFilePath="dottedMenu" width={20} height={20} />
+            </View>
+          </View>
+        ))}
       </View>
 
       <View style={styles.dashedBox}>
@@ -80,6 +85,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 0,
     justifyContent: 'space-between',
+  },
+  list: {
+    flex: 1,
+    minHeight: 0,
+    gap: 8,
   },
   dashedBox: {
     height: 48,
