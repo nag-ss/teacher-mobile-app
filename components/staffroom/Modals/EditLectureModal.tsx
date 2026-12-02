@@ -154,10 +154,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   hintBox: {
-    height: 16,
+    minHeight: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    overflow: 'visible',
   },
   hintText: {
     fontSize: 12,
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
   },
   topicsHint: {
     height: 26,
-    justifyContent: 'flex-start',
+    justifyContent: 'flex-end',
   },
   topicsHintText: {
     fontSize: 14,

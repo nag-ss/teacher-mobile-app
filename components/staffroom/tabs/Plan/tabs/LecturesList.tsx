@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
+import AddLectureModal from '@/components/staffroom/Modals/AddLectureModal';
 import {
   DEMO_PLAN_LECTURE_MENU,
   DEMO_PLAN_LECTURES,
@@ -26,6 +27,7 @@ const LecturesList = () => {
   );
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
   const lastLectureNumber =
@@ -133,11 +135,17 @@ const LecturesList = () => {
             })}
           </View>
 
-          <View style={styles.dashedBox}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.dashedBox,
+              pressed && styles.dashedBoxPressed,
+            ]}
+            onPress={() => setAddModalOpen(true)}
+          >
             <SvgLoader svgFilePath="plus" width={16} height={16} />
             <Text style={styles.addTitle}>{PLAN_ADD_LECTURE.title}</Text>
             <Text style={styles.addHint}>{PLAN_ADD_LECTURE.hint}</Text>
-          </View>
+          </Pressable>
         </View>
       </View>
 
@@ -175,6 +183,10 @@ const LecturesList = () => {
       <EditLectureModal
         visible={editModalOpen}
         onClose={() => setEditModalOpen(false)}
+      />
+      <AddLectureModal
+        visible={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
       />
     </>
   );
@@ -311,6 +323,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 12,
+  },
+  dashedBoxPressed: {
+    backgroundColor: '#F6F5F1',
   },
   addTitle: {
     fontSize: 14,
