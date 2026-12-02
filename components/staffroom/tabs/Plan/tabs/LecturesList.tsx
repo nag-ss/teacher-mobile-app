@@ -10,6 +10,7 @@ import {
 import SvgLoader from '@/utils/SvgLoader';
 import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
 import AddLectureModal from '@/components/staffroom/Modals/AddLectureModal';
+import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
 import {
   DEMO_PLAN_LECTURE_MENU,
   DEMO_PLAN_LECTURES,
@@ -28,6 +29,7 @@ const LecturesList = () => {
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
   const lastLectureNumber =
@@ -39,6 +41,11 @@ const LecturesList = () => {
   const openEditModal = () => {
     closeMenu();
     setEditModalOpen(true);
+  };
+
+  const openDeleteModal = () => {
+    closeMenu();
+    setDeleteModalOpen(true);
   };
 
   const openMenu = (lectureNumber: number) => {
@@ -164,7 +171,13 @@ const LecturesList = () => {
                 styles.menuItem,
                 pressed && styles.menuItemPressed,
               ]}
-              onPress={item.id === 'edit' ? openEditModal : closeMenu}
+              onPress={
+                item.id === 'edit'
+                  ? openEditModal
+                  : item.id === 'delete'
+                    ? openDeleteModal
+                    : closeMenu
+              }
             >
               <SvgLoader svgFilePath={item.icon} width={20} height={20} />
               <Text
@@ -187,6 +200,10 @@ const LecturesList = () => {
       <AddLectureModal
         visible={addModalOpen}
         onClose={() => setAddModalOpen(false)}
+      />
+      <DeleteLectureModal
+        visible={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
       />
     </>
   );
