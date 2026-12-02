@@ -19,6 +19,26 @@ const cloneChapters = (chapters: PlanChapterDemo[]): PlanChapterDemo[] =>
     lectures: chapter.lectures.map((lecture) => ({ ...lecture })),
   }));
 
+const withLectureMeta = (
+  chapter: PlanChapterDemo,
+  lectures: PlanChapterDemo['lectures'],
+  progressLecture?: number,
+): PlanChapterDemo => {
+  const count = lectures.length;
+  return {
+    ...chapter,
+    lectures,
+    meta: chapter.done
+      ? 'Done'
+      : count === 1
+        ? '1 lecture'
+        : `${count} lectures`,
+    selectedMeta: chapter.done
+      ? undefined
+      : `Lecture ${progressLecture ?? count} of ${count}`,
+  };
+};
+
 const Plan = ({ classId }: Props) => {
   const [chapters, setChapters] = useState(() =>
     cloneChapters(getPlanForClass(classId).chapters),
@@ -38,6 +58,16 @@ const Plan = ({ classId }: Props) => {
     chapters[0];
   const lectures = selectedChapter?.lectures ?? [];
 
+  const updateSelectedChapter = (
+    updater: (chapter: PlanChapterDemo) => PlanChapterDemo,
+  ) => {
+    setChapters((prev) =>
+      prev.map((chapter) =>
+        chapter.number === selectedChapterNumber ? updater(chapter) : chapter,
+      ),
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ChaptersList
@@ -51,20 +81,32 @@ const Plan = ({ classId }: Props) => {
         summary={getLecturesSummary(lectures)}
         chapterTitle={selectedChapter?.title ?? ''}
         onUpdateLectureTitle={(lectureNumber, title) => {
-          setChapters((prev) =>
-            prev.map((chapter) =>
-              chapter.number !== selectedChapterNumber
-                ? chapter
-                : {
-                    ...chapter,
-                    lectures: chapter.lectures.map((lecture) =>
-                      lecture.number === lectureNumber
-                        ? { ...lecture, title }
-                        : lecture,
-                    ),
-                  },
+          updateSelectedChapter((chapter) => ({
+            ...chapter,
+            lectures: chapter.lectures.map((lecture) =>
+              lecture.number === lectureNumber ? { ...lecture, title } : lecture,
             ),
-          );
+          }));
+        }}
+        onAddLecture={(title, afterLectureNumber) => {
+          updateSelectedChapter((chapter) => {
+            const insertAt =
+              afterLectureNumber == null
+                ? 0
+                : Math.max(
+                    0,
+                    chapter.lectures.findIndex(
+                      (lecture) => lecture.number === afterLectureNumber,
+                    ) + 1,
+                  );
+            const nextLectures = [...chapter.lectures];
+            nextLectures.splice(insertAt, 0, { number: 0, title, tags: [] });
+            const renumbered = nextLectures.map((lecture, index) => ({
+              ...lecture,
+              number: index + 1,
+            }));
+            return withLectureMeta(chapter, renumbered, insertAt + 1);
+          });
         }}
       />
     </View>

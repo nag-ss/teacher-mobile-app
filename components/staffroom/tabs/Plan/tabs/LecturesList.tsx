@@ -28,6 +28,7 @@ type Props = {
   summary: string;
   chapterTitle: string;
   onUpdateLectureTitle: (lectureNumber: number, title: string) => void;
+  onAddLecture: (title: string, afterLectureNumber: number | null) => void;
 };
 
 const LecturesList = ({
@@ -35,6 +36,7 @@ const LecturesList = ({
   summary,
   chapterTitle,
   onUpdateLectureTitle,
+  onAddLecture,
 }: Props) => {
   const [menuLectureNumber, setMenuLectureNumber] = useState<number | null>(
     null,
@@ -266,7 +268,14 @@ const LecturesList = ({
       />
       <AddLectureModal
         visible={addModalOpen}
+        chapterTitle={chapterTitle}
+        lectures={lectures}
         onClose={() => setAddModalOpen(false)}
+        onSave={(title, afterLectureNumber) => {
+          if (!title) return;
+          onAddLecture(title, afterLectureNumber);
+          setAddModalOpen(false);
+        }}
       />
       <DeleteLectureModal
         visible={deleteModalOpen}
