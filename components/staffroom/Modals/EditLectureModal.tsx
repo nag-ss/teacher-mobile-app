@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     justifyContent: 'center',
+    gap: 4,
   },
   close: {
     width: 28,
