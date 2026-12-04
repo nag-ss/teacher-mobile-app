@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,6 @@ import {
   FlatList,
   Pressable,
   Modal,
-  Dimensions,
   type View as RNView,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
@@ -16,6 +15,7 @@ import {
   type DocumentSource,
 } from '@/demoData/documentsDemoData';
 import ChapterFilter from '@/components/staffroom/tabs/Documents/ChapterFilter';
+import { useAnchorMenu } from '@/components/staffroom/hooks/useAnchorMenu';
 
 const COL = {
   inset: 8,
@@ -37,6 +37,13 @@ const COLUMNS = [
 
 const MENU_WIDTH = 256;
 const MENU_HEIGHT = 210;
+
+const DOCUMENT_MENU = [
+  { id: 'open' as const, label: 'Open', icon: 'open' as const },
+  { id: 'download' as const, label: 'Download', icon: 'classDetailDownArrow' as const },
+  { id: 'goToLecture' as const, label: 'Go to lecture', icon: 'rightChevron' as const },
+  { id: 'delete' as const, label: 'Delete', icon: 'bin' as const },
+];
 
 type DocumentsFilter = 'All' | DocumentSource;
 
@@ -119,14 +126,18 @@ const Documents = ({ classId }: Props) => {
   const [selectedChapterNumber, setSelectedChapterNumber] = useState<
     number | null
   >(null);
-  const [menuDocId, setMenuDocId] = useState<string | null>(null);
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-  const menuAnchorRefs = useRef<Record<string, RNView | null>>({});
+  const {
+    activeKey: menuDocId,
+    menuPos,
+    open,
+    close,
+    setAnchorRef,
+  } = useAnchorMenu<string>();
 
   useEffect(() => {
     setSelectedChapterNumber(null);
-    setMenuDocId(null);
-  }, [classId]);
+    close();
+  }, [classId, close]);
 
   const documents = useMemo(
     () =>
@@ -141,27 +152,10 @@ const Documents = ({ classId }: Props) => {
     [classId, selectedFilter, selectedChapterNumber],
   );
 
-  const closeMenu = () => setMenuDocId(null);
-
-  const openMenu = (docId: string) => {
-    const anchor = menuAnchorRefs.current[docId];
-    if (!anchor) return;
-
-    anchor.measureInWindow((x, y, width, height) => {
-      const screenWidth = Dimensions.get('window').width;
-      const edgePad = 16;
-      const left = Math.min(
-        Math.max(edgePad, x + width - MENU_WIDTH),
-        Math.max(edgePad, screenWidth - MENU_WIDTH - edgePad),
-      );
-
-      setMenuPos({
-        top: y + height - 16,
-        left,
-      });
-      setMenuDocId(docId);
-    });
-  };
+  const menuLectureNumber =
+    documents
+      .find((doc) => doc.id === menuDocId)
+      ?.lecture.match(/Lecture\s+(\d+)/i)?.[1] ?? null;
 
   return (
     <View style={styles.panel}>
@@ -221,10 +215,8 @@ const Documents = ({ classId }: Props) => {
             item={item}
             showDivider={index < documents.length - 1}
             selected={menuDocId === item.id}
-            menuAnchorRef={(node) => {
-              menuAnchorRefs.current[item.id] = node;
-            }}
-            onOpenMenu={() => openMenu(item.id)}
+            menuAnchorRef={(node) => setAnchorRef(item.id, node)}
+            onOpenMenu={() => open(item.id, MENU_WIDTH)}
           />
         )}
         showsVerticalScrollIndicator={false}
@@ -234,10 +226,38 @@ const Documents = ({ classId }: Props) => {
         transparent
         visible={menuDocId != null}
         animationType="none"
-        onRequestClose={closeMenu}
+        onRequestClose={close}
       >
-        <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu} />
-        <View style={[styles.menu, menuPos]} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} />
+        <View style={[styles.menu, menuPos]}>
+          {DOCUMENT_MENU.map((item) => {
+            const label =
+              item.id === 'goToLecture' && menuLectureNumber
+                ? `Go to lecture ${menuLectureNumber}`
+                : item.label;
+
+            return (
+              <Pressable
+                key={item.id}
+                style={({ pressed }) => [
+                  styles.menuItem,
+                  pressed && styles.menuItemPressed,
+                ]}
+                onPress={close}
+              >
+                <SvgLoader svgFilePath={item.icon} width={20} height={20} />
+                <Text
+                  style={[
+                    styles.menuText,
+                    item.id === 'delete' && styles.menuTextDanger,
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </Modal>
     </View>
   );
@@ -402,11 +422,35 @@ const styles = StyleSheet.create({
     height: MENU_HEIGHT,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
+    padding: 16,
+    gap: 4,
     shadowColor: '#1F1E1C',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
     elevation: 8,
+  },
+  menuItem: {
+    height: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  menuItemPressed: {
+    backgroundColor: '#F6F5F1',
+  },
+  menuText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  menuTextDanger: {
+    color: '#9E2F25',
   },
 });
 

@@ -21,7 +21,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Uploaded',
     lecture: 'Lecture 5 · Perfect squares',
     added: 'Tue 16 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   {
     id: '1-2',
@@ -51,7 +51,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Generated',
     lecture: 'Lecture 3 · Difference of squares',
     added: 'Sat 13 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   {
     id: '1-5',
@@ -81,7 +81,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Generated',
     lecture: 'Lecture 1 · Variables',
     added: 'Tue 9 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   // Class 2 · VII-B Geometry
   {
@@ -102,7 +102,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Uploaded',
     lecture: 'Lecture 2 · Parallel lines',
     added: 'Sun 14 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   {
     id: '2-3',
@@ -133,7 +133,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Generated',
     lecture: 'Lecture 2 · Speed & velocity',
     added: 'Mon 15 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   {
     id: '3-2',
@@ -153,7 +153,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Generated',
     lecture: 'Lecture 1 · Newton’s first law',
     added: 'Sat 13 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   // Class 4 · VIII-B Algebra
   {
@@ -174,7 +174,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Uploaded',
     lecture: 'Lecture 1 · One variable',
     added: 'Sun 14 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   // Class 5 · X-A Trig
   {
@@ -195,7 +195,7 @@ export const DEMO_DOCUMENTS: DocumentDemo[] = [
     source: 'Uploaded',
     lecture: 'Lecture 2 · Sin & Cos',
     added: 'Sun 14 Nov',
-    sent: 'Not sent',
+    sent: 'Not sent yet',
   },
   {
     id: '5-3',

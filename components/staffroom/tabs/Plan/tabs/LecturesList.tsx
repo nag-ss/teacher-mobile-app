@@ -1,18 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   Modal,
-  Dimensions,
   ScrollView,
-  type View as RNView,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
 import AddLectureModal from '@/components/staffroom/Modals/AddLectureModal';
 import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
+import { useAnchorMenu } from '@/components/staffroom/hooks/useAnchorMenu';
 import { type PlanLectureDemo } from '@/demoData/planDemoData';
 
 const LECTURE_MENU = [
@@ -45,10 +44,14 @@ const LecturesList = ({
   onAddLecture,
   onDeleteLecture,
 }: Props) => {
-  const [menuLectureNumber, setMenuLectureNumber] = useState<number | null>(
-    null,
-  );
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const {
+    activeKey: menuLectureNumber,
+    menuPos,
+    isOpen: menuOpen,
+    open,
+    close,
+    setAnchorRef,
+  } = useAnchorMenu<number>();
   const [editingLecture, setEditingLecture] = useState<PlanLectureDemo | null>(
     null,
   );
@@ -56,48 +59,24 @@ const LecturesList = ({
     null,
   );
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
   const singleLecture = lectures.length === 1;
   const menuWidth = singleLecture ? MENU_WIDTH_SINGLE : MENU_WIDTH;
-  const menuOpen = menuLectureNumber != null;
 
   useEffect(() => {
-    setMenuLectureNumber(null);
-  }, [chapterTitle]);
-
-  const closeMenu = () => setMenuLectureNumber(null);
+    close();
+  }, [chapterTitle, close]);
 
   const openEditModal = () => {
     const lecture = lectures.find((item) => item.number === menuLectureNumber);
     setEditingLecture(lecture ?? null);
-    closeMenu();
+    close();
   };
 
   const openDeleteModal = () => {
     const lecture = lectures.find((item) => item.number === menuLectureNumber);
     setDeletingLecture(lecture ?? null);
-    closeMenu();
-  };
-
-  const openMenu = (lectureNumber: number) => {
-    const anchor = menuAnchorRefs.current[lectureNumber];
-    if (!anchor) return;
-
-    anchor.measureInWindow((x, y, width, height) => {
-      const screenWidth = Dimensions.get('window').width;
-      const edgePad = 16;
-      const left = Math.min(
-        Math.max(edgePad, x + width - menuWidth),
-        Math.max(edgePad, screenWidth - menuWidth - edgePad),
-      );
-
-      setMenuPos({
-        top: y + height - 16,
-        left,
-      });
-      setMenuLectureNumber(lectureNumber);
-    });
+    close();
   };
 
   return (
@@ -146,16 +125,14 @@ const LecturesList = ({
                   </View>
 
                   <View
-                    ref={(node) => {
-                      menuAnchorRefs.current[lecture.number] = node;
-                    }}
+                    ref={(node) => setAnchorRef(lecture.number, node)}
                     style={styles.menuWrap}
                     collapsable={false}
                   >
                     <Pressable
                       style={styles.menuButton}
                       hitSlop={8}
-                      onPress={() => openMenu(lecture.number)}
+                      onPress={() => open(lecture.number, menuWidth)}
                     >
                       <SvgLoader
                         svgFilePath="dottedMenu"
@@ -188,9 +165,9 @@ const LecturesList = ({
         transparent
         visible={menuOpen}
         animationType="none"
-        onRequestClose={closeMenu}
+        onRequestClose={close}
       >
-        <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View
           style={[
             styles.menu,
@@ -219,7 +196,7 @@ const LecturesList = ({
                     ? openEditModal
                     : item.id === 'delete'
                       ? openDeleteModal
-                      : closeMenu
+                      : close
                 }
               >
                 <SvgLoader

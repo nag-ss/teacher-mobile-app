@@ -55,6 +55,8 @@ const svgAssets = {
   editPen: require('../assets/beta_images/edit_pen.svg'),
   bin: require('../assets/beta_images/bin.svg'),
   document: require('../assets/beta_images/document.svg'),
+  open: require('../assets/beta_images/open.svg'),
+  rightChevron: require('../assets/beta_images/right_chevron.svg'),
 };
 
 interface SvgLoaderProps {
