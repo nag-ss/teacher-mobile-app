@@ -56,7 +56,7 @@ const CLASS_1_CHAPTERS: PlanChapterDemo[] = [
     { number: 4, title: 'Perfect squares', tags: ['squares'] },
     { number: 5, title: 'Word problems', tags: ['practice'] },
   ]),
-  makeChapter(4, 'Algebra Basics', [
+  makeChapter(4, 'Algebraic expressions', [
     { number: 1, title: 'Variables', tags: ['intro'] },
   ]),
 ];

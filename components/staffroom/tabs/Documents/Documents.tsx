@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
-  DEMO_DOCUMENTS,
+  getDocumentsForClass,
   type DocumentDemo,
   type DocumentSource,
 } from '@/demoData/documentsDemoData';
+import ChapterFilter from '@/components/staffroom/tabs/Documents/ChapterFilter';
 
 const COL = {
   inset: 8,
@@ -85,25 +86,42 @@ const DocumentRow = ({
   </View>
 );
 
-const Documents = () => {
+type Props = {
+  classId: string;
+};
+
+const Documents = ({ classId }: Props) => {
   const [selectedFilter, setSelectedFilter] = useState<DocumentsFilter>('All');
-  const documents =
-    selectedFilter === 'All'
-      ? DEMO_DOCUMENTS
-      : DEMO_DOCUMENTS.filter((doc) => doc.source === selectedFilter);
+  const [selectedChapterNumber, setSelectedChapterNumber] = useState<
+    number | null
+  >(null);
+
+  useEffect(() => {
+    setSelectedChapterNumber(null);
+  }, [classId]);
+
+  const documents = useMemo(
+    () =>
+      getDocumentsForClass(classId).filter((doc) => {
+        const sourceOk =
+          selectedFilter === 'All' || doc.source === selectedFilter;
+        const chapterOk =
+          selectedChapterNumber == null ||
+          doc.chapterNumber === selectedChapterNumber;
+        return sourceOk && chapterOk;
+      }),
+    [classId, selectedFilter, selectedChapterNumber],
+  );
 
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <View style={[styles.chip, styles.chipIdle, styles.chapterBox]}>
-          <Text style={styles.chipText}>All chapters</Text>
-          <SvgLoader
-            svgFilePath="classDetailDownArrow"
-            width={20}
-            height={20}
-            color="#1F1E1C"
-          />
-        </View>
+        <ChapterFilter
+          classId={classId}
+          sourceFilter={selectedFilter}
+          selectedChapterNumber={selectedChapterNumber}
+          onSelectChapter={setSelectedChapterNumber}
+        />
         <View style={styles.filters}>
           {FILTERS.map((filter) => {
             const active = selectedFilter === filter.label;
@@ -190,7 +208,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingLeft: COL.inset,
-    paddingRight: 0,
   },
   labelRow: {
     height: 40,
@@ -269,12 +286,6 @@ const styles = StyleSheet.create({
     color: '#6F6C66',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
-  },
-  chapterBox: {
-    width: 140,
-    flexDirection: 'row',
-    gap: 4,
-    paddingHorizontal: 12,
   },
   filters: {
     flexDirection: 'row',
