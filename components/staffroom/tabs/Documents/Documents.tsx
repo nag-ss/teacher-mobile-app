@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -126,6 +126,7 @@ const Documents = ({ classId }: Props) => {
   const [selectedChapterNumber, setSelectedChapterNumber] = useState<
     number | null
   >(null);
+  const whiteBoxRef = useRef<View>(null);
   const {
     activeKey: menuDocId,
     menuPos,
@@ -158,7 +159,7 @@ const Documents = ({ classId }: Props) => {
       ?.lecture.match(/Lecture\s+(\d+)/i)?.[1] ?? null;
 
   return (
-    <View style={styles.panel}>
+    <View ref={whiteBoxRef} collapsable={false} style={styles.panel}>
       <View style={styles.header}>
         <ChapterFilter
           classId={classId}
@@ -216,7 +217,12 @@ const Documents = ({ classId }: Props) => {
             showDivider={index < documents.length - 1}
             selected={menuDocId === item.id}
             menuAnchorRef={(node) => setAnchorRef(item.id, node)}
-            onOpenMenu={() => open(item.id, MENU_WIDTH)}
+            onOpenMenu={() =>
+              open(item.id, MENU_WIDTH, {
+                menuHeight: MENU_HEIGHT,
+                whiteBox: whiteBoxRef.current,
+              })
+            }
           />
         )}
         showsVerticalScrollIndicator={false}

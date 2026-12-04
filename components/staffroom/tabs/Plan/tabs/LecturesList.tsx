@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -44,6 +44,7 @@ const LecturesList = ({
   onAddLecture,
   onDeleteLecture,
 }: Props) => {
+  const whiteBoxRef = useRef<View>(null);
   const {
     activeKey: menuLectureNumber,
     menuPos,
@@ -81,7 +82,7 @@ const LecturesList = ({
 
   return (
     <>
-      <View style={styles.panel}>
+      <View ref={whiteBoxRef} collapsable={false} style={styles.panel}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Lectures</Text>
           <Text style={styles.headerMeta}>{summary}</Text>
@@ -132,7 +133,12 @@ const LecturesList = ({
                     <Pressable
                       style={styles.menuButton}
                       hitSlop={8}
-                      onPress={() => open(lecture.number, menuWidth)}
+                      onPress={() =>
+                        open(lecture.number, menuWidth, {
+                          menuHeight: MENU_HEIGHT,
+                          whiteBox: whiteBoxRef.current,
+                        })
+                      }
                     >
                       <SvgLoader
                         svgFilePath="dottedMenu"
