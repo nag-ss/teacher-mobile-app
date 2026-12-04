@@ -35,6 +35,7 @@ const TAB_CONTENT: Partial<Record<TabName, React.ComponentType>> = {
 const ClassDetail = () => {
   const route = useRoute<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
+  const [showConfirmPlan, setShowConfirmPlan] = useState(false);
   const [selectedClass, setSelectedClass] = useState<StaffRoomCardDemo>(
     () =>
       DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.cardId) ||
@@ -47,7 +48,12 @@ const ClassDetail = () => {
     <View style={styles.screen}>
       <ClassDetailHeader
         selected={selectedClass}
-        onSelect={setSelectedClass}
+        onSelect={(card) => {
+          setSelectedClass(card);
+          setShowConfirmPlan(false);
+        }}
+        showConfirmPlan={showConfirmPlan}
+        onConfirmPlan={() => setShowConfirmPlan(false)}
       />
 
       <View style={styles.tabBar}>
@@ -72,7 +78,10 @@ const ClassDetail = () => {
 
       <View style={styles.tabContent}>
         {activeTab === 'Plan' ? (
-          <Plan classId={selectedClass.id} />
+          <Plan
+            classId={selectedClass.id}
+            onPlanChanged={() => setShowConfirmPlan(true)}
+          />
         ) : ActiveContent ? (
           <ActiveContent />
         ) : null}

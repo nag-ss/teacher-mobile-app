@@ -21,9 +21,16 @@ const LIST_HEIGHT = 56 * 4 + 4 * 3; // 4 rows + gaps
 type Props = {
   selected: StaffRoomCardDemo;
   onSelect: (card: StaffRoomCardDemo) => void;
+  showConfirmPlan?: boolean;
+  onConfirmPlan?: () => void;
 };
 
-const ClassDetailHeader = ({ selected, onSelect }: Props) => {
+const ClassDetailHeader = ({
+  selected,
+  onSelect,
+  showConfirmPlan = false,
+  onConfirmPlan,
+}: Props) => {
   const navigation = useNavigation<any>();
   const subtitleRef = useRef<Text>(null);
 
@@ -70,6 +77,18 @@ const ClassDetailHeader = ({ selected, onSelect }: Props) => {
             {moment().format('ddd D MMM')}
           </Text>
         </Pressable>
+
+        {showConfirmPlan ? (
+          <Pressable
+            style={({ pressed }) => [
+              styles.onqBtn,
+              pressed && styles.onqBtnPressed,
+            ]}
+            onPress={onConfirmPlan}
+          >
+            <Text style={styles.onqBtnText}>Confirm plan</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <Modal transparent visible={open} animationType="none" onRequestClose={() => setOpen(false)}>
@@ -145,6 +164,24 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
     alignSelf: 'flex-start',
+  },
+  onqBtn: {
+    height: 40,
+    backgroundColor: '#1F1E1C',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  onqBtnPressed: {
+    opacity: 0.7,
+  },
+  onqBtnText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#FFFFFF',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
   },
   arrowOpen: {
     transform: [{ rotate: '180deg' }],

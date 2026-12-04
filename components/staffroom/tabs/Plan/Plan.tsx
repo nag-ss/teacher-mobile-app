@@ -12,6 +12,7 @@ import {
 
 type Props = {
   classId: string;
+  onPlanChanged?: () => void;
 };
 
 const cloneChapters = (chapters: PlanChapterDemo[]): PlanChapterDemo[] =>
@@ -36,7 +37,7 @@ const withLectureMeta = (
   };
 };
 
-const Plan = ({ classId }: Props) => {
+const Plan = ({ classId, onPlanChanged }: Props) => {
   const [chapters, setChapters] = useState(() =>
     cloneChapters(getPlanForClass(classId).chapters),
   );
@@ -87,6 +88,7 @@ const Plan = ({ classId }: Props) => {
             ),
           }));
           showToast('Lecture edited');
+          onPlanChanged?.();
         }}
         onAddLecture={(title, afterLectureNumber) => {
           updateSelectedChapter((chapter) => {
@@ -108,6 +110,7 @@ const Plan = ({ classId }: Props) => {
             return withLectureMeta(chapter, renumbered);
           });
           showToast('Lecture added');
+          onPlanChanged?.();
         }}
         onDeleteLecture={(lectureNumber) => {
           updateSelectedChapter((chapter) => {
@@ -121,6 +124,7 @@ const Plan = ({ classId }: Props) => {
             return withLectureMeta(chapter, renumbered);
           });
           showToast('Lecture deleted');
+          onPlanChanged?.();
         }}
       />
     </View>

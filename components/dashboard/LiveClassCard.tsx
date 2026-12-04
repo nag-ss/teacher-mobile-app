@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { getLiveClass, getScheduleClasses, setUnAuth } from '@/store/classSlice';
 import moment from 'moment';
@@ -86,9 +86,15 @@ const JoinButton = memo(
     }
 
     return (
-      <TouchableOpacity style={styles.joinButton} onPress={onPress} activeOpacity={1}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.joinButton,
+          pressed && styles.joinButtonDarkPressed,
+        ]}
+      >
         {inner}
-      </TouchableOpacity>
+      </Pressable>
     );
   }
 );
@@ -390,6 +396,9 @@ const styles = StyleSheet.create({
   },
   joinButtonPressed: {
     backgroundColor: '#F1EFEA',
+  },
+  joinButtonDarkPressed: {
+    opacity: 0.7,
   },
   joinButtonInner: {
     flexDirection: 'row',
