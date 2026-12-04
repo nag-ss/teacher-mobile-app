@@ -1,5 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Pressable,
+  Modal,
+  Dimensions,
+  type View as RNView,
+} from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   getDocumentsForClass,
@@ -26,6 +35,9 @@ const COLUMNS = [
   { label: 'Sent', width: COL.sent },
 ] as const;
 
+const MENU_WIDTH = 256;
+const MENU_HEIGHT = 210;
+
 type DocumentsFilter = 'All' | DocumentSource;
 
 const FILTERS: { label: DocumentsFilter; width: number }[] = [
@@ -42,11 +54,17 @@ const SOURCE_BADGE = {
 const DocumentRow = ({
   item,
   showDivider,
+  selected,
+  menuAnchorRef,
+  onOpenMenu,
 }: {
   item: DocumentDemo;
   showDivider: boolean;
+  selected: boolean;
+  menuAnchorRef: (node: RNView | null) => void;
+  onOpenMenu: () => void;
 }) => (
-  <View style={[styles.rowBase, styles.row]}>
+  <View style={[styles.rowBase, styles.row, selected && styles.rowSelected]}>
     <View style={styles.nameCol}>
       <View style={styles.thumb}>
         <SvgLoader
@@ -74,13 +92,19 @@ const DocumentRow = ({
     <Text style={[styles.cellText, { width: COL.sent }]} numberOfLines={1}>
       {item.sent}
     </Text>
-    <View style={styles.menuBox}>
-      <SvgLoader
-        svgFilePath="dottedMenu"
-        width={20}
-        height={20}
-        color="#1F1E1C"
-      />
+    <View
+      ref={menuAnchorRef}
+      style={styles.menuBox}
+      collapsable={false}
+    >
+      <Pressable style={styles.menuButton} hitSlop={8} onPress={onOpenMenu}>
+        <SvgLoader
+          svgFilePath="dottedMenu"
+          width={20}
+          height={20}
+          color="#1F1E1C"
+        />
+      </Pressable>
     </View>
     {showDivider ? <View style={styles.rowDivider} pointerEvents="none" /> : null}
   </View>
@@ -95,9 +119,13 @@ const Documents = ({ classId }: Props) => {
   const [selectedChapterNumber, setSelectedChapterNumber] = useState<
     number | null
   >(null);
+  const [menuDocId, setMenuDocId] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const menuAnchorRefs = useRef<Record<string, RNView | null>>({});
 
   useEffect(() => {
     setSelectedChapterNumber(null);
+    setMenuDocId(null);
   }, [classId]);
 
   const documents = useMemo(
@@ -112,6 +140,28 @@ const Documents = ({ classId }: Props) => {
       }),
     [classId, selectedFilter, selectedChapterNumber],
   );
+
+  const closeMenu = () => setMenuDocId(null);
+
+  const openMenu = (docId: string) => {
+    const anchor = menuAnchorRefs.current[docId];
+    if (!anchor) return;
+
+    anchor.measureInWindow((x, y, width, height) => {
+      const screenWidth = Dimensions.get('window').width;
+      const edgePad = 16;
+      const left = Math.min(
+        Math.max(edgePad, x + width - MENU_WIDTH),
+        Math.max(edgePad, screenWidth - MENU_WIDTH - edgePad),
+      );
+
+      setMenuPos({
+        top: y + height - 16,
+        left,
+      });
+      setMenuDocId(docId);
+    });
+  };
 
   return (
     <View style={styles.panel}>
@@ -170,10 +220,25 @@ const Documents = ({ classId }: Props) => {
           <DocumentRow
             item={item}
             showDivider={index < documents.length - 1}
+            selected={menuDocId === item.id}
+            menuAnchorRef={(node) => {
+              menuAnchorRefs.current[item.id] = node;
+            }}
+            onOpenMenu={() => openMenu(item.id)}
           />
         )}
         showsVerticalScrollIndicator={false}
       />
+
+      <Modal
+        transparent
+        visible={menuDocId != null}
+        animationType="none"
+        onRequestClose={closeMenu}
+      >
+        <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu} />
+        <View style={[styles.menu, menuPos]} />
+      </Modal>
     </View>
   );
 };
@@ -214,6 +279,9 @@ const styles = StyleSheet.create({
   },
   row: {
     height: 58,
+  },
+  rowSelected: {
+    backgroundColor: '#F6F5F1',
   },
   rowDivider: {
     position: 'absolute',
@@ -280,6 +348,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  menuButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   labelText: {
     fontSize: 12,
     lineHeight: 16,
@@ -321,6 +395,18 @@ const styles = StyleSheet.create({
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
+  },
+  menu: {
+    position: 'absolute',
+    width: MENU_WIDTH,
+    height: MENU_HEIGHT,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    shadowColor: '#1F1E1C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 8,
   },
 });
 
