@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 2,
-    height: 2,
+    bottom: 0,
+    height: 3,
     backgroundColor: '#1F1E1C',
   },
   tabContent: {
