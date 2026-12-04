@@ -6,6 +6,7 @@ import {
   Pressable,
   Modal,
   Dimensions,
+  ScrollView,
   type View as RNView,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
@@ -22,6 +23,10 @@ const LECTURE_MENU = [
 const MENU_WIDTH = 256;
 const MENU_WIDTH_SINGLE = 360;
 const MENU_HEIGHT = 114;
+const LECTURE_ROW_HEIGHT = 64;
+const LECTURE_ROW_GAP = 8;
+const LECTURE_LIST_MAX_HEIGHT =
+  LECTURE_ROW_HEIGHT * 6 + LECTURE_ROW_GAP * 5;
 
 type Props = {
   lectures: PlanLectureDemo[];
@@ -53,10 +58,8 @@ const LecturesList = ({
   const [addModalOpen, setAddModalOpen] = useState(false);
   const menuAnchorRefs = useRef<Record<number, RNView | null>>({});
 
-  const lectureCount = lectures.length;
-  const singleLecture = lectureCount === 1;
+  const singleLecture = lectures.length === 1;
   const menuWidth = singleLecture ? MENU_WIDTH_SINGLE : MENU_WIDTH;
-  const lastLectureNumber = lectures[lectureCount - 1]?.number;
   const menuOpen = menuLectureNumber != null;
 
   useEffect(() => {
@@ -81,18 +84,16 @@ const LecturesList = ({
     const anchor = menuAnchorRefs.current[lectureNumber];
     if (!anchor) return;
 
-    // With one lecture, always open below; otherwise open above only for the last row.
-    const openAbove = !singleLecture && lectureNumber === lastLectureNumber;
-
     anchor.measureInWindow((x, y, width, height) => {
       const screenWidth = Dimensions.get('window').width;
       const edgePad = 16;
-      const preferredLeft = x + width - menuWidth;
-      const maxLeft = Math.max(edgePad, screenWidth - menuWidth - edgePad);
-      const left = Math.min(Math.max(edgePad, preferredLeft), maxLeft);
+      const left = Math.min(
+        Math.max(edgePad, x + width - menuWidth),
+        Math.max(edgePad, screenWidth - menuWidth - edgePad),
+      );
 
       setMenuPos({
-        top: openAbove ? y - MENU_HEIGHT + 8 : y + height - 8,
+        top: y + height - 16,
         left,
       });
       setMenuLectureNumber(lectureNumber);
@@ -108,7 +109,11 @@ const LecturesList = ({
         </View>
 
         <View style={styles.content}>
-          <View style={styles.list}>
+          <ScrollView
+            style={styles.list}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          >
             {lectures.map((lecture) => {
               const selected = menuLectureNumber === lecture.number;
 
@@ -163,7 +168,7 @@ const LecturesList = ({
                 </View>
               );
             })}
-          </View>
+          </ScrollView>
 
           <Pressable
             style={({ pressed }) => [
@@ -315,12 +320,14 @@ const styles = StyleSheet.create({
     minHeight: 0,
   },
   list: {
-    flex: 1,
-    minHeight: 0,
-    gap: 8,
+    maxHeight: LECTURE_LIST_MAX_HEIGHT,
+    flexGrow: 0,
+  },
+  listContent: {
+    gap: LECTURE_ROW_GAP,
   },
   lectureCard: {
-    height: 64,
+    height: LECTURE_ROW_HEIGHT,
     borderWidth: 1,
     borderColor: '#D9D7D0',
     borderRadius: 12,

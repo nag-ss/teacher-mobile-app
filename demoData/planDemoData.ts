@@ -55,6 +55,8 @@ const CLASS_1_CHAPTERS: PlanChapterDemo[] = [
     { number: 3, title: 'Difference of squares', tags: ['identity', 'algebra'] },
     { number: 4, title: 'Perfect squares', tags: ['squares'] },
     { number: 5, title: 'Word problems', tags: ['practice'] },
+    { number: 6, title: 'Splitting the middle term', tags: ['quadratic', 'practice'] },
+    { number: 7, title: 'Factorisation review', tags: ['review', 'mixed'] },
   ]),
   makeChapter(4, 'Algebraic expressions', [
     { number: 1, title: 'Variables', tags: ['intro'] },
