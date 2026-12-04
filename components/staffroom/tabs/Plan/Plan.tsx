@@ -12,6 +12,8 @@ import {
 
 type Props = {
   classId: string;
+  focusChapterNumber?: number;
+  focusLectureNumber?: number;
   onPlanChanged?: () => void;
 };
 
@@ -37,20 +39,36 @@ const withLectureMeta = (
   };
 };
 
-const Plan = ({ classId, onPlanChanged }: Props) => {
+const Plan = ({
+  classId,
+  focusChapterNumber,
+  focusLectureNumber,
+  onPlanChanged,
+}: Props) => {
   const [chapters, setChapters] = useState(() =>
     cloneChapters(getPlanForClass(classId).chapters),
   );
   const [selectedChapterNumber, setSelectedChapterNumber] = useState(
-    () => getPlanForClass(classId).chapters[0]?.number ?? 1,
+    () =>
+      focusChapterNumber ??
+      getPlanForClass(classId).chapters[0]?.number ??
+      1,
   );
   const { toastMessage, showToast } = useToastMessage();
 
   useEffect(() => {
     const next = cloneChapters(getPlanForClass(classId).chapters);
     setChapters(next);
-    setSelectedChapterNumber(next[0]?.number ?? 1);
+    setSelectedChapterNumber(
+      focusChapterNumber ?? next[0]?.number ?? 1,
+    );
   }, [classId]);
+
+  useEffect(() => {
+    if (focusChapterNumber != null) {
+      setSelectedChapterNumber(focusChapterNumber);
+    }
+  }, [focusChapterNumber, focusLectureNumber]);
 
   const selectedChapter =
     chapters.find((chapter) => chapter.number === selectedChapterNumber) ??
@@ -80,6 +98,7 @@ const Plan = ({ classId, onPlanChanged }: Props) => {
         lectures={lectures}
         summary={getLecturesSummary(lectures)}
         chapterTitle={selectedChapter?.title ?? ''}
+        focusLectureNumber={focusLectureNumber}
         onUpdateLectureTitle={(lectureNumber, title) => {
           updateSelectedChapter((chapter) => ({
             ...chapter,

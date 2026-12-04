@@ -31,6 +31,7 @@ type Props = {
   lectures: PlanLectureDemo[];
   summary: string;
   chapterTitle: string;
+  focusLectureNumber?: number;
   onUpdateLectureTitle: (lectureNumber: number, title: string) => void;
   onAddLecture: (title: string, afterLectureNumber: number | null) => void;
   onDeleteLecture: (lectureNumber: number) => void;
@@ -40,11 +41,13 @@ const LecturesList = ({
   lectures,
   summary,
   chapterTitle,
+  focusLectureNumber,
   onUpdateLectureTitle,
   onAddLecture,
   onDeleteLecture,
 }: Props) => {
   const whiteBoxRef = useRef<View>(null);
+  const listRef = useRef<ScrollView>(null);
   const {
     activeKey: menuLectureNumber,
     menuPos,
@@ -68,6 +71,20 @@ const LecturesList = ({
     close();
   }, [chapterTitle, close]);
 
+  useEffect(() => {
+    if (focusLectureNumber == null) return;
+
+    const index = lectures.findIndex(
+      (lecture) => lecture.number === focusLectureNumber,
+    );
+    if (index < 0) return;
+
+    const y = index * (LECTURE_ROW_HEIGHT + LECTURE_ROW_GAP);
+    requestAnimationFrame(() => {
+      listRef.current?.scrollTo({ y, animated: true });
+    });
+  }, [focusLectureNumber, lectures]);
+
   const openEditModal = () => {
     const lecture = lectures.find((item) => item.number === menuLectureNumber);
     setEditingLecture(lecture ?? null);
@@ -90,6 +107,7 @@ const LecturesList = ({
 
         <View style={styles.content}>
           <ScrollView
+            ref={listRef}
             style={styles.list}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}

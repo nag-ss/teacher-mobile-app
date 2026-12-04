@@ -9,14 +9,19 @@ type Props = {
   visible: boolean;
   lectureTitle: string;
   subtitle: string;
+  message?: string;
   onClose: () => void;
   onConfirm: () => void;
 };
+
+const DEFAULT_MESSAGE =
+  'Its content is deleted too. Later lectures move up one class.';
 
 const DeleteLectureModal = ({
   visible,
   lectureTitle,
   subtitle,
+  message = DEFAULT_MESSAGE,
   onClose,
   onConfirm,
 }: Props) => {
@@ -48,9 +53,7 @@ const DeleteLectureModal = ({
           </View>
           <View style={styles.body}>
             <View style={styles.messageBox}>
-              <Text style={styles.messageText}>
-                Its content is deleted too. Later lectures move up one class.
-              </Text>
+              <Text style={styles.messageText}>{message}</Text>
             </View>
           </View>
 
@@ -89,21 +92,23 @@ const styles = StyleSheet.create({
   },
   modal: {
     width: MODAL_WIDTH,
-    height: MODAL_HEIGHT,
+    minHeight: MODAL_HEIGHT,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     overflow: 'hidden',
     padding: 20,
   },
   header: {
-    height: 72,
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
+    gap: 8,
+    paddingBottom: 8,
   },
   headerInner: {
     flex: 1,
-    height: 48,
+    minWidth: 0,
     justifyContent: 'center',
     gap: 4,
   },
@@ -127,9 +132,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  body: {},
+  body: {
+    paddingTop: 8,
+  },
   messageBox: {
-    height: 20,
+    minHeight: 20,
     justifyContent: 'center',
   },
   messageText: {
@@ -140,7 +147,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   dividerSlot: {
-    flex: 1,
+    minHeight: 24,
     justifyContent: 'flex-end',
   },
   divider: {

@@ -35,6 +35,10 @@ const ClassDetail = () => {
   const route = useRoute<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
   const [showConfirmPlan, setShowConfirmPlan] = useState(false);
+  const [planFocus, setPlanFocus] = useState<{
+    chapterNumber: number;
+    lectureNumber: number;
+  } | null>(null);
   const [selectedClass, setSelectedClass] = useState<StaffRoomCardDemo>(
     () =>
       DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.cardId) ||
@@ -50,6 +54,7 @@ const ClassDetail = () => {
         onSelect={(card) => {
           setSelectedClass(card);
           setShowConfirmPlan(false);
+          setPlanFocus(null);
         }}
         showConfirmPlan={showConfirmPlan}
         onConfirmPlan={() => setShowConfirmPlan(false)}
@@ -79,10 +84,18 @@ const ClassDetail = () => {
         {activeTab === 'Plan' ? (
           <Plan
             classId={selectedClass.id}
+            focusChapterNumber={planFocus?.chapterNumber}
+            focusLectureNumber={planFocus?.lectureNumber}
             onPlanChanged={() => setShowConfirmPlan(true)}
           />
         ) : activeTab === 'Documents' ? (
-          <Documents classId={selectedClass.id} />
+          <Documents
+            classId={selectedClass.id}
+            onGoToLecture={(chapterNumber, lectureNumber) => {
+              setPlanFocus({ chapterNumber, lectureNumber });
+              setActiveTab('Plan');
+            }}
+          />
         ) : ActiveContent ? (
           <ActiveContent />
         ) : null}

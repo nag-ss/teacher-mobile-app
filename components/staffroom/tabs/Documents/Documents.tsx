@@ -16,6 +16,7 @@ import {
 } from '@/demoData/documentsDemoData';
 import ChapterFilter from '@/components/staffroom/tabs/Documents/ChapterFilter';
 import { useAnchorMenu } from '@/components/staffroom/hooks/useAnchorMenu';
+import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
 
 const COL = {
   inset: 8,
@@ -119,13 +120,18 @@ const DocumentRow = ({
 
 type Props = {
   classId: string;
+  onGoToLecture?: (chapterNumber: number, lectureNumber: number) => void;
 };
 
-const Documents = ({ classId }: Props) => {
+const Documents = ({ classId, onGoToLecture }: Props) => {
   const [selectedFilter, setSelectedFilter] = useState<DocumentsFilter>('All');
   const [selectedChapterNumber, setSelectedChapterNumber] = useState<
     number | null
   >(null);
+  const [classDocuments, setClassDocuments] = useState(() =>
+    getDocumentsForClass(classId),
+  );
+  const [deletingDoc, setDeletingDoc] = useState<DocumentDemo | null>(null);
   const whiteBoxRef = useRef<View>(null);
   const {
     activeKey: menuDocId,
@@ -137,12 +143,14 @@ const Documents = ({ classId }: Props) => {
 
   useEffect(() => {
     setSelectedChapterNumber(null);
+    setClassDocuments(getDocumentsForClass(classId));
+    setDeletingDoc(null);
     close();
   }, [classId, close]);
 
   const documents = useMemo(
     () =>
-      getDocumentsForClass(classId).filter((doc) => {
+      classDocuments.filter((doc) => {
         const sourceOk =
           selectedFilter === 'All' || doc.source === selectedFilter;
         const chapterOk =
@@ -150,13 +158,32 @@ const Documents = ({ classId }: Props) => {
           doc.chapterNumber === selectedChapterNumber;
         return sourceOk && chapterOk;
       }),
-    [classId, selectedFilter, selectedChapterNumber],
+    [classDocuments, selectedFilter, selectedChapterNumber],
   );
 
+  const menuDoc = classDocuments.find((doc) => doc.id === menuDocId) ?? null;
   const menuLectureNumber =
-    documents
-      .find((doc) => doc.id === menuDocId)
-      ?.lecture.match(/Lecture\s+(\d+)/i)?.[1] ?? null;
+    menuDoc?.lecture.match(/Lecture\s+(\d+)/i)?.[1] ?? null;
+
+  const openDeleteModal = () => {
+    setDeletingDoc(menuDoc);
+    close();
+  };
+
+  const goToLecture = () => {
+    if (!menuDoc) {
+      close();
+      return;
+    }
+    const lectureNumber = Number(
+      menuDoc.lecture.match(/Lecture\s+(\d+)/i)?.[1],
+    );
+    close();
+    onGoToLecture?.(
+      menuDoc.chapterNumber,
+      Number.isFinite(lectureNumber) ? lectureNumber : 1,
+    );
+  };
 
   return (
     <View ref={whiteBoxRef} collapsable={false} style={styles.panel}>
@@ -249,7 +276,13 @@ const Documents = ({ classId }: Props) => {
                   styles.menuItem,
                   pressed && styles.menuItemPressed,
                 ]}
-                onPress={close}
+                onPress={
+                  item.id === 'delete'
+                    ? openDeleteModal
+                    : item.id === 'goToLecture'
+                      ? goToLecture
+                      : close
+                }
               >
                 <SvgLoader svgFilePath={item.icon} width={20} height={20} />
                 <Text
@@ -265,6 +298,29 @@ const Documents = ({ classId }: Props) => {
           })}
         </View>
       </Modal>
+
+      <DeleteLectureModal
+        visible={deletingDoc != null}
+        lectureTitle={deletingDoc?.name ?? ''}
+        subtitle={`Document · ${
+          deletingDoc?.lecture.match(/Lecture\s+\d+/i)?.[0] ??
+          deletingDoc?.lecture ??
+          ''
+        }`}
+        message={`It’s removed from ${
+          deletingDoc?.lecture.match(/Lecture\s+\d+/i)?.[0]?.toLowerCase() ??
+          'this lecture'
+        } too. This can’t be undone.`}
+        onClose={() => setDeletingDoc(null)}
+        onConfirm={() => {
+          if (deletingDoc) {
+            setClassDocuments((prev) =>
+              prev.filter((doc) => doc.id !== deletingDoc.id),
+            );
+          }
+          setDeletingDoc(null);
+        }}
+      />
     </View>
   );
 };
