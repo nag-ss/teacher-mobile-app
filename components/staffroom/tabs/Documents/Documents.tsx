@@ -1,9 +1,10 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   DEMO_DOCUMENTS,
   type DocumentDemo,
+  type DocumentSource,
 } from '@/demoData/documentsDemoData';
 
 const COL = {
@@ -24,11 +25,13 @@ const COLUMNS = [
   { label: 'Sent', width: COL.sent },
 ] as const;
 
-const FILTERS = [
-  { label: 'All', width: 48, active: true },
-  { label: 'Generated', width: 102, active: false },
-  { label: 'Uploaded', width: 96, active: false },
-] as const;
+type DocumentsFilter = 'All' | DocumentSource;
+
+const FILTERS: { label: DocumentsFilter; width: number }[] = [
+  { label: 'All', width: 48 },
+  { label: 'Generated', width: 102 },
+  { label: 'Uploaded', width: 96 },
+];
 
 const SOURCE_BADGE = {
   Generated: { backgroundColor: '#EAF7F0' },
@@ -82,68 +85,80 @@ const DocumentRow = ({
   </View>
 );
 
-const Documents = () => (
-  <View style={styles.panel}>
-    <View style={styles.header}>
-      <View style={[styles.chip, styles.chipIdle, styles.chapterBox]}>
-        <Text style={styles.chipText}>All chapters</Text>
-        <SvgLoader
-          svgFilePath="classDetailDownArrow"
-          width={20}
-          height={20}
-          color="#1F1E1C"
-        />
-      </View>
-      <View style={styles.filters}>
-        {FILTERS.map((filter) => (
-          <View
-            key={filter.label}
-            style={[
-              styles.chip,
-              { width: filter.width },
-              filter.active ? styles.chipActive : styles.chipIdle,
-            ]}
-          >
-            <Text
-              style={[styles.chipText, filter.active && styles.chipTextActive]}
-            >
-              {filter.label}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.metaText}>
-        {DEMO_DOCUMENTS.length} documents · newest first
-      </Text>
-    </View>
+const Documents = () => {
+  const [selectedFilter, setSelectedFilter] = useState<DocumentsFilter>('All');
+  const documents =
+    selectedFilter === 'All'
+      ? DEMO_DOCUMENTS
+      : DEMO_DOCUMENTS.filter((doc) => doc.source === selectedFilter);
 
-    <View style={[styles.rowBase, styles.labelRow]}>
-      {COLUMNS.map((column) => (
-        <Text
-          key={column.label}
-          style={[styles.labelText, { width: column.width }]}
-        >
-          {column.label}
+  return (
+    <View style={styles.panel}>
+      <View style={styles.header}>
+        <View style={[styles.chip, styles.chipIdle, styles.chapterBox]}>
+          <Text style={styles.chipText}>All chapters</Text>
+          <SvgLoader
+            svgFilePath="classDetailDownArrow"
+            width={20}
+            height={20}
+            color="#1F1E1C"
+          />
+        </View>
+        <View style={styles.filters}>
+          {FILTERS.map((filter) => {
+            const active = selectedFilter === filter.label;
+            return (
+              <Pressable
+                key={filter.label}
+                onPress={() => setSelectedFilter(filter.label)}
+                style={[
+                  styles.chip,
+                  { width: filter.width },
+                  active ? styles.chipActive : styles.chipIdle,
+                ]}
+              >
+                <Text
+                  style={[styles.chipText, active && styles.chipTextActive]}
+                >
+                  {filter.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={styles.metaText}>
+          {documents.length} documents · newest first
         </Text>
-      ))}
-      <View style={styles.menuBox} />
-    </View>
-    <View style={styles.divider} />
+      </View>
 
-    <FlatList
-      style={styles.list}
-      data={DEMO_DOCUMENTS}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item, index }) => (
-        <DocumentRow
-          item={item}
-          showDivider={index < DEMO_DOCUMENTS.length - 1}
-        />
-      )}
-      showsVerticalScrollIndicator={false}
-    />
-  </View>
-);
+      <View style={[styles.rowBase, styles.labelRow]}>
+        {COLUMNS.map((column) => (
+          <Text
+            key={column.label}
+            style={[styles.labelText, { width: column.width }]}
+          >
+            {column.label}
+          </Text>
+        ))}
+        <View style={styles.menuBox} />
+      </View>
+      <View style={styles.divider} />
+
+      <FlatList
+        style={styles.list}
+        data={documents}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item, index }) => (
+          <DocumentRow
+            item={item}
+            showDivider={index < documents.length - 1}
+          />
+        )}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   panel: {
