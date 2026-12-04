@@ -1,18 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 
-const Documents = () => (
-  <View style={styles.container}>
-    <Text style={styles.text}>hi</Text>
-  </View>
-);
+const Documents = () => <View style={styles.panel} />;
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  text: {
-    fontSize: 24,
-    color: '#1F1E1C',
-    fontFamily: 'Montserrat_700Bold',
+  panel: {
+    flex: 1,
+    minHeight: 0,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
   },
 });
 
