@@ -4,9 +4,44 @@ import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
 import {
   DEMO_STAFF_ROOM_CARDS,
-  STAFF_ROOM_STATE_META,
   type StaffRoomCardDemo,
+  type StaffRoomCardState,
 } from '@/demoData/staffRoomDemoData';
+
+export const STAFF_ROOM_STATE_META: Record<
+  StaffRoomCardState,
+  {
+    statusLabel: string;
+    badgeBackground: string;
+    badgeTextColor: string;
+  }
+> = {
+  unpreped: {
+    statusLabel: 'Unpreped',
+    badgeBackground: '#FBF2DF',
+    badgeTextColor: '#87590A',
+  },
+  preped: {
+    statusLabel: 'Preped',
+    badgeBackground: '#E8F0FC',
+    badgeTextColor: '#1E4FA6',
+  },
+  live_now: {
+    statusLabel: 'Live now',
+    badgeBackground: '#1F1E1C',
+    badgeTextColor: '#FFFFFF',
+  },
+  reflect: {
+    statusLabel: 'Reflect',
+    badgeBackground: '#FBF2DF',
+    badgeTextColor: '#87590A',
+  },
+  check_again: {
+    statusLabel: 'Check again',
+    badgeBackground: '#FBF2DF',
+    badgeTextColor: '#87590A',
+  },
+};
 
 const CARD_WIDTH = 376;
 const CARD_HEIGHT = 196;

@@ -16,26 +16,6 @@ export type PlanClassDemo = {
   chapters: PlanChapterDemo[];
 };
 
-export type PlanLectureMenuItem = {
-  id: 'edit' | 'delete';
-  label: string;
-  icon: 'editPen' | 'bin';
-  variant: 'default' | 'danger';
-};
-
-export const PLAN_CHAPTERS_HEADER = 'Chapters';
-export const PLAN_LECTURES_HEADER = 'Lectures';
-
-export const PLAN_ADD_LECTURE = {
-  title: 'Add a lecture',
-  hint: 'you choose where it goes',
-};
-
-export const DEMO_PLAN_LECTURE_MENU: PlanLectureMenuItem[] = [
-  { id: 'edit', label: 'Edit', icon: 'editPen', variant: 'default' },
-  { id: 'delete', label: 'Delete', icon: 'bin', variant: 'danger' },
-];
-
 const makeChapter = (
   number: number,
   title: string,

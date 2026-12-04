@@ -2,10 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import PlanToast from '@/components/staffroom/tabs/Plan/PlanToast';
-import {
-  PLAN_CHAPTERS_HEADER,
-  type PlanChapterDemo,
-} from '@/demoData/planDemoData';
+import { type PlanChapterDemo } from '@/demoData/planDemoData';
 
 type Props = {
   chapters: PlanChapterDemo[];
@@ -25,7 +22,7 @@ const ChaptersList = ({
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{PLAN_CHAPTERS_HEADER}</Text>
+        <Text style={styles.headerTitle}>Chapters</Text>
         <Text style={styles.headerMeta}>{summary}</Text>
       </View>
 

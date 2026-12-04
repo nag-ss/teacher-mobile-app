@@ -5,41 +5,6 @@ export type StaffRoomCardState =
   | 'reflect'
   | 'check_again';
 
-export const STAFF_ROOM_STATE_META: Record<
-  StaffRoomCardState,
-  {
-    statusLabel: string;
-    badgeBackground: string;
-    badgeTextColor: string;
-  }
-> = {
-  unpreped: {
-    statusLabel: 'Unpreped',
-    badgeBackground: '#FBF2DF',
-    badgeTextColor: '#87590A',
-  },
-  preped: {
-    statusLabel: 'Preped',
-    badgeBackground: '#E8F0FC',
-    badgeTextColor: '#1E4FA6',
-  },
-  live_now: {
-    statusLabel: 'Live now',
-    badgeBackground: '#1F1E1C',
-    badgeTextColor: '#FFFFFF',
-  },
-  reflect: {
-    statusLabel: 'Reflect',
-    badgeBackground: '#FBF2DF',
-    badgeTextColor: '#87590A',
-  },
-  check_again: {
-    statusLabel: 'Check again',
-    badgeBackground: '#FBF2DF',
-    badgeTextColor: '#87590A',
-  },
-};
-
 export type StaffRoomCardDemo = {
   id: string;
   state: StaffRoomCardState;

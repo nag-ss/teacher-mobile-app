@@ -12,9 +12,9 @@ import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   DEMO_STAFF_ROOM_CARDS,
-  STAFF_ROOM_STATE_META,
   type StaffRoomCardDemo,
 } from '@/demoData/staffRoomDemoData';
+import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
 
 const LIST_HEIGHT = 56 * 4 + 4 * 3; // 4 rows + gaps
 

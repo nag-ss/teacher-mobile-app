@@ -12,12 +12,12 @@ import SvgLoader from '@/utils/SvgLoader';
 import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
 import AddLectureModal from '@/components/staffroom/Modals/AddLectureModal';
 import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
-import {
-  DEMO_PLAN_LECTURE_MENU,
-  PLAN_ADD_LECTURE,
-  PLAN_LECTURES_HEADER,
-  type PlanLectureDemo,
-} from '@/demoData/planDemoData';
+import { type PlanLectureDemo } from '@/demoData/planDemoData';
+
+const LECTURE_MENU = [
+  { id: 'edit' as const, label: 'Edit', icon: 'editPen' as const, variant: 'default' as const },
+  { id: 'delete' as const, label: 'Delete', icon: 'bin' as const, variant: 'danger' as const },
+];
 
 const MENU_WIDTH = 256;
 const MENU_WIDTH_SINGLE = 360;
@@ -103,7 +103,7 @@ const LecturesList = ({
     <>
       <View style={styles.panel}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>{PLAN_LECTURES_HEADER}</Text>
+          <Text style={styles.headerTitle}>Lectures</Text>
           <Text style={styles.headerMeta}>{summary}</Text>
         </View>
 
@@ -192,8 +192,8 @@ const LecturesList = ({
             onPress={() => setAddModalOpen(true)}
           >
             <SvgLoader svgFilePath="plus" width={16} height={16} />
-            <Text style={styles.addTitle}>{PLAN_ADD_LECTURE.title}</Text>
-            <Text style={styles.addHint}>{PLAN_ADD_LECTURE.hint}</Text>
+            <Text style={styles.addTitle}>Add a lecture</Text>
+            <Text style={styles.addHint}>you choose where it goes</Text>
           </Pressable>
         </View>
       </View>
@@ -213,7 +213,7 @@ const LecturesList = ({
             menuPos,
           ]}
         >
-          {DEMO_PLAN_LECTURE_MENU.map((item) => {
+          {LECTURE_MENU.map((item) => {
             const deleteDisabled = item.id === 'delete' && singleLecture;
             const label = deleteDisabled
               ? 'Delete · a chapter needs at least one lecture'
