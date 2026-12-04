@@ -120,17 +120,8 @@ const LecturesList = ({
                     selected && styles.lectureCardSelected,
                   ]}
                 >
-                  <View
-                    style={[styles.circle, selected && styles.circleSelected]}
-                  >
-                    <Text
-                      style={[
-                        styles.circleText,
-                        selected && styles.circleTextSelected,
-                      ]}
-                    >
-                      {lecture.number}
-                    </Text>
+                  <View style={styles.circle}>
+                    <Text style={styles.circleText}>{lecture.number}</Text>
                   </View>
 
                   <View style={styles.titleBlock}>
@@ -142,18 +133,8 @@ const LecturesList = ({
                     </Text>
                     <View style={styles.tagsRow}>
                       {lecture.tags.map((tag) => (
-                        <View
-                          key={tag}
-                          style={[styles.tag, selected && styles.tagSelected]}
-                        >
-                          <Text
-                            style={[
-                              styles.tagText,
-                              selected && styles.tagTextSelected,
-                            ]}
-                          >
-                            {tag}
-                          </Text>
+                        <View key={tag} style={styles.tag}>
+                          <Text style={styles.tagText}>{tag}</Text>
                         </View>
                       ))}
                     </View>
@@ -360,18 +341,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circleSelected: {
-    backgroundColor: '#1F1E1C',
-  },
   circleText: {
     fontSize: 12,
     lineHeight: 15,
     color: '#8A8880',
     fontFamily: 'Inter_700Bold',
     includeFontPadding: false,
-  },
-  circleTextSelected: {
-    color: '#FFFFFF',
   },
   titleBlock: {
     flex: 1,
@@ -400,18 +375,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1EFEA',
     borderRadius: 12,
   },
-  tagSelected: {
-    backgroundColor: '#1F1E1C',
-  },
   tagText: {
     fontSize: 12,
     lineHeight: 16,
     color: '#4A4844',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
-  },
-  tagTextSelected: {
-    color: '#FFFFFF',
   },
   menuWrap: {
     height: 48,
