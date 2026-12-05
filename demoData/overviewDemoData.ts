@@ -78,3 +78,55 @@ export const getClassSummaryForClass = (
 ): ClassSummaryDemo =>
   DEMO_CLASS_SUMMARIES.find((summary) => summary.classId === classId) ||
   DEMO_CLASS_SUMMARIES[0];
+
+export type ClassTodoKind = 'reflect' | 'prep';
+
+export type ClassTodoDemo = {
+  id: string;
+  classId: string;
+  kind: ClassTodoKind;
+  title: string;
+  meta: string;
+  actionLabel: string;
+  badgeLabel?: string;
+};
+
+export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
+  {
+    id: '1-reflect',
+    classId: '1',
+    kind: 'reflect',
+    title: 'Reflect on lecture 4',
+    meta: 'Splitting the middle term · Mon 15 · open until Thu 8:20',
+    actionLabel: 'Reflect',
+  },
+  {
+    id: '1-prep',
+    classId: '1',
+    kind: 'prep',
+    title: 'Prep lecture 5',
+    meta: 'Splitting · signs · Thu 8:20',
+    actionLabel: 'Prep class',
+    badgeLabel: 'Unpreped',
+  },
+  {
+    id: '4-reflect',
+    classId: '4',
+    kind: 'reflect',
+    title: 'Reflect on lecture 4',
+    meta: 'Splitting the middle term · Mon 15 · open until Thu 8:20',
+    actionLabel: 'Reflect',
+  },
+  {
+    id: '5-prep',
+    classId: '5',
+    kind: 'prep',
+    title: 'Prep lecture 2',
+    meta: 'Sin & Cos · Today 14:30',
+    actionLabel: 'Prep class',
+    badgeLabel: 'Unpreped',
+  },
+];
+
+export const getClassTodosForClass = (classId: string): ClassTodoDemo[] =>
+  DEMO_CLASS_TODOS.filter((todo) => todo.classId === classId);
