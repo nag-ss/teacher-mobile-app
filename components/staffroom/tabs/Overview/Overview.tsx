@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import ClassSummary from '@/components/staffroom/tabs/Overview/panels/ClassSummary';
-import ClassTodo from '@/components/staffroom/tabs/Overview/panels/ClassTodo';
+import ClassSummary from './panels/ClassSummary';
+import ClassTodo from './panels/ClassTodo';
+import ClassPlan from './panels/ClassPlan';
 
 type Props = {
   classId: string;
@@ -11,7 +12,7 @@ const Overview = ({ classId }: Props) => (
   <View style={styles.container}>
     <View style={styles.leftBox}>
       <ClassTodo classId={classId} />
-      <View style={styles.leftBottom} />
+      <ClassPlan classId={classId} />
     </View>
     <View style={styles.rightBox}>
       <ClassSummary classId={classId} />
@@ -33,12 +34,6 @@ const styles = StyleSheet.create({
     minHeight: 0,
     gap: 16,
   },
-  leftBottom: {
-    flex: 327,
-    minHeight: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-  },
   rightBox: {
     flex: 472,
     minWidth: 0,
@@ -46,7 +41,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   rightBottom: {
-    flex: 403,
+    flex: 1,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,

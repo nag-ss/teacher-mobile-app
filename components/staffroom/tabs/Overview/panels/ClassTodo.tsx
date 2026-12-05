@@ -55,9 +55,7 @@ const ClassTodo = ({ classId }: Props) => {
 
   return (
     <View style={styles.panel}>
-      <View style={styles.title}>
-        <Text style={styles.titleText}>To do for this class</Text>
-      </View>
+      <Text style={styles.titleText}>To do for this class</Text>
       {todos.length > 0 ? (
         todos.map((todo) => <TodoRow key={todo.id} todo={todo} />)
       ) : (
@@ -80,10 +78,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     gap: 16,
-  },
-  title: {
-    height: 24,
-    justifyContent: 'center',
   },
   titleText: {
     fontSize: 16,

@@ -130,3 +130,53 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
 
 export const getClassTodosForClass = (classId: string): ClassTodoDemo[] =>
   DEMO_CLASS_TODOS.filter((todo) => todo.classId === classId);
+
+export type ClassPlanDemo = {
+  classId: string;
+  topicLabel: string;
+  taughtLabel: string;
+  progress: number;
+  chaptersDoneLabel: string;
+};
+
+export const DEMO_CLASS_PLANS: ClassPlanDemo[] = [
+  {
+    classId: '1',
+    topicLabel: 'Factorisation · lecture 5 of 8',
+    taughtLabel: '20 of 57 taught',
+    progress: 20 / 57,
+    chaptersDoneLabel: '2 of 8 chapters done',
+  },
+  {
+    classId: '2',
+    topicLabel: 'Congruence · lecture 4 of 6',
+    taughtLabel: '40 of 52 taught',
+    progress: 40 / 52,
+    chaptersDoneLabel: '3 of 6 chapters done',
+  },
+  {
+    classId: '3',
+    topicLabel: 'Velocity · lecture 9 of 12',
+    taughtLabel: '18 of 45 taught',
+    progress: 18 / 45,
+    chaptersDoneLabel: '4 of 10 chapters done',
+  },
+  {
+    classId: '4',
+    topicLabel: 'Remainder theorem · lecture 5 of 5',
+    taughtLabel: '57 of 57 taught',
+    progress: 1,
+    chaptersDoneLabel: '8 of 8 chapters done',
+  },
+  {
+    classId: '5',
+    topicLabel: 'Sin & Cos · lecture 2 of 8',
+    taughtLabel: '12 of 40 taught',
+    progress: 12 / 40,
+    chaptersDoneLabel: '1 of 6 chapters done',
+  },
+];
+
+export const getClassPlanForClass = (classId: string): ClassPlanDemo =>
+  DEMO_CLASS_PLANS.find((plan) => plan.classId === classId) ||
+  DEMO_CLASS_PLANS[0];
