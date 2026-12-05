@@ -58,9 +58,16 @@ const ClassTodo = ({ classId }: Props) => {
       <View style={styles.title}>
         <Text style={styles.titleText}>To do for this class</Text>
       </View>
-      {todos.map((todo) => (
-        <TodoRow key={todo.id} todo={todo} />
-      ))}
+      {todos.length > 0 ? (
+        todos.map((todo) => <TodoRow key={todo.id} todo={todo} />)
+      ) : (
+        <View style={styles.emptyBox}>
+          <Text style={styles.emptyTitle}>You're all caught up</Text>
+          <Text style={styles.emptySubtitle}>
+            Nothing waiting for this class right now
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -84,6 +91,28 @@ const styles = StyleSheet.create({
     color: '#1F1E1C',
     fontFamily: 'Montserrat_600SemiBold',
     includeFontPadding: false,
+  },
+  emptyBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+    textAlign: 'center',
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+    textAlign: 'center',
   },
   content: {
     flexDirection: 'row',
