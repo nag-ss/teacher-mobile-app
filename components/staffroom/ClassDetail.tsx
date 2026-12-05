@@ -25,7 +25,6 @@ const TABS = [
 type TabName = (typeof TABS)[number];
 
 const TAB_CONTENT: Partial<Record<TabName, React.ComponentType>> = {
-  Overview,
   Assessments,
   Students,
   Analytics,
@@ -81,7 +80,9 @@ const ClassDetail = () => {
       </View>
 
       <View style={styles.tabContent}>
-        {activeTab === 'Plan' ? (
+        {activeTab === 'Overview' ? (
+          <Overview classId={selectedClass.id} />
+        ) : activeTab === 'Plan' ? (
           <Plan
             classId={selectedClass.id}
             focusChapterNumber={planFocus?.chapterNumber}

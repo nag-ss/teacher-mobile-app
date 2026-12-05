@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import ChaptersList from '@/components/staffroom/tabs/Plan/tabs/ChaptersList';
-import LecturesList from '@/components/staffroom/tabs/Plan/tabs/LecturesList';
+import ChaptersList from '@/components/staffroom/tabs/Plan/panels/ChaptersList';
+import LecturesList from '@/components/staffroom/tabs/Plan/panels/LecturesList';
 import { useToastMessage } from '@/components/staffroom/Modals/hooks/useToastMessage';
 import {
   getChaptersSummary,
