@@ -24,12 +24,6 @@ const TABS = [
 
 type TabName = (typeof TABS)[number];
 
-const TAB_CONTENT: Partial<Record<TabName, React.ComponentType>> = {
-  Assessments,
-  Students,
-  Analytics,
-};
-
 const ClassDetail = () => {
   const route = useRoute<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
@@ -44,7 +38,15 @@ const ClassDetail = () => {
       DEMO_STAFF_ROOM_CARDS[0],
   );
 
-  const ActiveContent = TAB_CONTENT[activeTab];
+  const pane = (tab: TabName, child: React.ReactNode) => (
+    <View
+      key={tab}
+      style={[styles.tabPane, activeTab !== tab && styles.tabPaneHidden]}
+      pointerEvents={activeTab === tab ? 'auto' : 'none'}
+    >
+      {child}
+    </View>
+  );
 
   return (
     <View style={styles.screen}>
@@ -69,7 +71,16 @@ const ClassDetail = () => {
               onPress={() => setActiveTab(tab)}
             >
               <View style={styles.tabLabel}>
-                <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
+                <Text style={[styles.tabText, styles.tabTextActive, styles.tabTextSizer]}>
+                  {tab}
+                </Text>
+                <Text
+                  style={[
+                    styles.tabText,
+                    styles.tabTextVisible,
+                    isActive && styles.tabTextActive,
+                  ]}
+                >
                   {tab}
                 </Text>
                 {isActive ? <View style={styles.tabIndicator} /> : null}
@@ -80,26 +91,29 @@ const ClassDetail = () => {
       </View>
 
       <View style={styles.tabContent}>
-        {activeTab === 'Overview' ? (
-          <Overview classId={selectedClass.id} />
-        ) : activeTab === 'Plan' ? (
+        {pane('Overview', <Overview classId={selectedClass.id} />)}
+        {pane(
+          'Plan',
           <Plan
             classId={selectedClass.id}
             focusChapterNumber={planFocus?.chapterNumber}
             focusLectureNumber={planFocus?.lectureNumber}
             onPlanChanged={() => setShowConfirmPlan(true)}
-          />
-        ) : activeTab === 'Documents' ? (
+          />,
+        )}
+        {pane(
+          'Documents',
           <Documents
             classId={selectedClass.id}
             onGoToLecture={(chapterNumber, lectureNumber) => {
               setPlanFocus({ chapterNumber, lectureNumber });
               setActiveTab('Plan');
             }}
-          />
-        ) : ActiveContent ? (
-          <ActiveContent />
-        ) : null}
+          />,
+        )}
+        {pane('Assessments', <Assessments />)}
+        {pane('Students', <Students />)}
+        {pane('Analytics', <Analytics />)}
       </View>
     </View>
   );
@@ -113,6 +127,7 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     height: 48,
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 2,
@@ -139,6 +154,15 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     textAlign: 'center',
   },
+  tabTextSizer: {
+    opacity: 0,
+  },
+  tabTextVisible: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+  },
   tabTextActive: {
     color: '#1F1E1C',
     fontFamily: 'Inter_700Bold',
@@ -154,7 +178,16 @@ const styles = StyleSheet.create({
   tabContent: {
     flex: 1,
     minHeight: 0,
-    paddingTop: 20,
+  },
+  tabPane: {
+    position: 'absolute',
+    top: 20,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  tabPaneHidden: {
+    opacity: 0,
   },
 });
 

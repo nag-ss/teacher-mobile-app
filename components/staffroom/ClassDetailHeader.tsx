@@ -126,6 +126,7 @@ const ClassDetailHeader = ({
 const styles = StyleSheet.create({
   header: {
     height: 56,
+    flexShrink: 0,
     marginBottom: 16,
     flexDirection: 'row',
     alignItems: 'center',
