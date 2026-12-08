@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   getClassTodosForClass,
@@ -10,8 +11,21 @@ type Props = {
   classId: string;
 };
 
-const TodoRow = ({ todo }: { todo: ClassTodoDemo }) => {
+const TodoRow = ({
+  todo,
+  classId,
+}: {
+  todo: ClassTodoDemo;
+  classId: string;
+}) => {
+  const navigation = useNavigation<any>();
   const isReflect = todo.kind === 'reflect';
+
+  const onPress = () => {
+    if (todo.kind === 'prep') {
+      navigation.navigate('prep-class', { classId });
+    }
+  };
 
   return (
     <View style={styles.content}>
@@ -36,6 +50,7 @@ const TodoRow = ({ todo }: { todo: ClassTodoDemo }) => {
       </View>
       <Pressable
         style={[styles.actionButton, isReflect && styles.actionButtonPrimary]}
+        onPress={onPress}
       >
         <Text
           style={[
@@ -57,7 +72,9 @@ const ClassTodo = ({ classId }: Props) => {
     <View style={styles.panel}>
       <Text style={styles.titleText}>To do for this class</Text>
       {todos.length > 0 ? (
-        todos.map((todo) => <TodoRow key={todo.id} todo={todo} />)
+        todos.map((todo) => (
+          <TodoRow key={todo.id} todo={todo} classId={classId} />
+        ))
       ) : (
         <View style={styles.emptyBox}>
           <Text style={styles.emptyTitle}>You're all caught up</Text>

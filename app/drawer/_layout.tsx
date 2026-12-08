@@ -15,6 +15,7 @@ import Logout from '../logout';
 import Feedback from '../feedback';
 import LiveMonitoring from '../live-monitoring';
 import Calendar from '../calendar';
+import PrepClass from '@/components/PrepClass/PrepClass';
 import { PaperProvider } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 
@@ -67,6 +68,7 @@ export default function App() {
                 }}
               />
               <Stack.Screen name="live-monitoring" component={LiveMonitoring} />
+              <Stack.Screen name="prep-class" component={PrepClass} />
             </Stack.Navigator>
           </View>
           <LogoutConfirmModal
