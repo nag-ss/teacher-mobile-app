@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
+import TheClass from '@/components/PrepClass/panels/TheClass';
 import {
   DEMO_STAFF_ROOM_CARDS,
   type StaffRoomCardDemo,
@@ -23,7 +24,7 @@ const PrepClass = () => {
       />
 
       <View style={styles.content}>
-        <View style={styles.leftBox} />
+        <TheClass />
         <View style={styles.rightCol}>
           <View style={styles.rightTop} />
           <View style={styles.rightBottom} />
@@ -44,15 +45,6 @@ const styles = StyleSheet.create({
     minHeight: 0,
     flexDirection: 'row',
     gap: 16,
-    marginTop: 20,
-  },
-  // 676 × 655
-  leftBox: {
-    flex: 676,
-    minWidth: 0,
-    minHeight: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
   },
   rightCol: {
     flex: 472,
@@ -60,14 +52,12 @@ const styles = StyleSheet.create({
     minHeight: 0,
     gap: 16,
   },
-  // 472 × 503
   rightTop: {
     flex: 503,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
   },
-  // 472 × 136
   rightBottom: {
     flex: 136,
     minHeight: 0,
