@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
 import TheClass from '@/components/PrepClass/panels/TheClass';
+import ReadyFooter from '@/components/PrepClass/panels/ReadyFooter';
 import {
   DEMO_STAFF_ROOM_CARDS,
   type StaffRoomCardDemo,
@@ -27,7 +28,7 @@ const PrepClass = () => {
         <TheClass />
         <View style={styles.rightCol}>
           <View style={styles.rightTop} />
-          <View style={styles.rightBottom} />
+          <ReadyFooter />
         </View>
       </View>
     </View>
@@ -53,13 +54,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   rightTop: {
-    flex: 503,
-    minHeight: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-  },
-  rightBottom: {
-    flex: 136,
+    flex: 1,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,

@@ -101,6 +101,11 @@ const TheClass = () => (
         </View>
       );
     })}
+    <Pressable style={styles.dashedBox}>
+      <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
+      <Text style={styles.addTitle}>Add</Text>
+      <Text style={styles.addHint}>quiz · Notebook Check · document</Text>
+    </Pressable>
   </View>
 );
 
@@ -112,7 +117,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
-    gap: 16,
+    gap: 6,
   },
   header: {
     height: 32,
@@ -147,6 +152,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  dashedBox: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: '#D9D7D0',
+    borderStyle: 'dashed',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  addTitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#4A4844',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  addHint: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
   },
   iconBox: {
     width: 40,
