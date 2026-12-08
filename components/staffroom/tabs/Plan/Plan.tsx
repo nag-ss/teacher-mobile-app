@@ -95,6 +95,7 @@ const Plan = ({
         toastMessage={toastMessage}
       />
       <LecturesList
+        classId={classId}
         lectures={lectures}
         summary={getLecturesSummary(lectures)}
         chapterTitle={selectedChapter?.title ?? ''}
@@ -121,7 +122,12 @@ const Plan = ({
                     ) + 1,
                   );
             const nextLectures = [...chapter.lectures];
-            nextLectures.splice(insertAt, 0, { number: 0, title, tags: [] });
+            nextLectures.splice(insertAt, 0, {
+              number: 0,
+              title,
+              tags: [],
+              status: 'unpreped',
+            });
             const renumbered = nextLectures.map((lecture, index) => ({
               ...lecture,
               number: index + 1,

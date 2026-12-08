@@ -1,59 +1,25 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-
-type RowIcon = 'lesson' | 'questionMark' | 'notebook' | 'sheet';
-type IconTone = 'light' | 'dark' | 'outline';
-
-type ClassRow = {
-  title: string;
-  meta: string;
-  icon: RowIcon;
-  hint?: string;
-  tone?: IconTone;
-  height?: number;
-};
-
-const CLASS_ROWS: ClassRow[] = [
-  {
-    title: 'Lesson page',
-    meta: 'Factorising by splitting the middle term · 6 sections',
-    hint: 'Starts with a signs recap · 7 students slipped on Monday',
-    icon: 'lesson',
-  },
-  {
-    title: 'Quiz',
-    meta: '6 objective, 2 subjective · Moderate · 10 min',
-    hint: 'Easier than Monday · last quiz averaged 58%',
-    icon: 'questionMark',
-    tone: 'dark',
-  },
-  {
-    title: 'Worked example check',
-    meta: 'Check the worked example is copied with each step',
-    hint: 'Added because 12 notebooks missed it on Monday',
-    icon: 'notebook',
-  },
-  {
-    title: 'Formula sheet.pdf',
-    meta: 'Generated · Formula sheet · 1 page',
-    icon: 'sheet',
-    tone: 'outline',
-    height: 74,
-  },
-];
+import {
+  PREP_CLASS_ADD_ROW,
+  PREP_CLASS_HEADER,
+  PREP_CLASS_ROWS,
+} from '@/demoData/prepClassDemoData';
 
 const TheClass = () => (
   <View style={styles.panel}>
     <View style={styles.header}>
-      <Text style={styles.headerTitle}>The class</Text>
+      <Text style={styles.headerTitle}>{PREP_CLASS_HEADER.title}</Text>
       <Text style={styles.headerMeta}>
-        <Text style={styles.metaBold}>50 min</Text>
-        <Text style={styles.metaRegular}> · Teaching 40 · Quiz 10</Text>
+        <Text style={styles.metaBold}>{PREP_CLASS_HEADER.durationLabel}</Text>
+        <Text style={styles.metaRegular}>
+          {PREP_CLASS_HEADER.breakdownLabel}
+        </Text>
       </Text>
     </View>
 
-    {CLASS_ROWS.map((row) => {
+    {PREP_CLASS_ROWS.map((row) => {
       const tone = row.tone ?? 'light';
       return (
         <View key={row.title} style={[styles.card, { height: row.height ?? 90 }]}>
@@ -103,8 +69,8 @@ const TheClass = () => (
     })}
     <Pressable style={styles.dashedBox}>
       <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
-      <Text style={styles.addTitle}>Add</Text>
-      <Text style={styles.addHint}>quiz · Notebook Check · document</Text>
+      <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
+      <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
     </Pressable>
   </View>
 );

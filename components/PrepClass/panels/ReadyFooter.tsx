@@ -1,13 +1,16 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { PREP_CLASS_READY_FOOTER } from '@/demoData/prepClassDemoData';
 
 const ReadyFooter = () => (
   <View style={styles.panel}>
-    <Text style={styles.headerText} numberOfLines={1}>
-      Everything saves as you go. Tap when ready.
+    <Text style={styles.headerText}>
+      {PREP_CLASS_READY_FOOTER.helperText}
     </Text>
     <Pressable style={styles.button}>
-      <Text style={styles.buttonLabel}>Ready for class</Text>
+      <Text style={styles.buttonLabel}>
+        {PREP_CLASS_READY_FOOTER.buttonLabel}
+      </Text>
     </Pressable>
   </View>
 );

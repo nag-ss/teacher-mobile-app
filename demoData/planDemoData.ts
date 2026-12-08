@@ -1,7 +1,10 @@
+import type { StaffRoomCardState } from '@/demoData/staffRoomDemoData';
+
 export type PlanLectureDemo = {
   number: number;
   title: string;
   tags: string[];
+  status: StaffRoomCardState;
 };
 
 export type PlanChapterDemo = {
@@ -15,6 +18,13 @@ export type PlanChapterDemo = {
 export type PlanClassDemo = {
   chapters: PlanChapterDemo[];
 };
+
+const lecture = (
+  number: number,
+  title: string,
+  tags: string[],
+  status: StaffRoomCardState = 'unpreped',
+): PlanLectureDemo => ({ number, title, tags, status });
 
 const makeChapter = (
   number: number,
@@ -41,93 +51,123 @@ const makeChapter = (
 
 /** VIII-A · Algebra */
 const CLASS_1_CHAPTERS: PlanChapterDemo[] = [
-  makeChapter(1, 'Numbers', [
-    { number: 1, title: 'Place value', tags: ['meaning', 'place value'] },
-    { number: 2, title: 'Comparing numbers', tags: ['order', 'symbols'] },
-  ], { done: true }),
-  makeChapter(2, 'Integers', [
-    { number: 1, title: 'Number line', tags: ['integers', 'line'] },
-    { number: 2, title: 'Addition & subtraction', tags: ['ops'] },
-  ], { done: true }),
+  makeChapter(
+    1,
+    'Numbers',
+    [
+      lecture(1, 'Place value', ['meaning', 'place value'], 'preped'),
+      lecture(2, 'Comparing numbers', ['order', 'symbols'], 'preped'),
+    ],
+    { done: true },
+  ),
+  makeChapter(
+    2,
+    'Integers',
+    [
+      lecture(1, 'Number line', ['integers', 'line'], 'preped'),
+      lecture(2, 'Addition & subtraction', ['ops'], 'preped'),
+    ],
+    { done: true },
+  ),
   makeChapter(3, 'Factorisation', [
-    { number: 1, title: 'Factors & multiples', tags: ['basics'] },
-    { number: 2, title: 'Common factors', tags: ['HCF'] },
-    { number: 3, title: 'Difference of squares', tags: ['identity', 'algebra'] },
-    { number: 4, title: 'Perfect squares', tags: ['squares'] },
-    { number: 5, title: 'Word problems', tags: ['practice'] },
-    { number: 6, title: 'Splitting the middle term', tags: ['quadratic', 'practice'] },
-    { number: 7, title: 'Factorisation review', tags: ['review', 'mixed'] },
+    lecture(1, 'Factors & multiples', ['basics'], 'preped'),
+    lecture(2, 'Common factors', ['HCF'], 'preped'),
+    lecture(3, 'Difference of squares', ['identity', 'algebra'], 'preped'),
+    lecture(4, 'Perfect squares', ['squares'], 'reflect'),
+    lecture(5, 'Word problems', ['practice'], 'unpreped'),
+    lecture(6, 'Splitting the middle term', ['quadratic', 'practice'], 'unpreped'),
+    lecture(7, 'Factorisation review', ['review', 'mixed'], 'unpreped'),
   ]),
   makeChapter(4, 'Algebraic expressions', [
-    { number: 1, title: 'Variables', tags: ['intro'] },
+    lecture(1, 'Variables', ['intro'], 'unpreped'),
   ]),
 ];
 
 /** VII-B · Geometry */
 const CLASS_2_CHAPTERS: PlanChapterDemo[] = [
-  makeChapter(1, 'Lines & Angles', [
-    { number: 1, title: 'Types of angles', tags: ['acute', 'obtuse'] },
-    { number: 2, title: 'Parallel lines', tags: ['transversal'] },
-  ], { done: true }),
+  makeChapter(
+    1,
+    'Lines & Angles',
+    [
+      lecture(1, 'Types of angles', ['acute', 'obtuse'], 'preped'),
+      lecture(2, 'Parallel lines', ['transversal'], 'preped'),
+    ],
+    { done: true },
+  ),
   makeChapter(2, 'Triangles', [
-    { number: 1, title: 'Triangle basics', tags: ['sides', 'angles'] },
-    { number: 2, title: 'Congruence criteria', tags: ['SAS', 'ASA'] },
-    { number: 3, title: 'Isosceles triangles', tags: ['properties'] },
-    { number: 4, title: 'Right triangles', tags: ['pythagoras'] },
+    lecture(1, 'Triangle basics', ['sides', 'angles'], 'preped'),
+    lecture(2, 'Congruence criteria', ['SAS', 'ASA'], 'preped'),
+    lecture(3, 'Isosceles triangles', ['properties'], 'unpreped'),
+    lecture(4, 'Right triangles', ['pythagoras'], 'unpreped'),
   ]),
   makeChapter(3, 'Quadrilaterals', [
-    { number: 1, title: 'Parallelogram', tags: ['properties'] },
-    { number: 2, title: 'Rhombus & square', tags: ['special'] },
+    lecture(1, 'Parallelogram', ['properties'], 'unpreped'),
+    lecture(2, 'Rhombus & square', ['special'], 'unpreped'),
   ]),
 ];
 
 /** IX-C · Science */
 const CLASS_3_CHAPTERS: PlanChapterDemo[] = [
-  makeChapter(1, 'Matter', [
-    { number: 1, title: 'States of matter', tags: ['solid', 'liquid'] },
-    { number: 2, title: 'Change of state', tags: ['heat'] },
-  ], { done: true }),
+  makeChapter(
+    1,
+    'Matter',
+    [
+      lecture(1, 'States of matter', ['solid', 'liquid'], 'preped'),
+      lecture(2, 'Change of state', ['heat'], 'preped'),
+    ],
+    { done: true },
+  ),
   makeChapter(2, 'Motion', [
-    { number: 1, title: 'Distance & displacement', tags: ['basics'] },
-    { number: 2, title: 'Speed & velocity', tags: ['graphs'] },
-    { number: 3, title: 'Acceleration', tags: ['equations'] },
-    { number: 4, title: 'Uniform motion', tags: ['practice'] },
+    lecture(1, 'Distance & displacement', ['basics'], 'preped'),
+    lecture(2, 'Speed & velocity', ['graphs'], 'check_again'),
+    lecture(3, 'Acceleration', ['equations'], 'unpreped'),
+    lecture(4, 'Uniform motion', ['practice'], 'unpreped'),
   ]),
   makeChapter(3, 'Force & Laws', [
-    { number: 1, title: 'Newton’s first law', tags: ['inertia'] },
-    { number: 2, title: 'Newton’s second law', tags: ['F=ma'] },
+    lecture(1, 'Newton’s first law', ['inertia'], 'unpreped'),
+    lecture(2, 'Newton’s second law', ['F=ma'], 'unpreped'),
   ]),
 ];
 
 /** VIII-B · Algebra */
 const CLASS_4_CHAPTERS: PlanChapterDemo[] = [
-  makeChapter(1, 'Polynomials', [
-    { number: 1, title: 'Degree of polynomial', tags: ['basics'] },
-    { number: 2, title: 'Remainder theorem', tags: ['division'] },
-    { number: 3, title: 'Factor theorem', tags: ['roots'] },
-  ], { done: true }),
-  makeChapter(2, 'Linear equations', [
-    { number: 1, title: 'One variable', tags: ['solve'] },
-    { number: 2, title: 'Word problems', tags: ['application'] },
-  ], { done: true }),
+  makeChapter(
+    1,
+    'Polynomials',
+    [
+      lecture(1, 'Degree of polynomial', ['basics'], 'preped'),
+      lecture(2, 'Remainder theorem', ['division'], 'preped'),
+      lecture(3, 'Factor theorem', ['roots'], 'preped'),
+    ],
+    { done: true },
+  ),
+  makeChapter(
+    2,
+    'Linear equations',
+    [
+      lecture(1, 'One variable', ['solve'], 'preped'),
+      lecture(2, 'Word problems', ['application'], 'preped'),
+    ],
+    { done: true },
+  ),
   makeChapter(3, 'Graphs', [
-    { number: 1, title: 'Plotting points', tags: ['coordinate'] },
+    lecture(1, 'Plotting points', ['coordinate'], 'unpreped'),
   ]),
 ];
 
 /** X-A · Trigonometry */
 const CLASS_5_CHAPTERS: PlanChapterDemo[] = [
   makeChapter(1, 'Intro to Trig', [
-    { number: 1, title: 'Ratios in a right triangle', tags: ['SOHCAHTOA'] },
-    { number: 2, title: 'Sin & Cos', tags: ['identities'] },
-    { number: 3, title: 'Tan and reciprocal', tags: ['ratios'] },
+    lecture(1, 'Ratios in a right triangle', ['SOHCAHTOA'], 'live_now'),
+    lecture(2, 'Sin & Cos', ['identities'], 'unpreped'),
+    lecture(3, 'Tan and reciprocal', ['ratios'], 'unpreped'),
   ]),
   makeChapter(2, 'Identities', [
-    { number: 1, title: 'Basic identities', tags: ['prove'] },
-    { number: 2, title: 'Complementary angles', tags: ['co-function'] },
+    lecture(1, 'Basic identities', ['prove'], 'unpreped'),
+    lecture(2, 'Complementary angles', ['co-function'], 'unpreped'),
   ]),
   makeChapter(3, 'Heights & Distances', [
-    { number: 1, title: 'Angle of elevation', tags: ['application'] },
+    lecture(1, 'Angle of elevation', ['application'], 'unpreped'),
   ]),
 ];
 
