@@ -1,34 +1,48 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
 import TheClass from '@/components/PrepClass/panels/TheClass';
 import ReadyFooter from '@/components/PrepClass/panels/ReadyFooter';
-import {
-  DEMO_STAFF_ROOM_CARDS,
-  type StaffRoomCardDemo,
-} from '@/demoData/staffRoomDemoData';
+import { type StaffRoomCardDemo } from '@/demoData/staffRoomDemoData';
 
 const PrepClass = () => {
   const route = useRoute<any>();
-  const [selectedClass, setSelectedClass] = useState<StaffRoomCardDemo>(
-    () =>
-      DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.classId) ||
-      DEMO_STAFF_ROOM_CARDS[0],
+  const cards = useSelector(
+    (state: any) => state.prepStatus.cards as StaffRoomCardDemo[],
   );
+  const [selectedClassId, setSelectedClassId] = useState(
+    () => route.params?.classId || cards[0]?.id,
+  );
+
+  useEffect(() => {
+    if (route.params?.classId) {
+      setSelectedClassId(route.params.classId);
+    }
+  }, [route.params?.classId]);
+
+  const selectedClass =
+    cards.find((card) => card.id === selectedClassId) || cards[0];
+
+  if (!selectedClass) return null;
 
   return (
     <View style={styles.screen}>
       <ClassDetailHeader
         selected={selectedClass}
-        onSelect={setSelectedClass}
+        onSelect={(card) => setSelectedClassId(card.id)}
       />
 
       <View style={styles.content}>
         <TheClass />
         <View style={styles.rightCol}>
           <View style={styles.rightTop} />
-          <ReadyFooter />
+          <ReadyFooter
+            classId={selectedClass.id}
+            chapterNumber={route.params?.chapterNumber}
+            lectureNumber={route.params?.lectureNumber}
+          />
         </View>
       </View>
     </View>

@@ -31,6 +31,7 @@ const LECTURE_LIST_MAX_HEIGHT =
 
 type Props = {
   classId: string;
+  chapterNumber: number;
   lectures: PlanLectureDemo[];
   summary: string;
   chapterTitle: string;
@@ -42,6 +43,7 @@ type Props = {
 
 const LecturesList = ({
   classId,
+  chapterNumber,
   lectures,
   summary,
   chapterTitle,
@@ -127,7 +129,11 @@ const LecturesList = ({
                   key={lecture.number}
                   onPress={() => {
                     if (canPrep) {
-                      navigation.navigate('prep-class', { classId });
+                      navigation.navigate('prep-class', {
+                        classId,
+                        chapterNumber,
+                        lectureNumber: lecture.number,
+                      });
                     }
                   }}
                   style={({ pressed }) => [

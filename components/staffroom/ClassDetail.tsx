@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useRoute } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
 import Overview from '@/components/staffroom/tabs/Overview/Overview';
 import Plan from '@/components/staffroom/tabs/Plan/Plan';
@@ -8,10 +9,7 @@ import Documents from '@/components/staffroom/tabs/Documents/Documents';
 import Assessments from '@/components/staffroom/tabs/Assessments/Assessments';
 import Students from '@/components/staffroom/tabs/Students/Students';
 import Analytics from '@/components/staffroom/tabs/Analytics/Analytics';
-import {
-  DEMO_STAFF_ROOM_CARDS,
-  type StaffRoomCardDemo,
-} from '@/demoData/staffRoomDemoData';
+import { type StaffRoomCardDemo } from '@/demoData/staffRoomDemoData';
 
 const TABS = [
   'Overview',
@@ -26,17 +24,33 @@ type TabName = (typeof TABS)[number];
 
 const ClassDetail = () => {
   const route = useRoute<any>();
+  const cards = useSelector(
+    (state: any) => state.prepStatus.cards as StaffRoomCardDemo[],
+  );
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
   const [showConfirmPlan, setShowConfirmPlan] = useState(false);
   const [planFocus, setPlanFocus] = useState<{
     chapterNumber: number;
     lectureNumber: number;
   } | null>(null);
-  const [selectedClass, setSelectedClass] = useState<StaffRoomCardDemo>(
-    () =>
-      DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.cardId) ||
-      DEMO_STAFF_ROOM_CARDS[0],
+  const [selectedClassId, setSelectedClassId] = useState(
+    () => route.params?.cardId || cards[0]?.id,
   );
+
+  const selectedClass =
+    cards.find((card) => card.id === selectedClassId) || cards[0];
+
+  useEffect(() => {
+    if (route.params?.cardId) {
+      setSelectedClassId(route.params.cardId);
+    }
+  }, [route.params?.cardId]);
+
+  useEffect(() => {
+    if (route.params?.tab === 'Plan') {
+      setActiveTab('Plan');
+    }
+  }, [route.params?.tab]);
 
   const pane = (tab: TabName, child: React.ReactNode) => (
     <View
@@ -48,12 +62,14 @@ const ClassDetail = () => {
     </View>
   );
 
+  if (!selectedClass) return null;
+
   return (
     <View style={styles.screen}>
       <ClassDetailHeader
         selected={selectedClass}
         onSelect={(card) => {
-          setSelectedClass(card);
+          setSelectedClassId(card.id);
           setShowConfirmPlan(false);
           setPlanFocus(null);
         }}

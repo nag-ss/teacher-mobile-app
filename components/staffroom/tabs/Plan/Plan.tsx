@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
 import ChaptersList from '@/components/staffroom/tabs/Plan/panels/ChaptersList';
 import LecturesList from '@/components/staffroom/tabs/Plan/panels/LecturesList';
 import { useToastMessage } from '@/components/staffroom/Modals/hooks/useToastMessage';
 import {
   getChaptersSummary,
   getLecturesSummary,
-  getPlanForClass,
   type PlanChapterDemo,
 } from '@/demoData/planDemoData';
+import {
+  clearPendingToast,
+  findFirstUnpreped,
+  updatePlanChapters,
+  type PrepFocus,
+} from '@/store/prepStatusSlice';
 
 type Props = {
   classId: string;
@@ -16,12 +22,6 @@ type Props = {
   focusLectureNumber?: number;
   onPlanChanged?: () => void;
 };
-
-const cloneChapters = (chapters: PlanChapterDemo[]): PlanChapterDemo[] =>
-  chapters.map((chapter) => ({
-    ...chapter,
-    lectures: chapter.lectures.map((lecture) => ({ ...lecture })),
-  }));
 
 const withLectureMeta = (
   chapter: PlanChapterDemo,
@@ -45,41 +45,52 @@ const Plan = ({
   focusLectureNumber,
   onPlanChanged,
 }: Props) => {
-  const [chapters, setChapters] = useState(() =>
-    cloneChapters(getPlanForClass(classId).chapters),
+  const dispatch = useDispatch();
+  const chapters = useSelector(
+    (state: any) =>
+      (state.prepStatus.plansByClassId[classId] as PlanChapterDemo[]) ?? [],
   );
+  const storedFocus = useSelector(
+    (state: any) =>
+      state.prepStatus.focusByClassId[classId] as PrepFocus | undefined,
+  );
+  const pendingToast = useSelector(
+    (state: any) => state.prepStatus.pendingToast as string | null,
+  );
+  const fallback = storedFocus ?? findFirstUnpreped(chapters);
+  const chapterFocus =
+    focusChapterNumber ?? fallback?.chapterNumber ?? chapters[0]?.number ?? 1;
+  const lectureFocus = focusLectureNumber ?? fallback?.lectureNumber;
+
   const [selectedChapterNumber, setSelectedChapterNumber] = useState(
-    () =>
-      focusChapterNumber ??
-      getPlanForClass(classId).chapters[0]?.number ??
-      1,
+    () => chapterFocus,
   );
   const { toastMessage, showToast } = useToastMessage();
 
   useEffect(() => {
-    const next = cloneChapters(getPlanForClass(classId).chapters);
-    setChapters(next);
-    setSelectedChapterNumber(
-      focusChapterNumber ?? next[0]?.number ?? 1,
-    );
-  }, [classId]);
+    setSelectedChapterNumber(chapterFocus);
+  }, [classId, chapterFocus]);
 
   useEffect(() => {
-    if (focusChapterNumber != null) {
-      setSelectedChapterNumber(focusChapterNumber);
-    }
-  }, [focusChapterNumber, focusLectureNumber]);
+    if (!pendingToast) return;
+    showToast(pendingToast);
+    dispatch(clearPendingToast());
+  }, [pendingToast, showToast, dispatch]);
 
   const selectedChapter =
     chapters.find((chapter) => chapter.number === selectedChapterNumber) ??
     chapters[0];
   const lectures = selectedChapter?.lectures ?? [];
 
+  const commitChapters = (next: PlanChapterDemo[]) => {
+    dispatch(updatePlanChapters({ classId, chapters: next }));
+  };
+
   const updateSelectedChapter = (
     updater: (chapter: PlanChapterDemo) => PlanChapterDemo,
   ) => {
-    setChapters((prev) =>
-      prev.map((chapter) =>
+    commitChapters(
+      chapters.map((chapter) =>
         chapter.number === selectedChapterNumber ? updater(chapter) : chapter,
       ),
     );
@@ -96,10 +107,11 @@ const Plan = ({
       />
       <LecturesList
         classId={classId}
+        chapterNumber={selectedChapter?.number ?? 1}
         lectures={lectures}
         summary={getLecturesSummary(lectures)}
         chapterTitle={selectedChapter?.title ?? ''}
-        focusLectureNumber={focusLectureNumber}
+        focusLectureNumber={lectureFocus}
         onUpdateLectureTitle={(lectureNumber, title) => {
           updateSelectedChapter((chapter) => ({
             ...chapter,

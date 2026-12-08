@@ -1,19 +1,47 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useDispatch } from 'react-redux';
 import { PREP_CLASS_READY_FOOTER } from '@/demoData/prepClassDemoData';
+import { markClassReady } from '@/store/prepStatusSlice';
 
-const ReadyFooter = () => (
-  <View style={styles.panel}>
-    <Text style={styles.headerText}>
-      {PREP_CLASS_READY_FOOTER.helperText}
-    </Text>
-    <Pressable style={styles.button}>
-      <Text style={styles.buttonLabel}>
-        {PREP_CLASS_READY_FOOTER.buttonLabel}
+type Props = {
+  classId: string;
+  chapterNumber?: number;
+  lectureNumber?: number;
+};
+
+const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: Props) => {
+  const dispatch = useDispatch();
+  const navigation = useNavigation<any>();
+
+  const onReady = () => {
+    dispatch(
+      markClassReady({
+        classId,
+        chapterNumber,
+        lectureNumber,
+      }),
+    );
+    navigation.navigate('class-detail', {
+      cardId: classId,
+      tab: 'Plan',
+    });
+  };
+
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.headerText}>
+        {PREP_CLASS_READY_FOOTER.helperText}
       </Text>
-    </Pressable>
-  </View>
-);
+      <Pressable style={styles.button} onPress={onReady}>
+        <Text style={styles.buttonLabel}>
+          {PREP_CLASS_READY_FOOTER.buttonLabel}
+        </Text>
+      </Pressable>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   panel: {

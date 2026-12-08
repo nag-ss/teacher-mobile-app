@@ -9,11 +9,9 @@ import {
 } from 'react-native';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
-import {
-  DEMO_STAFF_ROOM_CARDS,
-  type StaffRoomCardDemo,
-} from '@/demoData/staffRoomDemoData';
+import { type StaffRoomCardDemo } from '@/demoData/staffRoomDemoData';
 import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
 
 const LIST_HEIGHT = 56 * 4 + 4 * 3; // 4 rows + gaps
@@ -32,6 +30,9 @@ const ClassDetailHeader = ({
   onConfirmPlan,
 }: Props) => {
   const navigation = useNavigation<any>();
+  const cards = useSelector(
+    (state: any) => state.prepStatus.cards as StaffRoomCardDemo[],
+  );
   const subtitleRef = useRef<Text>(null);
 
   const [open, setOpen] = useState(false);
@@ -99,7 +100,7 @@ const ClassDetailHeader = ({
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
           >
-            {DEMO_STAFF_ROOM_CARDS.map((card) => {
+            {cards.map((card) => {
               const meta = STAFF_ROOM_STATE_META[card.state];
               return (
                 <Pressable

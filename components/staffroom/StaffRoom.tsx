@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
 import {
-  DEMO_STAFF_ROOM_CARDS,
   type StaffRoomCardDemo,
   type StaffRoomCardState,
 } from '@/demoData/staffRoomDemoData';
+import { useSelector } from 'react-redux';
 
 export const STAFF_ROOM_STATE_META: Record<
   StaffRoomCardState,
@@ -110,6 +110,9 @@ const StaffRoomCard = ({
 
 const StaffRoom = () => {
   const navigation = useNavigation<any>();
+  const cards = useSelector(
+    (state: any) => state.prepStatus.cards as StaffRoomCardDemo[],
+  );
 
   return (
     <View style={styles.screen}>
@@ -119,7 +122,7 @@ const StaffRoom = () => {
       </View>
 
       <FlatList
-        data={DEMO_STAFF_ROOM_CARDS}
+        data={cards}
         numColumns={COLUMNS}
         keyExtractor={(item) => item.id}
         style={styles.grid}
