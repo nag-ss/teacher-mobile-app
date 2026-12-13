@@ -1,11 +1,11 @@
-import React, { useCallback, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   TouchableOpacity,
-  ScrollView,
+  FlatList,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
@@ -157,6 +157,33 @@ const NotificationPanel = ({ visible, onClose }: Props) => {
     opacity: 1 - Math.min(1, translateX.value / PANEL_WIDTH),
   }));
 
+  type NotifRow =
+    | { key: string; kind: 'header'; title: string; spaced: boolean }
+    | { key: string; kind: 'item'; item: NotificationDemoItem };
+
+  const rows = useMemo(() => {
+    const next: NotifRow[] = [];
+    SECTIONS.forEach(({ title, items }, s) => {
+      next.push({
+        key: `header-${title}`,
+        kind: 'header',
+        title,
+        spaced: s > 0,
+      });
+      (FORCE_NOTIFICATION_UI ? items : []).forEach((raw) => {
+        next.push({
+          key: raw.id,
+          kind: 'item',
+          item: {
+            ...raw,
+            unread: raw.unread && !readIds.includes(raw.id),
+          },
+        });
+      });
+    });
+    return next;
+  }, [readIds]);
+
   // Keep the host mounted for instant open, but unmount when fully closed.
   if (!active && !visible) {
     return null;
@@ -186,32 +213,35 @@ const NotificationPanel = ({ visible, onClose }: Props) => {
             </TouchableOpacity>
           </View>
 
-          <ScrollView
+          <FlatList
             style={styles.body}
             contentContainerStyle={styles.bodyContent}
+            data={rows}
+            keyExtractor={(row) => row.key}
             showsVerticalScrollIndicator={false}
             bounces={false}
-          >
-            {SECTIONS.map(({ title, items }, s) => (
-              <View key={title} style={s > 0 ? styles.sectionSpaced : undefined}>
-                <Text style={styles.groupLabel}>{title}</Text>
-                {(FORCE_NOTIFICATION_UI ? items : []).map((raw) => {
-                  const item = { ...raw, unread: raw.unread && !readIds.includes(raw.id) };
-                  return (
-                    <View key={item.id}>
-                      <View style={styles.divider} />
-                      <NotificationRow
-                        item={item}
-                        expanded={expandedId === item.id}
-                        onToggle={() => toggle(item.id)}
-                        onMarkRead={() => markRead(item.id)}
-                      />
-                    </View>
-                  );
-                })}
-              </View>
-            ))}
-          </ScrollView>
+            renderItem={({ item: row }) => {
+              if (row.kind === 'header') {
+                return (
+                  <View style={row.spaced ? styles.sectionSpaced : undefined}>
+                    <Text style={styles.groupLabel}>{row.title}</Text>
+                  </View>
+                );
+              }
+
+              return (
+                <View>
+                  <View style={styles.divider} />
+                  <NotificationRow
+                    item={row.item}
+                    expanded={expandedId === row.item.id}
+                    onToggle={() => toggle(row.item.id)}
+                    onMarkRead={() => markRead(row.item.id)}
+                  />
+                </View>
+              );
+            }}
+          />
         </Animated.View>
       </GestureHandlerRootView>
     </View>

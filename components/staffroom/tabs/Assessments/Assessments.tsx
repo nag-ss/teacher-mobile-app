@@ -1,30 +1,177 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
+import SvgLoader from '@/utils/SvgLoader';
+import ChapterFilter from '@/components/staffroom/tabs/Assessments/ChapterFilter';
+import {
+  getAssessmentsForClass,
+  getAssessmentSummaryForClass,
+  type AssessmentDemo,
+  type AssessmentKind,
+} from '@/demoData/assessmentsDemoData';
 
-const Assessments = () => (
-  <View style={styles.container}>
-    <View style={styles.headerBox}>
-      <View style={styles.box}>
-        <View style={styles.labelBox}>
-          <Text style={styles.labelText}>QUIZ AVERAGE · FACTORISATION</Text>
-        </View>
-        <View style={styles.valueBox}>
-          <Text style={styles.valueText}>68%</Text>
-        </View>
+type AssessmentsFilter = 'All' | AssessmentKind;
+
+const FILTERS: { value: AssessmentsFilter; width: number }[] = [
+  { value: 'All', width: 48 },
+  { value: 'Quiz', width: 64 },
+  { value: 'Notebook Check', width: 148 },
+];
+
+const BAR_COLORS = ['#6F6C66', '#A39E95', '#D4CFC5'] as const;
+
+type Props = {
+  classId: string;
+};
+
+const AssessmentRow = ({
+  item,
+  showDivider,
+}: {
+  item: AssessmentDemo;
+  showDivider: boolean;
+}) => {
+  const isNotebook = item.kind === 'Notebook Check';
+
+  return (
+    <View style={styles.row}>
+      <View style={[styles.thumb, isNotebook && styles.thumbNotebook]}>
+        <SvgLoader
+          svgFilePath={isNotebook ? 'assessmentNotebook' : 'assessmentQuiz'}
+          width={20}
+          height={20}
+        />
       </View>
-      <View style={styles.insightBox}>
-        <Text style={styles.insightText}>
-          Falling across lectures 1–4 · lecture 4 (signs) was the lowest
+
+      <View style={styles.titleCol}>
+        <Text style={styles.titleText} numberOfLines={1}>
+          {item.kind} · {item.title}
+        </Text>
+        <Text style={styles.mutedText} numberOfLines={1}>
+          Lecture {item.lectureNumber} · {item.topic} · {item.date}
         </Text>
       </View>
+
+      <Text style={styles.mutedText}>
+        {item.took} of {item.total} took it
+      </Text>
+
+      <View style={styles.bar}>
+        {item.distribution.map((weight, index) => (
+          <View
+            key={index}
+            style={{ flex: weight, backgroundColor: BAR_COLORS[index] }}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.averageText}>{item.average}%</Text>
+
+      <SvgLoader
+        svgFilePath="rightChevron"
+        width={16}
+        height={16}
+        color="#6F6C66"
+      />
+
+      {showDivider ? <View style={styles.rowDivider} /> : null}
     </View>
-  </View>
-);
+  );
+};
+
+const Assessments = ({ classId }: Props) => {
+  const [selectedFilter, setSelectedFilter] =
+    useState<AssessmentsFilter>('All');
+  const [selectedChapterNumber, setSelectedChapterNumber] = useState<
+    number | null
+  >(null);
+
+  useEffect(() => {
+    setSelectedChapterNumber(null);
+    setSelectedFilter('All');
+  }, [classId]);
+
+  const summary = getAssessmentSummaryForClass(classId);
+
+  const assessments = useMemo(
+    () =>
+      getAssessmentsForClass(classId).filter((item) => {
+        const kindOk =
+          selectedFilter === 'All' || item.kind === selectedFilter;
+        const chapterOk =
+          selectedChapterNumber == null ||
+          item.chapterNumber === selectedChapterNumber;
+        return kindOk && chapterOk;
+      }),
+    [classId, selectedFilter, selectedChapterNumber],
+  );
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.headerBox}>
+        <View style={styles.summary}>
+          <Text style={styles.labelText}>{summary.label}</Text>
+          <Text style={styles.valueText}>{summary.average}%</Text>
+        </View>
+        <Text style={styles.insightText}>{summary.insight}</Text>
+      </View>
+
+      <View style={styles.bodyBox}>
+        <View style={styles.header}>
+          <ChapterFilter
+            classId={classId}
+            kindFilter={selectedFilter}
+            selectedChapterNumber={selectedChapterNumber}
+            onSelectChapter={setSelectedChapterNumber}
+          />
+          <View style={styles.filters}>
+            {FILTERS.map((filter) => {
+              const active = selectedFilter === filter.value;
+              return (
+                <Pressable
+                  key={filter.value}
+                  onPress={() => setSelectedFilter(filter.value)}
+                  style={[
+                    styles.chip,
+                    { width: filter.width },
+                    active ? styles.chipActive : styles.chipIdle,
+                  ]}
+                >
+                  <Text
+                    style={[styles.chipText, active && styles.chipTextActive]}
+                  >
+                    {filter.value}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={styles.metaText}>
+            {assessments.length} · newest first
+          </Text>
+        </View>
+
+        <FlatList
+          style={styles.list}
+          data={assessments}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item, index }) => (
+            <AssessmentRow
+              item={item}
+              showDivider={index < assessments.length - 1}
+            />
+          )}
+        />
+      </View>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     minHeight: 0,
+    gap: 16,
   },
   headerBox: {
     height: 96,
@@ -35,12 +182,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 40,
   },
-  box: {
+  summary: {
     height: 58,
     gap: 6,
-  },
-  labelBox: {
-    height: 16,
     justifyContent: 'center',
   },
   labelText: {
@@ -50,10 +194,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
-  valueBox: {
-    height: 36,
-    justifyContent: 'center',
-  },
   valueText: {
     fontSize: 28,
     lineHeight: 28,
@@ -61,17 +201,129 @@ const styles = StyleSheet.create({
     fontFamily: 'Montserrat_700Bold',
     includeFontPadding: false,
   },
-  insightBox: {
-    height: 20,
+  insightText: {
     flex: 1,
     minWidth: 0,
-    justifyContent: 'center',
-  },
-  insightText: {
     fontSize: 14,
     lineHeight: 20,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  bodyBox: {
+    flex: 1,
+    minHeight: 0,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    overflow: 'hidden',
+    padding: 20,
+  },
+  header: {
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  filters: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  chip: {
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chipIdle: {
+    borderWidth: 1,
+    borderColor: '#D9D7D0',
+  },
+  chipActive: {
+    backgroundColor: '#1F1E1C',
+  },
+  chipText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  chipTextActive: {
+    color: '#FFFFFF',
+  },
+  metaText: {
+    marginLeft: 'auto',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  list: {
+    flex: 1,
+    minHeight: 0,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+  },
+  rowDivider: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 1,
+    backgroundColor: '#E4E2DC',
+  },
+  thumb: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#1F1E1C',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  thumbNotebook: {
+    backgroundColor: '#E9E7E1',
+  },
+  titleCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  titleText: {
+    fontSize: 16,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  mutedText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  bar: {
+    width: 120,
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    marginHorizontal: 56,
+  },
+  averageText: {
+    width: 48,
+    textAlign: 'right',
+    fontSize: 16,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_700Bold',
     includeFontPadding: false,
   },
 });

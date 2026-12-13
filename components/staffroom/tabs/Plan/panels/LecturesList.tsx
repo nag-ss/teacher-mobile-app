@@ -5,7 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Modal,
-  ScrollView,
+  FlatList,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
@@ -47,7 +47,7 @@ const LecturesList = ({
   onDeleteLecture,
 }: Props) => {
   const whiteBoxRef = useRef<View>(null);
-  const listRef = useRef<ScrollView>(null);
+  const listRef = useRef<FlatList<PlanLectureDemo>>(null);
   const {
     activeKey: menuLectureNumber,
     menuPos,
@@ -79,9 +79,8 @@ const LecturesList = ({
     );
     if (index < 0) return;
 
-    const y = index * (LECTURE_ROW_HEIGHT + LECTURE_ROW_GAP);
     requestAnimationFrame(() => {
-      listRef.current?.scrollTo({ y, animated: true });
+      listRef.current?.scrollToIndex({ index, animated: true });
     });
   }, [focusLectureNumber, lectures]);
 
@@ -106,18 +105,31 @@ const LecturesList = ({
         </View>
 
         <View style={styles.content}>
-          <ScrollView
+          <FlatList
             ref={listRef}
             style={styles.list}
             contentContainerStyle={styles.listContent}
+            data={lectures}
+            keyExtractor={(lecture) => String(lecture.number)}
             showsVerticalScrollIndicator={false}
-          >
-            {lectures.map((lecture) => {
+            getItemLayout={(_data, index) => ({
+              length: LECTURE_ROW_HEIGHT,
+              offset: index * (LECTURE_ROW_HEIGHT + LECTURE_ROW_GAP),
+              index,
+            })}
+            onScrollToIndexFailed={(info) => {
+              requestAnimationFrame(() => {
+                listRef.current?.scrollToIndex({
+                  index: info.index,
+                  animated: true,
+                });
+              });
+            }}
+            renderItem={({ item: lecture }) => {
               const selected = menuLectureNumber === lecture.number;
 
               return (
                 <View
-                  key={lecture.number}
                   style={[
                     styles.lectureCard,
                     selected && styles.lectureCardSelected,
@@ -168,8 +180,8 @@ const LecturesList = ({
                   </View>
                 </View>
               );
-            })}
-          </ScrollView>
+            }}
+          />
 
           <Pressable
             style={({ pressed }) => [

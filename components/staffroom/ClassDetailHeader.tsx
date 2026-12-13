@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   Pressable,
-  ScrollView,
+  FlatList,
   Modal,
 } from 'react-native';
 import moment from 'moment';
@@ -94,16 +94,16 @@ const ClassDetailHeader = ({
       <Modal transparent visible={open} animationType="none" onRequestClose={() => setOpen(false)}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         <View style={[styles.menu, menuPos]}>
-          <ScrollView
+          <FlatList
             style={{ height: LIST_HEIGHT }}
             contentContainerStyle={styles.listContent}
+            data={DEMO_STAFF_ROOM_CARDS}
+            keyExtractor={(card) => card.id}
             showsVerticalScrollIndicator={false}
-          >
-            {DEMO_STAFF_ROOM_CARDS.map((card) => {
+            renderItem={({ item: card }) => {
               const meta = STAFF_ROOM_STATE_META[card.state];
               return (
                 <Pressable
-                  key={card.id}
                   onPress={() => pick(card)}
                   style={[styles.item, card.id === selected.id && styles.itemOn]}
                 >
@@ -115,8 +115,8 @@ const ClassDetailHeader = ({
                   </View>
                 </Pressable>
               );
-            })}
-          </ScrollView>
+            }}
+          />
         </View>
       </Modal>
     </>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import {
   DEMO_ACTION_REQUIRED_ITEMS,
   FORCE_ACTION_REQUIRED_UI,
@@ -29,13 +29,14 @@ const ActionRequiredPanel = () => {
 
       <View style={styles.boxBottom}>
         {hasActions ? (
-          <ScrollView
+          <FlatList
             style={styles.list}
             contentContainerStyle={styles.listContent}
+            data={actions}
+            keyExtractor={(item) => item.id}
             showsVerticalScrollIndicator={false}
-          >
-            {actions.map((item) => (
-              <View key={item.id} style={styles.row}>
+            renderItem={({ item }) => (
+              <View style={styles.row}>
                 <View style={styles.rowLeft}>
                   <View style={styles.dot} />
                   <View style={styles.rowTextBox}>
@@ -59,8 +60,8 @@ const ActionRequiredPanel = () => {
                   </Text>
                 </Pressable>
               </View>
-            ))}
-          </ScrollView>
+            )}
+          />
         ) : (
           <View style={styles.emptyState}>
             <Text style={styles.emptyText}>You're all caught up</Text>

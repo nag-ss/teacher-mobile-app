@@ -58,6 +58,8 @@ const svgAssets = {
   open: require('../assets/beta_images/open.svg'),
   rightChevron: require('../assets/beta_images/right_chevron.svg'),
   rightChevronBold: require('../assets/beta_images/right_chevron_bold.svg'),
+  assessmentQuiz: require('../assets/beta_images/assessment_quiz.svg'),
+  assessmentNotebook: require('../assets/beta_images/assesment_notebook.svg'),
 };
 
 interface SvgLoaderProps {

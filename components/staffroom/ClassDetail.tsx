@@ -111,7 +111,7 @@ const ClassDetail = () => {
             }}
           />,
         )}
-        {pane('Assessments', <Assessments />)}
+        {pane('Assessments', <Assessments classId={selectedClass.id} />)}
         {pane('Students', <Students />)}
         {pane('Analytics', <Analytics />)}
       </View>
