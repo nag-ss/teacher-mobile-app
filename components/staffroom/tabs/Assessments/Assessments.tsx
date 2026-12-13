@@ -51,27 +51,31 @@ const AssessmentRow = ({
         </Text>
       </View>
 
-      <Text style={styles.mutedText}>
-        {item.took} of {item.total} took it
-      </Text>
+      <View style={styles.stats}>
+        <Text style={styles.tookText} numberOfLines={1}>
+          {item.took} of {item.total} took it
+        </Text>
 
-      <View style={styles.bar}>
-        {item.distribution.map((weight, index) => (
-          <View
-            key={index}
-            style={{ flex: weight, backgroundColor: BAR_COLORS[index] }}
+        <View style={styles.bar}>
+          {item.distribution.map((weight, index) => (
+            <View
+              key={index}
+              style={{ flex: weight, backgroundColor: BAR_COLORS[index] }}
+            />
+          ))}
+        </View>
+
+        <Text style={styles.averageText}>{item.average}%</Text>
+
+        <View style={styles.chevronBox}>
+          <SvgLoader
+            svgFilePath="rightChevron"
+            width={16}
+            height={16}
+            color="#6F6C66"
           />
-        ))}
+        </View>
       </View>
-
-      <Text style={styles.averageText}>{item.average}%</Text>
-
-      <SvgLoader
-        svgFilePath="rightChevron"
-        width={16}
-        height={16}
-        color="#6F6C66"
-      />
 
       {showDivider ? <View style={styles.rowDivider} /> : null}
     </View>
@@ -309,22 +313,45 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
+  stats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: 40,
+  },
+  tookText: {
+    width: 140,
+    flexShrink: 0,
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+    textAlign: 'right',
+  },
   bar: {
     width: 120,
     height: 8,
     borderRadius: 4,
     overflow: 'hidden',
     flexDirection: 'row',
-    marginHorizontal: 56,
+    flexShrink: 0,
   },
   averageText: {
     width: 48,
+    flexShrink: 0,
     textAlign: 'right',
     fontSize: 16,
     lineHeight: 20,
     color: '#1F1E1C',
     fontFamily: 'Inter_700Bold',
     includeFontPadding: false,
+  },
+  chevronBox: {
+    width: 16,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
