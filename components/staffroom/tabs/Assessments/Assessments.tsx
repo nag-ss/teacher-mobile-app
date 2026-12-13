@@ -17,7 +17,7 @@ const FILTERS: { value: AssessmentsFilter; width: number }[] = [
   { value: 'Notebook Check', width: 148 },
 ];
 
-const BAR_COLORS = ['#6F6C66', '#A39E95', '#D4CFC5'] as const;
+const BAR_COLORS = ['#1F1E1C', '#CFCBC2', '#9C988F'] as const;
 
 type Props = {
   classId: string;
@@ -60,20 +60,24 @@ const AssessmentRow = ({
           {item.distribution.map((weight, index) => (
             <View
               key={index}
-              style={{ flex: weight, backgroundColor: BAR_COLORS[index] }}
+              style={[
+                styles.barSegment,
+                { flex: weight, backgroundColor: BAR_COLORS[index] },
+              ]}
             />
           ))}
         </View>
 
-        <Text style={styles.averageText}>{item.average}%</Text>
-
-        <View style={styles.chevronBox}>
-          <SvgLoader
-            svgFilePath="rightChevron"
-            width={16}
-            height={16}
-            color="#6F6C66"
-          />
+        <View style={styles.averageWithChevron}>
+          <Text style={styles.averageText}>{item.average}%</Text>
+          <View style={styles.chevronBox}>
+            <SvgLoader
+              svgFilePath="rightChevron"
+              width={16}
+              height={16}
+              color="#6F6C66"
+            />
+          </View>
         </View>
       </View>
 
@@ -317,7 +321,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 0,
-    gap: 40,
+    gap: 56,
   },
   tookText: {
     width: 140,
@@ -332,10 +336,19 @@ const styles = StyleSheet.create({
   bar: {
     width: 120,
     height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
     flexDirection: 'row',
     flexShrink: 0,
+    gap: 2,
+  },
+  barSegment: {
+    height: '100%',
+    borderRadius: 999,
+  },
+  averageWithChevron: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: 8,
   },
   averageText: {
     width: 48,
