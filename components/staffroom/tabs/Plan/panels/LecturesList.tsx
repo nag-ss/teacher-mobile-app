@@ -5,15 +5,13 @@ import {
   StyleSheet,
   Pressable,
   Modal,
-  ScrollView,
+  FlatList,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import EditLectureModal from '@/components/staffroom/Modals/EditLectureModal';
 import AddLectureModal from '@/components/staffroom/Modals/AddLectureModal';
 import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
 import { useAnchorMenu } from '@/components/staffroom/hooks/useAnchorMenu';
-import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
 import { type PlanLectureDemo } from '@/demoData/planDemoData';
 
 const LECTURE_MENU = [
@@ -30,8 +28,6 @@ const LECTURE_LIST_MAX_HEIGHT =
   LECTURE_ROW_HEIGHT * 6 + LECTURE_ROW_GAP * 5;
 
 type Props = {
-  classId: string;
-  chapterNumber: number;
   lectures: PlanLectureDemo[];
   summary: string;
   chapterTitle: string;
@@ -42,8 +38,6 @@ type Props = {
 };
 
 const LecturesList = ({
-  classId,
-  chapterNumber,
   lectures,
   summary,
   chapterTitle,
@@ -52,9 +46,8 @@ const LecturesList = ({
   onAddLecture,
   onDeleteLecture,
 }: Props) => {
-  const navigation = useNavigation<any>();
   const whiteBoxRef = useRef<View>(null);
-  const listRef = useRef<ScrollView>(null);
+  const listRef = useRef<FlatList<PlanLectureDemo>>(null);
   const {
     activeKey: menuLectureNumber,
     menuPos,
@@ -86,9 +79,8 @@ const LecturesList = ({
     );
     if (index < 0) return;
 
-    const y = index * (LECTURE_ROW_HEIGHT + LECTURE_ROW_GAP);
     requestAnimationFrame(() => {
-      listRef.current?.scrollTo({ y, animated: true });
+      listRef.current?.scrollToIndex({ index, animated: true });
     });
   }, [focusLectureNumber, lectures]);
 
@@ -113,33 +105,34 @@ const LecturesList = ({
         </View>
 
         <View style={styles.content}>
-          <ScrollView
+          <FlatList
             ref={listRef}
             style={styles.list}
             contentContainerStyle={styles.listContent}
+            data={lectures}
+            keyExtractor={(lecture) => String(lecture.number)}
             showsVerticalScrollIndicator={false}
-          >
-            {lectures.map((lecture) => {
+            getItemLayout={(_data, index) => ({
+              length: LECTURE_ROW_HEIGHT,
+              offset: index * (LECTURE_ROW_HEIGHT + LECTURE_ROW_GAP),
+              index,
+            })}
+            onScrollToIndexFailed={(info) => {
+              requestAnimationFrame(() => {
+                listRef.current?.scrollToIndex({
+                  index: info.index,
+                  animated: true,
+                });
+              });
+            }}
+            renderItem={({ item: lecture }) => {
               const selected = menuLectureNumber === lecture.number;
-              const statusMeta = STAFF_ROOM_STATE_META[lecture.status];
-              const canPrep = lecture.status === 'unpreped';
 
               return (
-                <Pressable
-                  key={lecture.number}
-                  onPress={() => {
-                    if (canPrep) {
-                      navigation.navigate('prep-class', {
-                        classId,
-                        chapterNumber,
-                        lectureNumber: lecture.number,
-                      });
-                    }
-                  }}
-                  style={({ pressed }) => [
+                <View
+                  style={[
                     styles.lectureCard,
                     selected && styles.lectureCardSelected,
-                    pressed && styles.lectureCardPressed,
                   ]}
                 >
                   <View style={styles.circle}>
@@ -160,22 +153,6 @@ const LecturesList = ({
                         </View>
                       ))}
                     </View>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      { backgroundColor: statusMeta.badgeBackground },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.statusText,
-                        { color: statusMeta.badgeTextColor },
-                      ]}
-                    >
-                      {statusMeta.statusLabel}
-                    </Text>
                   </View>
 
                   <View
@@ -201,10 +178,10 @@ const LecturesList = ({
                       />
                     </Pressable>
                   </View>
-                </Pressable>
+                </View>
               );
-            })}
-          </ScrollView>
+            }}
+          />
 
           <Pressable
             style={({ pressed }) => [
@@ -376,9 +353,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F6F5F1',
     borderColor: '#D9D7D0',
   },
-  lectureCardPressed: {
-    backgroundColor: '#F6F5F1',
-  },
   circle: {
     width: 28,
     height: 28,
@@ -427,21 +401,6 @@ const styles = StyleSheet.create({
     color: '#4A4844',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
-  },
-  statusBadge: {
-    width: 96,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
-  statusText: {
-    fontSize: 10,
-    lineHeight: 14,
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-    textAlign: 'center',
   },
   menuWrap: {
     height: 48,

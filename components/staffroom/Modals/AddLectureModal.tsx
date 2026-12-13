@@ -140,7 +140,7 @@ const AddLectureModal = ({
                     style={styles.dropdownList}
                     nestedScrollEnabled
                     keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator
+                    showsVerticalScrollIndicator={false}
                     renderItem={({ item }) => (
                       <Pressable
                         style={[

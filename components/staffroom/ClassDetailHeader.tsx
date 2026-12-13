@@ -4,14 +4,16 @@ import {
   Text,
   StyleSheet,
   Pressable,
-  ScrollView,
+  FlatList,
   Modal,
 } from 'react-native';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
-import { type StaffRoomCardDemo } from '@/demoData/staffRoomDemoData';
+import {
+  DEMO_STAFF_ROOM_CARDS,
+  type StaffRoomCardDemo,
+} from '@/demoData/staffRoomDemoData';
 import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
 
 const LIST_HEIGHT = 56 * 4 + 4 * 3; // 4 rows + gaps
@@ -30,9 +32,6 @@ const ClassDetailHeader = ({
   onConfirmPlan,
 }: Props) => {
   const navigation = useNavigation<any>();
-  const cards = useSelector(
-    (state: any) => state.prepStatus.cards as StaffRoomCardDemo[],
-  );
   const subtitleRef = useRef<Text>(null);
 
   const [open, setOpen] = useState(false);
@@ -95,16 +94,16 @@ const ClassDetailHeader = ({
       <Modal transparent visible={open} animationType="none" onRequestClose={() => setOpen(false)}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         <View style={[styles.menu, menuPos]}>
-          <ScrollView
+          <FlatList
             style={{ height: LIST_HEIGHT }}
             contentContainerStyle={styles.listContent}
+            data={DEMO_STAFF_ROOM_CARDS}
+            keyExtractor={(card) => card.id}
             showsVerticalScrollIndicator={false}
-          >
-            {cards.map((card) => {
+            renderItem={({ item: card }) => {
               const meta = STAFF_ROOM_STATE_META[card.state];
               return (
                 <Pressable
-                  key={card.id}
                   onPress={() => pick(card)}
                   style={[styles.item, card.id === selected.id && styles.itemOn]}
                 >
@@ -116,8 +115,8 @@ const ClassDetailHeader = ({
                   </View>
                 </Pressable>
               );
-            })}
-          </ScrollView>
+            }}
+          />
         </View>
       </Modal>
     </>

@@ -5,7 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Modal,
-  ScrollView,
+  FlatList,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
@@ -98,15 +98,15 @@ const ChapterFilter = ({
           onPress={() => setOpen(false)}
         />
         <View style={[styles.dropdown, menuPos]}>
-          <ScrollView
+          <FlatList
             style={styles.dropdownList}
+            data={options}
+            keyExtractor={(option) => String(option.chapterNumber ?? 'all')}
             showsVerticalScrollIndicator={false}
-          >
-            {options.map((option) => {
+            renderItem={({ item: option }) => {
               const selected = option.chapterNumber === selectedChapterNumber;
               return (
                 <Pressable
-                  key={option.chapterNumber ?? 'all'}
                   onPress={() => {
                     onSelectChapter(option.chapterNumber);
                     setOpen(false);
@@ -136,8 +136,8 @@ const ChapterFilter = ({
                   </Text>
                 </Pressable>
               );
-            })}
-          </ScrollView>
+            }}
+          />
         </View>
       </Modal>
     </>
