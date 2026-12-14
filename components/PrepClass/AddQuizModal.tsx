@@ -7,6 +7,16 @@ interface AddQuizModalProps {
   onCancel?: () => void;
 }
 
+const DIFFICULTIES = ['Easy', 'Moderate', 'Hard'] as const;
+
+const Stepper = ({ value }: { value: string }) => (
+  <View style={styles.stepper}>
+    <Text style={styles.stepperBtn}>−</Text>
+    <Text style={styles.stepperValue}>{value}</Text>
+    <Text style={styles.stepperBtn}>+</Text>
+  </View>
+);
+
 const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => (
   <Modal
     visible={show}
@@ -17,77 +27,68 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => (
     <View style={styles.overlay}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
       <View style={styles.box}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text style={styles.title}>New quiz</Text>
-            <Text style={styles.subtitle}>Splitting · signs · second quiz</Text>
+        <View style={styles.content}>
+          <View style={styles.header}>
+            <View style={styles.headerText}>
+              <Text style={styles.title}>New quiz</Text>
+              <Text style={styles.subtitle}>Splitting · signs · second quiz</Text>
+            </View>
+            <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
+              <SvgLoader
+                svgFilePath="timelinePopupClose"
+                width={14}
+                height={14}
+                color="#1F1E1C"
+              />
+            </Pressable>
           </View>
-          <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
-            <SvgLoader
-              svgFilePath="timelinePopupClose"
-              width={14}
-              height={14}
-              color="#1F1E1C"
-            />
-          </Pressable>
-        </View>
 
-        <View style={styles.body}>
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Objective questions</Text>
-            <View style={styles.stepper}>
-              <Text style={styles.stepperBtn}>−</Text>
-              <Text style={styles.stepperValue}>1</Text>
-              <Text style={styles.stepperBtn}>+</Text>
-            </View>
+            <Stepper value="1" />
           </View>
           <View style={styles.divider} />
 
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Subjective questions</Text>
-            <View style={styles.stepper}>
-              <Text style={styles.stepperBtn}>−</Text>
-              <Text style={styles.stepperValue}>0</Text>
-              <Text style={styles.stepperBtn}>+</Text>
-            </View>
+            <Stepper value="0" />
           </View>
           <View style={styles.divider} />
 
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Difficulty</Text>
             <View style={styles.difficultyGroup}>
-              <View style={[styles.difficultyChip, styles.difficultyChipOn]}>
-                <Text style={[styles.difficultyChipText, styles.difficultyChipTextOn]}>
-                  Easy
-                </Text>
-              </View>
-              <View style={styles.difficultyChip}>
-                <Text style={styles.difficultyChipText}>Moderate</Text>
-              </View>
-              <View style={styles.difficultyChip}>
-                <Text style={styles.difficultyChipText}>Hard</Text>
-              </View>
+              {DIFFICULTIES.map((option) => {
+                const on = option === 'Easy';
+                return (
+                  <View
+                    key={option}
+                    style={[styles.difficultyChip, on && styles.difficultyChipOn]}
+                  >
+                    <Text
+                      style={[
+                        styles.difficultyChipText,
+                        on && styles.difficultyChipTextOn,
+                      ]}
+                    >
+                      {option}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
           </View>
           <View style={styles.divider} />
 
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Time</Text>
-            <View style={styles.stepper}>
-              <Text style={styles.stepperBtn}>−</Text>
-              <Text style={styles.stepperValue}>2 min</Text>
-              <Text style={styles.stepperBtn}>+</Text>
-            </View>
+            <Stepper value="2 min" />
           </View>
           <View style={styles.divider} />
 
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Total marks</Text>
-            <View style={styles.stepper}>
-              <Text style={styles.stepperBtn}>−</Text>
-              <Text style={styles.stepperValue}>5</Text>
-              <Text style={styles.stepperBtn}>+</Text>
-            </View>
+            <Stepper value="5" />
           </View>
           <View style={styles.divider} />
 
@@ -102,7 +103,8 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => (
           </View>
         </View>
 
-        <View style={styles.footerDivider} />
+        <View style={styles.divider} />
+
         <View style={styles.footer}>
           <Pressable style={[styles.button, styles.buttonCancel]} onPress={onCancel}>
             <Text style={styles.buttonText}>Cancel</Text>
@@ -133,7 +135,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     overflow: 'hidden',
+  },
+  content: {
     padding: 24,
+    paddingBottom: 0,
   },
   header: {
     flexDirection: 'row',
@@ -162,9 +167,6 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
-  },
-  body: {
-    flex: 1,
   },
   row: {
     height: 64,
@@ -237,6 +239,7 @@ const styles = StyleSheet.create({
   },
   hints: {
     marginTop: 24,
+    marginBottom: 24,
     gap: 4,
   },
   hintText: {
@@ -251,16 +254,13 @@ const styles = StyleSheet.create({
     color: '#1F1E1C',
     fontFamily: 'Inter_700Bold',
   },
-  footerDivider: {
-    height: 1,
-    marginHorizontal: -24,
-    backgroundColor: '#E8E6E0',
-  },
   footer: {
-    marginTop: 24,
+    flex: 1,
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    alignItems: 'center',
     gap: 8,
+    paddingHorizontal: 24,
   },
   button: {
     height: 48,
