@@ -4,6 +4,10 @@ import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
 import QuestionCard from '@/components/PrepClass/QuestionCard';
+import {
+  QUIZ_VIEW_HEADER,
+  QUIZ_VIEW_META,
+} from '@/demoData/quizViewDemoData';
 
 const QuizView = () => {
   const navigation = useNavigation<any>();
@@ -23,14 +27,12 @@ const QuizView = () => {
 
         <View style={styles.titleBlock}>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>Quiz</Text>
+            <Text style={styles.title}>{QUIZ_VIEW_HEADER.title}</Text>
             <View style={styles.pill}>
-              <Text style={styles.pillText}>Factorisation · lecture 5</Text>
+              <Text style={styles.pillText}>{QUIZ_VIEW_HEADER.pillText}</Text>
             </View>
           </View>
-          <Text style={styles.subtitle}>
-            Splitting · signs · VIII-A · 6 objective · 2 subjective
-          </Text>
+          <Text style={styles.subtitle}>{QUIZ_VIEW_HEADER.subtitle}</Text>
         </View>
 
         <View style={styles.rightActions}>
@@ -66,7 +68,7 @@ const QuizView = () => {
         </View>
 
         <View style={styles.rightMeta}>
-          <Text style={styles.metaText}>Moderate · 10 min · 20 marks</Text>
+          <Text style={styles.metaText}>{QUIZ_VIEW_META.metaText}</Text>
           <Pressable
             style={styles.settingsBtn}
             onPress={() => setShowSettings(true)}

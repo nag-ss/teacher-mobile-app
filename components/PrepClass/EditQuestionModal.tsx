@@ -15,6 +15,7 @@ import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
 import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
+import { QUIZ_EDIT_QUESTION_CONTEXT } from '@/demoData/quizViewDemoData';
 
 const eraserIcon = require('../../assets/beta_images/eraser.png');
 
@@ -126,9 +127,10 @@ const EditQuestionModal = ({
             <View style={styles.header}>
               <View style={styles.headerText}>
                 <Text style={styles.title}>Edit the question</Text>
-                <Text style={styles.subtitle}>
-                  Question {questionNumber} · {typeLabel} · Factorisation ·
-                  lecture 5
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  Question {questionNumber} · {typeLabel} ·{' '}
+                  {QUIZ_EDIT_QUESTION_CONTEXT.topicLabel} ·{' '}
+                  {QUIZ_EDIT_QUESTION_CONTEXT.lectureLabel}
                 </Text>
               </View>
               <Pressable style={styles.close} onPress={requestClose} hitSlop={8}>

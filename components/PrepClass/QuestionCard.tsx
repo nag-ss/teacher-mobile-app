@@ -3,17 +3,8 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
+import { QUIZ_VIEW_QUESTION } from '@/demoData/quizViewDemoData';
 
-const DEMO_QUESTION = 'Factorise \\(x^2 + 7x + 12\\).';
-
-const DEMO_OPTIONS = [
-  { id: 'a', text: '\\((x + 3)(x + 4)\\)' },
-  { id: 'b', text: '\\((x - 3)(x - 4)\\)' },
-  { id: 'c', text: '\\((x + 2)(x + 6)\\)' },
-  { id: 'd', text: '\\((x + 1)(x + 12)\\)' },
-];
-
-const DEMO_EXPLANATION = '\\(3 \\times 4 = 12\\) and \\(3 + 4 = 7\\).';
 const MathText = ({ content }: { content: string }) => (
   <View style={styles.mathInline}>
     {content.split(/(\\\([\s\S]+?\\\))/g).filter(Boolean).map((part, i) => {
@@ -47,12 +38,13 @@ type QuestionCardProps = {
 
 const QuestionCard = ({
   questionNumber = 1,
-  typeLabel = 'Objective',
-  marks = 2,
+  typeLabel = QUIZ_VIEW_QUESTION.typeLabel,
+  marks = QUIZ_VIEW_QUESTION.marks,
 }: QuestionCardProps) => {
-  const [correctId, setCorrectId] = useState('a');
-  const [question, setQuestion] = useState(DEMO_QUESTION);
+  const [correctId, setCorrectId] = useState(QUIZ_VIEW_QUESTION.correctId);
+  const [question, setQuestion] = useState(QUIZ_VIEW_QUESTION.question);
   const [showEditQuestion, setShowEditQuestion] = useState(false);
+  const isEdited = question.trim() !== QUIZ_VIEW_QUESTION.question.trim();
 
   return (
     <View style={styles.content}>
@@ -60,6 +52,17 @@ const QuestionCard = ({
         <View style={styles.headerLeft}>
           <Text style={styles.questionTitle}>Question {questionNumber}</Text>
           <Text style={styles.typeLabel}>· {typeLabel}</Text>
+          {isEdited && (
+            <View style={styles.editedByYou}>
+              <SvgLoader
+                svgFilePath="editPen"
+                width={12}
+                height={12}
+                color="#6F6C66"
+              />
+              <Text style={styles.editedByYouText}>Edited by you</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.headerRight}>
@@ -109,7 +112,7 @@ const QuestionCard = ({
           Answers · tap one to edit · the dark one is right
         </Text>
         <View style={styles.optionsGrid}>
-          {DEMO_OPTIONS.map((option) => {
+          {QUIZ_VIEW_QUESTION.options.map((option) => {
             const selected = option.id === correctId;
             return (
               <Pressable
@@ -153,7 +156,7 @@ const QuestionCard = ({
           Why it’s right · students see this after the quiz
         </Text>
         <Pressable style={[styles.fieldBox, styles.explanationBox]}>
-          <MathText content={DEMO_EXPLANATION} />
+          <MathText content={QUIZ_VIEW_QUESTION.explanation} />
           <View style={styles.editIcon}>
             <EditPen />
           </View>
@@ -199,6 +202,19 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   typeLabel: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  editedByYou: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginLeft: 4,
+  },
+  editedByYouText: {
     fontSize: 14,
     lineHeight: 20,
     color: '#6F6C66',
