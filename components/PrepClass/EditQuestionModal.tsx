@@ -31,6 +31,15 @@ type EditQuestionModalProps = {
 type Mode = 'write' | 'type';
 type WriteTool = 'pen' | 'eraser';
 
+const plainToMathjax = (text: string) => {
+  const t = text.trim();
+  if (!t || /\\\(/.test(t)) return t;
+  return t.replace(
+    /(?<!\\)(?<![A-Za-z0-9])([A-Za-z0-9(][A-Za-z0-9()]*\^(?:\{[^}]+\}|[A-Za-z0-9]+)(?:\s*[+\-*/=]\s*[A-Za-z0-9()]+(?:\^(?:\{[^}]+\}|[A-Za-z0-9]+))?)*)/g,
+    '\\($1\\)',
+  );
+};
+
 const MathText = ({ content }: { content: string }) => (
   <View style={styles.mathInline}>
     {content.split(/(\\\([\s\S]+?\\\))/g).filter(Boolean).map((part, i) => {
@@ -61,19 +70,19 @@ const EditQuestionModal = ({
   onSave,
 }: EditQuestionModalProps) => {
   const [mode, setMode] = useState<Mode>('write');
-  const [draft, setDraft] = useState(question);
+  const [draft, setDraft] = useState('');
   const [writeTool, setWriteTool] = useState<WriteTool>('pen');
   const [hasInk, setHasInk] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
   const [showDiscard, setShowDiscard] = useState(false);
   const canvasRef = useRef<SkiaWriteCanvasRef>(null);
 
-  const hasChanges = hasInk || draft.trim() !== question.trim();
+  const hasChanges = hasInk || draft.trim() !== '';
 
   useEffect(() => {
     if (!show) return;
     setMode('write');
-    setDraft(question);
+    setDraft('');
     setWriteTool('pen');
     setHasInk(false);
     setCanUndo(false);
@@ -97,7 +106,7 @@ const EditQuestionModal = ({
 
   const saveAndClose = () => {
     if (mode === 'type') {
-      const next = draft.trim();
+      const next = plainToMathjax(draft);
       if (next) onSave?.(next);
     }
     setShowDiscard(false);
@@ -234,12 +243,6 @@ const EditQuestionModal = ({
             </View>
 
             <View style={styles.writePad}>
-              <View style={styles.lines} pointerEvents="none">
-                <View style={styles.lineRow} />
-                <View style={styles.lineRow} />
-                <View style={styles.lineRow} />
-                <View style={[styles.lineRow, styles.lineRowLast]} />
-              </View>
               <View
                 style={[
                   styles.canvasLayer,
@@ -257,7 +260,14 @@ const EditQuestionModal = ({
               {mode === 'write' && !hasInk && (
                 <View style={styles.placeholderWrap} pointerEvents="none">
                   <Text style={styles.placeholder}>
-                    Write the new version here with
+                    Write the new version here
+                  </Text>
+                </View>
+              )}
+              {mode === 'type' && !draft.trim() && (
+                <View style={styles.placeholderWrap} pointerEvents="none">
+                  <Text style={styles.placeholder}>
+                    Type the new version here
                   </Text>
                 </View>
               )}
@@ -268,8 +278,6 @@ const EditQuestionModal = ({
                   onChangeText={setDraft}
                   multiline
                   textAlignVertical="top"
-                  placeholder="Type the new version here"
-                  placeholderTextColor="#B5B2AA"
                 />
               )}
             </View>
@@ -467,17 +475,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECEAE4',
     overflow: 'hidden',
   },
-  lines: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  lineRow: {
-    flex: 1,
-    borderBottomWidth: 1,
-    borderBottomColor: '#D9D7D0',
-  },
-  lineRowLast: {
-    borderBottomWidth: 0,
-  },
   placeholderWrap: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 3,
@@ -506,7 +503,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#1F1E1C',
     fontFamily: 'Inter_400Regular',
-    backgroundColor: '#ECEAE4',
+    backgroundColor: 'transparent',
   },
   footer: {
     flexDirection: 'row',

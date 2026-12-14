@@ -26,8 +26,14 @@ const MathText = ({ content }: { content: string }) => (
   </View>
 );
 
-const EditPen = ({ size = 14 }: { size?: number }) => (
-  <SvgLoader svgFilePath="editPen" width={size} height={size} color="#8A8880" />
+const EditPen = ({
+  size = 14,
+  color = '#8A8880',
+}: {
+  size?: number;
+  color?: string;
+}) => (
+  <SvgLoader svgFilePath="editPen" width={size} height={size} color={color} />
 );
 
 type QuestionCardProps = {
@@ -54,13 +60,8 @@ const QuestionCard = ({
           <Text style={styles.typeLabel}>· {typeLabel}</Text>
           {isEdited && (
             <View style={styles.editedByYou}>
-              <SvgLoader
-                svgFilePath="editPen"
-                width={12}
-                height={12}
-                color="#6F6C66"
-              />
-              <Text style={styles.editedByYouText}>Edited by you</Text>
+              <EditPen size={12} color="#6F6C66" />
+              <Text style={styles.typeLabel}>Edited by you</Text>
             </View>
           )}
         </View>
@@ -212,14 +213,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginLeft: 4,
-  },
-  editedByYouText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
   },
   headerRight: {
     flexDirection: 'row',
