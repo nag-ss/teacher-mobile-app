@@ -1,79 +1,92 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import AddQuizModal from '@/components/PrepClass/AddQuizModal';
 import {
   PREP_CLASS_ADD_ROW,
   PREP_CLASS_HEADER,
   PREP_CLASS_ROWS,
 } from '@/demoData/prepClassDemoData';
 
-const TheClass = () => (
-  <View style={styles.panel}>
-    <View style={styles.header}>
-      <Text style={styles.headerTitle}>{PREP_CLASS_HEADER.title}</Text>
-      <Text style={styles.headerMeta}>
-        <Text style={styles.metaBold}>{PREP_CLASS_HEADER.durationLabel}</Text>
-        <Text style={styles.metaRegular}>
-          {PREP_CLASS_HEADER.breakdownLabel}
+const TheClass = () => {
+  const [showAddQuizModal, setShowAddQuizModal] = useState(false);
+
+  return (
+    <View style={styles.panel}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>{PREP_CLASS_HEADER.title}</Text>
+        <Text style={styles.headerMeta}>
+          <Text style={styles.metaBold}>{PREP_CLASS_HEADER.durationLabel}</Text>
+          <Text style={styles.metaRegular}>
+            {PREP_CLASS_HEADER.breakdownLabel}
+          </Text>
         </Text>
-      </Text>
+      </View>
+
+      {PREP_CLASS_ROWS.map((row) => {
+        const tone = row.tone ?? 'light';
+        return (
+          <View key={row.title} style={[styles.card, { height: row.height ?? 90 }]}>
+            <View
+              style={[
+                styles.iconBox,
+                tone === 'dark' && styles.iconBoxDark,
+                tone === 'outline' && styles.iconBoxOutline,
+              ]}
+            >
+              <SvgLoader
+                svgFilePath={row.icon}
+                width={20}
+                height={20}
+                color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
+              />
+            </View>
+
+            <View style={styles.rowTextCol}>
+              <Text style={styles.rowTitle}>{row.title}</Text>
+              <Text style={styles.rowMeta} numberOfLines={1}>
+                {row.meta}
+              </Text>
+              {row.hint ? (
+                <View style={styles.rowHintBox}>
+                  <SvgLoader
+                    svgFilePath="notificationIconSparkle"
+                    width={12}
+                    height={12}
+                    color="#21C17C"
+                  />
+                  <Text style={styles.rowHint}>{row.hint}</Text>
+                </View>
+              ) : null}
+            </View>
+
+            <Pressable style={styles.menuButton} hitSlop={8}>
+              <SvgLoader
+                svgFilePath="dottedMenu"
+                width={20}
+                height={20}
+                color="#1F1E1C"
+              />
+            </Pressable>
+          </View>
+        );
+      })}
+      <Pressable
+        style={styles.dashedBox}
+        onPress={() => setShowAddQuizModal(true)}
+      >
+        <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
+        <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
+        <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
+      </Pressable>
+
+      <AddQuizModal
+        show={showAddQuizModal}
+        onCancel={() => setShowAddQuizModal(false)}
+      />
     </View>
-
-    {PREP_CLASS_ROWS.map((row) => {
-      const tone = row.tone ?? 'light';
-      return (
-        <View key={row.title} style={[styles.card, { height: row.height ?? 90 }]}>
-          <View
-            style={[
-              styles.iconBox,
-              tone === 'dark' && styles.iconBoxDark,
-              tone === 'outline' && styles.iconBoxOutline,
-            ]}
-          >
-            <SvgLoader
-              svgFilePath={row.icon}
-              width={20}
-              height={20}
-              color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
-            />
-          </View>
-
-          <View style={styles.rowTextCol}>
-            <Text style={styles.rowTitle}>{row.title}</Text>
-            <Text style={styles.rowMeta} numberOfLines={1}>
-              {row.meta}
-            </Text>
-            {row.hint ? (
-              <View style={styles.rowHintBox}>
-                <SvgLoader
-                  svgFilePath="notificationIconSparkle"
-                  width={12}
-                  height={12}
-                  color="#21C17C"
-                />
-                <Text style={styles.rowHint}>{row.hint}</Text>
-              </View>
-            ) : null}
-          </View>
-
-          <Pressable style={styles.menuButton} hitSlop={8}>
-            <SvgLoader
-              svgFilePath="dottedMenu"
-              width={20}
-              height={20}
-              color="#1F1E1C"
-            />
-          </Pressable>
-        </View>
-      );
-    })}
-    <Pressable style={styles.dashedBox}>
-      <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
-      <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
-      <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
-    </Pressable>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   panel: {
