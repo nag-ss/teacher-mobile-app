@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
 import EditAnswerModal from '@/components/PrepClass/EditAnswerModal';
-import { QUIZ_VIEW_QUESTION } from '@/demoData/quizViewDemoData';
+import {
+  QUIZ_VIEW_QUESTIONS,
+  QuizViewQuestionDemo,
+  isQuizQuestionEdited,
+} from '@/demoData/quizViewDemoData';
 
 const MathText = ({ content }: { content: string }) => (
   <View style={styles.mathInline}>
@@ -39,25 +43,52 @@ const EditPen = ({
 
 type QuestionCardProps = {
   questionNumber?: number;
-  typeLabel?: string;
-  marks?: number;
+  data?: QuizViewQuestionDemo;
+  original?: QuizViewQuestionDemo;
+  onChange?: (next: QuizViewQuestionDemo) => void;
 };
 
 const QuestionCard = ({
   questionNumber = 1,
-  typeLabel = QUIZ_VIEW_QUESTION.typeLabel,
-  marks = QUIZ_VIEW_QUESTION.marks,
+  data = QUIZ_VIEW_QUESTIONS[0],
+  original = data,
+  onChange,
 }: QuestionCardProps) => {
-  const [correctId, setCorrectId] = useState(QUIZ_VIEW_QUESTION.correctId);
-  const [question, setQuestion] = useState(QUIZ_VIEW_QUESTION.question);
-  const [options, setOptions] = useState(QUIZ_VIEW_QUESTION.options);
+  const [correctId, setCorrectId] = useState(data.correctId);
+  const [question, setQuestion] = useState(data.question);
+  const [options, setOptions] = useState(data.options);
   const [showEditQuestion, setShowEditQuestion] = useState(false);
   const [editAnswerId, setEditAnswerId] = useState<string | null>(null);
-  const isEdited = question.trim() !== QUIZ_VIEW_QUESTION.question.trim();
+  const isEdited = isQuizQuestionEdited(
+    { ...data, question, options, correctId },
+    original,
+  );
   const editAnswerIndex = editAnswerId
     ? options.findIndex((o) => o.id === editAnswerId)
     : -1;
   const editAnswer = editAnswerIndex >= 0 ? options[editAnswerIndex] : null;
+  const { typeLabel, marks, explanation } = data;
+
+  useEffect(() => {
+    setCorrectId(data.correctId);
+    setQuestion(data.question);
+    setOptions(data.options);
+    setShowEditQuestion(false);
+    setEditAnswerId(null);
+  }, [questionNumber]);
+
+  const commit = (
+    nextQuestion: string,
+    nextOptions: QuizViewQuestionDemo['options'],
+    nextCorrectId: string,
+  ) => {
+    onChange?.({
+      ...data,
+      question: nextQuestion,
+      options: nextOptions,
+      correctId: nextCorrectId,
+    });
+  };
 
   return (
     <View style={styles.content}>
@@ -122,7 +153,10 @@ const QuestionCard = ({
               <View key={option.id} style={styles.optionRow}>
                 <Pressable
                   style={[styles.radio, selected && styles.radioOn]}
-                  onPress={() => setCorrectId(option.id)}
+                  onPress={() => {
+                    setCorrectId(option.id);
+                    commit(question, options, option.id);
+                  }}
                   hitSlop={8}
                 >
                   {selected ? (
@@ -162,7 +196,7 @@ const QuestionCard = ({
           Why it’s right · students see this after the quiz
         </Text>
         <Pressable style={[styles.fieldBox, styles.explanationBox]}>
-          <MathText content={QUIZ_VIEW_QUESTION.explanation} />
+          <MathText content={explanation} />
           <View style={styles.editIcon}>
             <EditPen />
           </View>
@@ -175,7 +209,10 @@ const QuestionCard = ({
         questionNumber={questionNumber}
         typeLabel={typeLabel}
         onCancel={() => setShowEditQuestion(false)}
-        onSave={setQuestion}
+        onSave={(next) => {
+          setQuestion(next);
+          commit(next, options, correctId);
+        }}
       />
       <EditAnswerModal
         show={editAnswer != null}
@@ -187,12 +224,13 @@ const QuestionCard = ({
         onCancel={() => setEditAnswerId(null)}
         onSave={(next, markAsRight) => {
           if (!editAnswer) return;
-          setOptions((prev) =>
-            prev.map((o) =>
-              o.id === editAnswer.id ? { ...o, text: next } : o,
-            ),
+          const nextOptions = options.map((o) =>
+            o.id === editAnswer.id ? { ...o, text: next } : o,
           );
-          if (markAsRight) setCorrectId(editAnswer.id);
+          const nextCorrectId = markAsRight ? editAnswer.id : correctId;
+          setOptions(nextOptions);
+          setCorrectId(nextCorrectId);
+          commit(question, nextOptions, nextCorrectId);
           setEditAnswerId(null);
         }}
       />

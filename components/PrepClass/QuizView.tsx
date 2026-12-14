@@ -1,17 +1,27 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
 import QuestionCard from '@/components/PrepClass/QuestionCard';
 import {
-  QUIZ_VIEW_HEADER,
-  QUIZ_VIEW_META,
-} from '@/demoData/quizViewDemoData';
+  selectOriginalQuestion,
+  selectQuizView,
+  selectSelectedQuestion,
+  setSelectedQuestionIndex,
+  updateQuestion,
+} from '@/store/quizViewSlice';
+import { isQuizQuestionEdited } from '@/demoData/quizViewDemoData';
 
 const QuizView = () => {
   const navigation = useNavigation<any>();
+  const dispatch = useDispatch();
   const [showSettings, setShowSettings] = useState(false);
+  const { header, meta, nav, questions, originalQuestions, selectedIndex } =
+    useSelector(selectQuizView);
+  const selectedQuestion = useSelector(selectSelectedQuestion);
+  const originalQuestion = useSelector(selectOriginalQuestion);
 
   return (
     <View style={styles.screen}>
@@ -27,12 +37,12 @@ const QuizView = () => {
 
         <View style={styles.titleBlock}>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>{QUIZ_VIEW_HEADER.title}</Text>
+            <Text style={styles.title}>{header.title}</Text>
             <View style={styles.pill}>
-              <Text style={styles.pillText}>{QUIZ_VIEW_HEADER.pillText}</Text>
+              <Text style={styles.pillText}>{header.pillText}</Text>
             </View>
           </View>
-          <Text style={styles.subtitle}>{QUIZ_VIEW_HEADER.subtitle}</Text>
+          <Text style={styles.subtitle}>{header.subtitle}</Text>
         </View>
 
         <View style={styles.rightActions}>
@@ -52,23 +62,54 @@ const QuizView = () => {
       </View>
 
       <View style={styles.box}>
-        {[1, 2, 3].map((n) => (
-          <View key={n} style={styles.innerBox}>
-            <Text style={styles.innerBoxNumber}>{n}</Text>
-          </View>
-        ))}
+        {Array.from({ length: nav.objectiveCount }, (_, i) => {
+          const hasQuestion = i < questions.length;
+          const selected = selectedIndex === i;
+          const edited =
+            hasQuestion &&
+            isQuizQuestionEdited(questions[i], originalQuestions[i]);
+          return (
+            <Pressable
+              key={`obj-${i + 1}`}
+              style={[
+                styles.innerBox,
+                selected && styles.innerBoxSelected,
+                !hasQuestion && styles.innerBoxDisabled,
+              ]}
+              disabled={!hasQuestion}
+              onPress={() => dispatch(setSelectedQuestionIndex(i))}
+            >
+              <Text
+                style={[
+                  styles.innerBoxNumber,
+                  selected && styles.innerBoxNumberSelected,
+                ]}
+              >
+                {i + 1}
+              </Text>
+              {edited ? (
+                <View
+                  style={[styles.editDot, selected && styles.editDotSelected]}
+                />
+              ) : null}
+            </Pressable>
+          );
+        })}
         <View style={styles.divider} />
-        {[4, 5].map((n) => (
-          <View key={n} style={styles.dottedBox}>
-            <Text style={styles.innerBoxNumber}>{n}</Text>
-          </View>
-        ))}
+        {Array.from({ length: nav.subjectiveCount }, (_, i) => {
+          const n = nav.objectiveCount + i + 1;
+          return (
+            <View key={`sub-${n}`} style={styles.dottedBox}>
+              <Text style={styles.innerBoxNumber}>{n}</Text>
+            </View>
+          );
+        })}
         <View style={styles.dottedBox}>
           <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
         </View>
 
         <View style={styles.rightMeta}>
-          <Text style={styles.metaText}>{QUIZ_VIEW_META.metaText}</Text>
+          <Text style={styles.metaText}>{meta.metaText}</Text>
           <Pressable
             style={styles.settingsBtn}
             onPress={() => setShowSettings(true)}
@@ -79,9 +120,24 @@ const QuizView = () => {
         </View>
       </View>
 
-      <View style={styles.contentBox}>
-        <QuestionCard />
-      </View>
+      <ScrollView
+        style={styles.contentBox}
+        contentContainerStyle={styles.contentBoxInner}
+        showsVerticalScrollIndicator={false}
+      >
+        {selectedQuestion && originalQuestion ? (
+          <QuestionCard
+            questionNumber={selectedIndex + 1}
+            data={selectedQuestion}
+            original={originalQuestion}
+            onChange={(next) =>
+              dispatch(
+                updateQuestion({ index: selectedIndex, question: next }),
+              )
+            }
+          />
+        ) : null}
+      </ScrollView>
 
       <QuizSettingsModal
         show={showSettings}
@@ -199,11 +255,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  innerBoxSelected: {
+    backgroundColor: '#1F1E1C',
+  },
+  innerBoxDisabled: {
+    opacity: 0.45,
+  },
   innerBoxNumber: {
     fontSize: 14,
     lineHeight: 20,
     color: '#1F1E1C',
     fontFamily: 'Inter_600SemiBold',
+  },
+  innerBoxNumberSelected: {
+    color: '#FFFFFF',
+  },
+  editDot: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#6F6C66',
+  },
+  editDotSelected: {
+    backgroundColor: '#FFFFFF',
   },
   divider: {
     width: 1,
@@ -252,7 +329,8 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 20,
     backgroundColor: '#FFFFFF',
-    overflow: 'hidden',
+  },
+  contentBoxInner: {
     alignItems: 'center',
     padding: 24,
   },

@@ -4,6 +4,7 @@ import classReducer from './classSlice';
 import liveMonitorReducer from './liveMonitoringSlice';
 import feedbackReducer from './feedbackSlice';
 import prepStatusReducer from './prepStatusSlice';
+import quizViewReducer from './quizViewSlice';
 
 export const store = configureStore({
   reducer: {
@@ -12,5 +13,6 @@ export const store = configureStore({
     liveMonitor: liveMonitorReducer,
     feedback: feedbackReducer,
     prepStatus: prepStatusReducer,
+    quizView: quizViewReducer,
   },
 });
