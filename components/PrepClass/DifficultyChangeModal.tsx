@@ -35,7 +35,7 @@ const DifficultyChangeModal = ({
                 svgFilePath="timelinePopupClose"
                 width={14}
                 height={14}
-                color="#1F1E1C"
+                color="#8A8880"
               />
             </Pressable>
           </View>

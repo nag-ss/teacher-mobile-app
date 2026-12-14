@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
+import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
 
 const DEMO_QUESTION = 'Factorise \\(x^2 + 7x + 12\\).';
 
@@ -50,6 +51,7 @@ const QuestionCard = ({
   marks = 2,
 }: QuestionCardProps) => {
   const [correctId, setCorrectId] = useState('a');
+  const [showEditQuestion, setShowEditQuestion] = useState(false);
 
   return (
     <View style={styles.content}>
@@ -83,9 +85,13 @@ const QuestionCard = ({
         <Text style={styles.sectionLabel}>Question · tap to write or type</Text>
         <Pressable style={[styles.fieldBox, styles.questionBox]}>
           <MathText content={DEMO_QUESTION} />
-          <View style={styles.editIconTop}>
+          <Pressable
+            style={styles.editIconTop}
+            onPress={() => setShowEditQuestion(true)}
+            hitSlop={8}
+          >
             <EditPen />
-          </View>
+          </Pressable>
         </Pressable>
       </View>
 
@@ -149,6 +155,11 @@ const QuestionCard = ({
           </View>
         </Pressable>
       </View>
+
+      <EditQuestionModal
+        show={showEditQuestion}
+        onCancel={() => setShowEditQuestion(false)}
+      />
     </View>
   );
 };
