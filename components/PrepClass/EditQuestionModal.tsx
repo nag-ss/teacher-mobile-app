@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Image,
   Modal,
   View,
   Text,
@@ -7,8 +8,14 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
+import SkiaWriteCanvas, {
+  SkiaWriteCanvasRef,
+} from '@/components/PrepClass/write/SkiaWriteCanvas';
+
+const eraserIcon = require('../../assets/beta_images/eraser.png');
 
 type EditQuestionModalProps = {
   show: boolean;
@@ -20,6 +27,7 @@ type EditQuestionModalProps = {
 };
 
 type Mode = 'write' | 'type';
+type WriteTool = 'pen' | 'eraser';
 
 const MathText = ({ content }: { content: string }) => (
   <View style={styles.mathInline}>
@@ -52,17 +60,35 @@ const EditQuestionModal = ({
 }: EditQuestionModalProps) => {
   const [mode, setMode] = useState<Mode>('write');
   const [draft, setDraft] = useState(question);
+  const [writeTool, setWriteTool] = useState<WriteTool>('pen');
+  const [hasInk, setHasInk] = useState(false);
+  const [canUndo, setCanUndo] = useState(false);
+  const canvasRef = useRef<SkiaWriteCanvasRef>(null);
 
   useEffect(() => {
     if (!show) return;
     setMode('write');
     setDraft(question);
+    setWriteTool('pen');
+    setHasInk(false);
+    setCanUndo(false);
+    requestAnimationFrame(() => canvasRef.current?.clearAll());
   }, [show, question]);
 
   const saveAndClose = () => {
-    const next = draft.trim();
-    if (next) onSave?.(next);
+    if (mode === 'type') {
+      const next = draft.trim();
+      if (next) onSave?.(next);
+    }
     onCancel?.();
+  };
+
+  const clearPad = () => {
+    if (mode === 'type') {
+      setDraft('');
+      return;
+    }
+    canvasRef.current?.clearAll();
   };
 
   return (
@@ -72,7 +98,7 @@ const EditQuestionModal = ({
       animationType="fade"
       onRequestClose={onCancel}
     >
-      <View style={styles.overlay}>
+      <GestureHandlerRootView style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
         <View style={styles.box}>
           <View style={styles.content}>
@@ -130,34 +156,55 @@ const EditQuestionModal = ({
               </View>
 
               <View style={styles.tools}>
-                <Pressable style={[styles.toolBtn, styles.toolBtnOn]}>
-                  <SvgLoader
-                    svgFilePath="editPen"
-                    width={16}
-                    height={16}
-                    color="#FFFFFF"
-                  />
-                </Pressable>
-                <Pressable style={styles.toolBtn}>
-                  <SvgLoader
-                    svgFilePath="timelinePopupClose"
-                    width={12}
-                    height={12}
-                    color="#1F1E1C"
-                  />
-                </Pressable>
-                <Pressable style={styles.toolBtn}>
-                  <SvgLoader
-                    svgFilePath="loginLeftArrow"
-                    width={14}
-                    height={14}
-                    color="#1F1E1C"
-                  />
-                </Pressable>
-                <Pressable
-                  style={styles.clearBtn}
-                  onPress={() => setDraft('')}
-                >
+                {mode === 'write' && (
+                  <>
+                    <Pressable
+                      style={[
+                        styles.toolBtn,
+                        writeTool === 'pen' && styles.toolBtnOn,
+                      ]}
+                      onPress={() => setWriteTool('pen')}
+                    >
+                      <SvgLoader
+                        svgFilePath="editPen"
+                        width={16}
+                        height={16}
+                        color={writeTool === 'pen' ? '#FFFFFF' : '#1F1E1C'}
+                      />
+                    </Pressable>
+                    <Pressable
+                      style={[
+                        styles.toolBtn,
+                        writeTool === 'eraser' && styles.toolBtnOn,
+                      ]}
+                      onPress={() => setWriteTool('eraser')}
+                    >
+                      <Image
+                        source={eraserIcon}
+                        style={[
+                          styles.eraserIcon,
+                          {
+                            tintColor:
+                              writeTool === 'eraser' ? '#FFFFFF' : '#1F1E1C',
+                          },
+                        ]}
+                      />
+                    </Pressable>
+                    <Pressable
+                      style={styles.toolBtn}
+                      disabled={!canUndo}
+                      onPress={() => canvasRef.current?.undo()}
+                    >
+                      <SvgLoader
+                        svgFilePath="loginLeftArrow"
+                        width={14}
+                        height={14}
+                        color={canUndo ? '#1F1E1C' : '#B5B2AA'}
+                      />
+                    </Pressable>
+                  </>
+                )}
+                <Pressable style={styles.clearBtn} onPress={clearPad}>
                   <Text style={styles.clearText}>Clear</Text>
                 </Pressable>
               </View>
@@ -170,7 +217,28 @@ const EditQuestionModal = ({
                 <View style={styles.lineRow} />
                 <View style={[styles.lineRow, styles.lineRowLast]} />
               </View>
-              {mode === 'type' ? (
+              <View
+                style={[
+                  styles.canvasLayer,
+                  mode !== 'write' && styles.hiddenLayer,
+                ]}
+                pointerEvents={mode === 'write' ? 'auto' : 'none'}
+              >
+                <SkiaWriteCanvas
+                  ref={canvasRef}
+                  eraserEnabled={writeTool === 'eraser'}
+                  onHasInkChange={setHasInk}
+                  onCanUndoChange={setCanUndo}
+                />
+              </View>
+              {mode === 'write' && !hasInk && (
+                <View style={styles.placeholderWrap} pointerEvents="none">
+                  <Text style={styles.placeholder}>
+                    Write the new version here with
+                  </Text>
+                </View>
+              )}
+              {mode === 'type' && (
                 <TextInput
                   style={styles.typeInput}
                   value={draft}
@@ -180,10 +248,6 @@ const EditQuestionModal = ({
                   placeholder="Type the new version here"
                   placeholderTextColor="#B5B2AA"
                 />
-              ) : (
-                <Text style={styles.placeholder}>
-                  Write the new version here with
-                </Text>
               )}
             </View>
           </View>
@@ -205,7 +269,7 @@ const EditQuestionModal = ({
             </Pressable>
           </View>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 };
@@ -344,6 +408,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#1F1E1C',
     borderColor: '#1F1E1C',
   },
+  eraserIcon: {
+    width: 16,
+    height: 16,
+    resizeMode: 'contain',
+  },
   clearBtn: {
     width: 70,
     height: 48,
@@ -367,8 +436,6 @@ const styles = StyleSheet.create({
     borderColor: '#D9D7D0',
     backgroundColor: '#ECEAE4',
     overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   lines: {
     ...StyleSheet.absoluteFillObject,
@@ -381,6 +448,12 @@ const styles = StyleSheet.create({
   lineRowLast: {
     borderBottomWidth: 0,
   },
+  placeholderWrap: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   placeholder: {
     fontSize: 16,
     lineHeight: 24,
@@ -388,13 +461,22 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
   },
+  canvasLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 2,
+  },
+  hiddenLayer: {
+    opacity: 0,
+  },
   typeInput: {
     ...StyleSheet.absoluteFillObject,
+    zIndex: 3,
     padding: 20,
     fontSize: 16,
     lineHeight: 24,
     color: '#1F1E1C',
     fontFamily: 'Inter_400Regular',
+    backgroundColor: '#ECEAE4',
   },
   footer: {
     flexDirection: 'row',
