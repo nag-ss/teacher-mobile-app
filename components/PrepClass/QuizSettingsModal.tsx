@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import DifficultyChangeModal from '@/components/PrepClass/DifficultyChangeModal';
 
 interface QuizSettingsModalProps {
   show: boolean;
   onCancel?: () => void;
 }
 
-const DIFFICULTIES = ['Easy', 'Moderate', 'Hard'] as const;
+type Difficulty = 'Easy' | 'Moderate' | 'Hard';
+
+const DIFFICULTIES: Difficulty[] = ['Easy', 'Moderate', 'Hard'];
 
 const Stepper = ({ value }: { value: string }) => (
   <View style={styles.stepper}>
@@ -30,7 +33,20 @@ const Label = ({
   </View>
 );
 
-const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => (
+const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => {
+  const [difficulty, setDifficulty] = useState<Difficulty>('Moderate');
+  const [pendingDifficulty, setPendingDifficulty] =
+    useState<Difficulty>('Hard');
+  const [showDifficultyModal, setShowDifficultyModal] = useState(false);
+
+  const onSelectDifficulty = (option: Difficulty) => {
+    if (option === difficulty) return;
+    setPendingDifficulty(option);
+    setShowDifficultyModal(true);
+  };
+
+  return (
+  <>
   <Modal
     visible={show}
     transparent
@@ -78,11 +94,12 @@ const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => (
             />
             <View style={styles.difficultyGroup}>
               {DIFFICULTIES.map((option) => {
-                const on = option === 'Moderate';
+                const on = option === difficulty;
                 return (
-                  <View
+                  <Pressable
                     key={option}
                     style={[styles.difficultyChip, on && styles.difficultyChipOn]}
+                    onPress={() => onSelectDifficulty(option)}
                   >
                     <Text
                       style={[
@@ -92,7 +109,7 @@ const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => (
                     >
                       {option}
                     </Text>
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
@@ -140,7 +157,19 @@ const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => (
       </View>
     </View>
   </Modal>
-);
+
+  <DifficultyChangeModal
+    show={showDifficultyModal}
+    difficulty={pendingDifficulty}
+    onCancel={() => setShowDifficultyModal(false)}
+    onConfirm={() => {
+      setDifficulty(pendingDifficulty);
+      setShowDifficultyModal(false);
+    }}
+  />
+  </>
+  );
+};
 
 export default QuizSettingsModal;
 
