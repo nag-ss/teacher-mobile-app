@@ -7,6 +7,7 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
@@ -475,7 +476,7 @@ const styles = StyleSheet.create({
   mathPlain: {
     fontSize: 16,
     color: '#1F1E1C',
-    fontFamily: 'Inter_400Regular',
+    fontFamily: Platform.OS === 'ios' ? 'Times New Roman' : 'serif',
     includeFontPadding: false,
   },
   toolbar: {
@@ -586,7 +587,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
     color: '#1F1E1C',
-    fontFamily: 'Inter_400Regular',
+    fontFamily: Platform.OS === 'ios' ? 'Times New Roman' : 'serif',
     backgroundColor: 'transparent',
   },
   footer: {

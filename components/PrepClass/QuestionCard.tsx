@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   mathPlain: {
     fontSize: 16,
     color: '#1F1E1C',
-    fontFamily: 'Inter_400Regular',
+    fontFamily: Platform.OS === 'ios' ? 'Times New Roman' : 'serif',
     includeFontPadding: false,
   },
   fieldBox: {
