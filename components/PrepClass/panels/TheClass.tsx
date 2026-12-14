@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import AddQuizModal from '@/components/PrepClass/AddQuizModal';
 import {
@@ -9,6 +10,7 @@ import {
 } from '@/demoData/prepClassDemoData';
 
 const TheClass = () => {
+  const navigation = useNavigation<any>();
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
 
   return (
@@ -26,7 +28,17 @@ const TheClass = () => {
       {PREP_CLASS_ROWS.map((row) => {
         const tone = row.tone ?? 'light';
         return (
-          <View key={row.title} style={[styles.card, { height: row.height ?? 90 }]}>
+          <Pressable
+            key={row.title}
+            style={({ pressed }) => [
+              styles.card,
+              { height: row.height ?? 90 },
+              pressed && styles.cardPressed,
+            ]}
+            onPress={() => {
+              if (row.title === 'Quiz') navigation.navigate('quiz-view');
+            }}
+          >
             <View
               style={[
                 styles.iconBox,
@@ -60,15 +72,15 @@ const TheClass = () => {
               ) : null}
             </View>
 
-            <Pressable style={styles.menuButton} hitSlop={8}>
+            <View style={styles.menuButton}>
               <SvgLoader
                 svgFilePath="dottedMenu"
                 width={20}
                 height={20}
                 color="#1F1E1C"
               />
-            </Pressable>
-          </View>
+            </View>
+          </Pressable>
         );
       })}
       <Pressable
@@ -131,6 +143,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  cardPressed: {
+    backgroundColor: '#F6F5F1',
   },
   dashedBox: {
     height: 48,

@@ -16,6 +16,7 @@ import Feedback from '../feedback';
 import LiveMonitoring from '../live-monitoring';
 import Calendar from '../calendar';
 import PrepClass from '@/components/PrepClass/PrepClass';
+import QuizView from '@/components/PrepClass/QuizView';
 import { PaperProvider } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 
@@ -69,6 +70,7 @@ export default function App() {
               />
               <Stack.Screen name="live-monitoring" component={LiveMonitoring} />
               <Stack.Screen name="prep-class" component={PrepClass} />
+              <Stack.Screen name="quiz-view" component={QuizView} />
             </Stack.Navigator>
           </View>
           <LogoutConfirmModal
