@@ -12,7 +12,6 @@ import {
 import { RotateInDownLeft } from 'react-native-reanimated';
 import DropDownPicker from 'react-native-dropdown-picker';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import WritePadViewModal from '../PrepClass/WritePadView';
 import { translateClasswork } from '@/store/classSlice';
 import { useDispatch } from 'react-redux';
 import RadioGroup from 'react-native-radio-buttons-group';
@@ -371,7 +370,6 @@ const ClassworkCheckModal = ({ selectedTask, visible, taskType, onClose, goBack,
         
         
       </View>
-      <WritePadViewModal show={showEditWriteModal} onCancel={hideEditWrite} updateText={updateText} />
     </Modal>
   );
 };

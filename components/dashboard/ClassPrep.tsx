@@ -26,8 +26,6 @@ import {
   getLiveClass,
   getScheduleClasses
 } from '@/store/classSlice';
-import DeleteQuestionModal from '@/components/PrepClass/DeleteQuestionModal';
-import LoadingSlipTestModal from '@/components/PrepClass/LoadingSlipTestModal';
 import ClassworkCheckModal from '../Modals/ClassworkModal';
 import SlipTestDetailsModal from '../Modals/SlipTestModal';
 // import {Topics} from '../../data/Topic_SubTopic';
@@ -538,13 +536,6 @@ const ClassPrep = forwardRef<any, MyComponentProps>(({ item, selectedClass, upda
       <ClassworkCheckModal selectedTask={selectedTask} visible={showClassWorkModal} taskType={taskType} onClose={closeModalClassWork} goBack={backToNewTasksModal} goBackToTasksModal={goBackToTasksModal} saveAICheckDetails={saveClassWorkCheckDetails} />
       <GenerateSlipTestModal selectedTopic={topic} selectedSubTopic={subTopic} selectedClass={selectedClass} updateTopic={updateTopic} updateSubTopic={updateSubTopic} visible={showModal5GenerateSlipTestModal} onClose={closeModal5GenerateSlipTest} clickedNext={goToSlipTestDetails} topicsList={topics} />
       <TestSettingsModal selectedTask={selectedTask} visible={showModal6SlipTestSettingsModal} onClose={closeModal6} generateSlipTest={saveSlipTestDetails} />
-      <DeleteQuestionModal
-          show={showDeleteQuestionModal}
-          resourceType='task'
-          onCancel={() => cancelDeleteTask()}
-          onDelete={() => confirmDeleteTask()}
-        />
-      <LoadingSlipTestModal show={showLoadingQuizModal} />
       <SlipTestDetailsModal selectedTask={selectedTask} visible={showSlipTestDetailsModal} saveSlipTest={saveSlipTest} cancelSlipTest={cancelSlipTest} selectedClass={selectedClass} new_quiz={isNewQuiz} closeSlipTest={closeSlipTestModal}/>
     </View>
   );

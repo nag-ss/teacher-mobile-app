@@ -1,6 +1,6 @@
 // Prep Class page 2
 
-import React, {useState} from 'react';
+import React from 'react';
 import {
   Modal,
   View,
@@ -8,15 +8,9 @@ import {
   StyleSheet,
   Image,
   TouchableOpacity,
-  FlatList,
   Dimensions,
   ScrollView
 } from 'react-native';
-import UploadMaterialsCard from '../PrepClass/UploadMaterial';
-import TaskItem from '../PrepClass/TaskItem';
-import SvgLoader from '@/utils/SvgLoader';
-import QuickActions from '../dashboard/QuickActions';
-// import {Tasks} from '../../data/Tasks';
 
 const calendar_month_icon = require('../../assets/images/modal/calendar_month.png');
 const action_icon = require('../../assets/images/actions_icon.png');
@@ -51,10 +45,7 @@ const mapper: any = {
   AICheck: "AI Check"
 }
 
-const ClassTaskCardPop = ({ topic, subTopic, visible, selectedClass, classTasks, onClose, goBack, addTask, deleteTask, editTask, viewQuiz }: ClassTaskCardPopProps) => {
-  const tasksCount = classTasks.length;
-  const [selectedTaskId, setSelectedTaskId] = useState(0)
-  // const tasksCount = Tasks.length;
+const ClassTaskCardPop = ({ topic, subTopic, visible, selectedClass, classTasks, onClose, goBack, addTask, deleteTask }: ClassTaskCardPopProps) => {
   return (
     <Modal visible={visible} animationType="slide" transparent={true}>
       <View style={styles.overlay}>
@@ -123,9 +114,33 @@ const ClassTaskCardPop = ({ topic, subTopic, visible, selectedClass, classTasks,
                         keyExtractor={(item) => item.title}
                         renderItem={({ item, index }) => (<TaskItem item={item} index={index} tasksCount={tasksCount} key={item.task_id} deleteTask={deleteTask} editTask={editTask} viewQuiz={viewQuiz} />)}
                       /> */}
-                      {classTasks.map((task, i) => {
-                        return (<TaskItem noTasks={classTasks.length} noTask={i} item={task} index={task.task_id} key={task.task_id} deleteTask={deleteTask} editTask={editTask} viewQuiz={viewQuiz} selectedTaskId={selectedTaskId} setSelectedTaskId={setSelectedTaskId} />)
-                      })}
+                      {classTasks.map((task) => (
+                        <View
+                          key={task.task_id}
+                          style={{
+                            flexDirection: 'row',
+                            paddingVertical: 10,
+                            borderBottomWidth: 0.5,
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Text style={{ width: 75, textAlign: 'center' }}>•</Text>
+                          <Text style={{ width: 380, textAlign: 'center' }}>
+                            {task.title || task.task_name || 'Task'}
+                          </Text>
+                          <Text style={{ width: 160, textAlign: 'center' }}>
+                            {mapper[task.task_type] || task.task_type || ''}
+                          </Text>
+                          <TouchableOpacity
+                            style={{ width: 60, alignItems: 'center' }}
+                            onPress={() =>
+                              deleteTask(task.task_id, task.task_type)
+                            }
+                          >
+                            <Text>Del</Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))}
 
                     </View>
                   ) : (

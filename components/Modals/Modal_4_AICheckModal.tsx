@@ -11,7 +11,6 @@ import {
 import { CheckBox } from 'react-native-elements';
 import RadioGroup from 'react-native-radio-buttons-group';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import WritePadViewModal from '../PrepClass/WritePadView';
 import { useDispatch } from 'react-redux';
 import { translateAICheck } from '@/store/classSlice';
 
@@ -223,7 +222,6 @@ const AiCheckModal = ({ selectedTask, visible, taskType, onClose, goBack, saveAI
           )}
         </View>
       </View>
-      <WritePadViewModal show={showEditWriteModal} onCancel={hideEditWrite} updateText={updateText} />
     </Modal>
   );
 };

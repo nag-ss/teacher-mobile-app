@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -6,18 +6,10 @@ import {
   FlatList,
   StyleSheet,
   ScrollView,
-  Image,
   Modal,
   Dimensions
 } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-import QuestionCard from '@/components/PrepClass/QuestionCard';
-import DeleteQuestionModal from '@/components/PrepClass/DeleteQuestionModal';
-import QuestionModal from '@/components/PrepClass/QuestionsModal';
-import ReplaceQuestionModal from '@/components/PrepClass/ReplaceQuestionModal'
-import { publishQuiz, getClassQuiz, deleteQuestion, replaceQuestion } from '@/store/classSlice';
-// import questions from '../../data/Questions';
-
+import { useSelector } from 'react-redux';
 const { width } = Dimensions.get('window');
 interface SlipTestDetailsModalProps { 
   selectedClass:any;
@@ -37,62 +29,14 @@ interface SlipTestDetailsModalProps {
 
 const SlipTestDetailsModal = ({  selectedClass, selectedTask, new_quiz, visible, saveSlipTest, cancelSlipTest }: SlipTestDetailsModalProps) => {
 
-  const dispatch = useDispatch<any>();
   const { quiz_details, loading } = useSelector((state: any) => state.classes);
   const {questions, title} = quiz_details;
-  const [activeDropdown, setActiveDropdown] = useState(-1);
-  const [isDeleteQuestionModal, setDeleteQuestionModal] = useState(false);
-  const [isQuestionModal, setQuestionModal] = useState(false);
-  const [isReplaceQuestionModal, setReplaceQuestionModal] = useState(false);
-
-  const [selectedQuestion, setSelectedQuestion] = useState<any>(null);
-  const [questionIdToDelete, setQuestionIdToDelete] = useState(-1);
-  const [questionIdToReplace, setQuestionIdToReplace] = useState(-1);
-
-  const editQuestion = (id: number) => {
-    const question = (questions.filter((q: { question_id: number; }) => q.question_id == id))[0]
-    setSelectedQuestion(question);
-    setQuestionModal(true);
-  };
-
-  const deleteClicked = (id: number) => {
-    setQuestionIdToDelete(id);
-    setDeleteQuestionModal(true);
-  };
-
-  const confirmDelete = async() => {
-    console.log(quiz_details);
-    // Remove the hardcoded value
-    const quiz_id = quiz_details.quiz_id;  
-    await dispatch(deleteQuestion(questionIdToDelete))
-    await dispatch(getClassQuiz(quiz_id));
-
-    setDeleteQuestionModal(false);
-  }
-
-  const replaceClicked = (id: number) => {
-    console.log(id);
-    setQuestionIdToReplace(id);
-    setReplaceQuestionModal(true);
-  }
-
-  const confirmReplace = async() => {
-    const quiz_id = quiz_details.quiz_id;
-    console.log(questionIdToReplace);
-    await dispatch(replaceQuestion({question_id: questionIdToReplace, additional_context: "I want this question changed"}))
-    await dispatch(getClassQuiz(quiz_id));
-    setReplaceQuestionModal(false);
-    setActiveDropdown(-1);
-  }
-
-  const refreshQuiz = async () => {
-    console.log("calling refresh .....", quiz_details.quiz_id)
-    await dispatch(getClassQuiz(quiz_details.quiz_id));
-  }
-
-  const renderQuestionCard = ({ item, index }: any) => {
-    return (<QuestionCard key={index.toString()} newQuiz={new_quiz} item={item} task={selectedTask} index={index} activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown} editQuestion={editQuestion} deleteQuestion={deleteClicked} replaceQuestionFun={replaceClicked} refreshQuiz={refreshQuiz} />)
-  }
+  const renderQuestionCard = ({ item, index }: any) => (
+    <View key={index.toString()} style={{ padding: 12, borderBottomWidth: 0.5 }}>
+      <Text style={{ fontWeight: 'bold' }}>Q{index + 1}</Text>
+      <Text>{item.question_text || item.question || ''}</Text>
+    </View>
+  );
 
   return (
     <View>
@@ -159,24 +103,6 @@ const SlipTestDetailsModal = ({  selectedClass, selectedTask, new_quiz, visible,
           </View>)}  
         </View>
       </Modal>
-      <DeleteQuestionModal
-        show={isDeleteQuestionModal}
-        resourceType='question'
-        onCancel={() => setDeleteQuestionModal(false)}
-        onDelete={confirmDelete}
-      />
-      <QuestionModal
-        ques={selectedQuestion}
-        show={isQuestionModal}
-        onCancel={() => setQuestionModal(false)}
-      />
-      
-      <ReplaceQuestionModal 
-        show={isReplaceQuestionModal}
-        resourceType='question'
-        onCancel={() => setReplaceQuestionModal(false)}
-        onReplace={confirmReplace}
-      />
     </View>
   );
 };

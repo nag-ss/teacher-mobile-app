@@ -23,7 +23,7 @@ export interface FeedbackQuestionCardProps {
 }
 
 /**
- * Reuses the same UI pattern as PrepClass/QuestionCard:
+ * Question card UI for feedback:
  * - Numbered index box, question text
  * - Multiple choice: option rows (A, B, C...) with selected state
  * - Text: text area only

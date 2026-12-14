@@ -20,8 +20,6 @@ import {
   updateSlipTest, 
   getClassQuiz
 } from '@/store/classSlice';
-import DeleteQuestionModal from '@/components/PrepClass/DeleteQuestionModal';
-import LoadingSlipTestModal from '@/components/PrepClass/LoadingSlipTestModal';
 import moment from 'moment';
 
 const topicsList = ["Topic 1", "Topic 2", "Topic 3", "Topic 4"]
@@ -333,13 +331,6 @@ const Settings: React.FC<Props> = ({navigation}) => {
         <AiCheckModal selectedTask={selectedTask} visible={showModal4AICheckModal} taskType={taskType} onClose={closeModal4AICheck} goBack={backToNewTasksModal} saveAICheckDetails={saveAICheckDetails} />
         <GenerateSlipTestModal topic={topic} subTopic={subTopic} selectedClass={(classTimeline.length != 0) ? classTimeline[0]: selectedClass} updateTopic={updateTopic} updateSubTopic={updateSubTopic} visible={showModal5GenerateSlipTestModal} onClose={closeModal5GenerateSlipTest} clickedNext={goToSlipTestDetails} />
         <TestSettingsModal selectedTask={selectedTask} visible={showModal6SlipTestSettingsModal} onClose={closeModal6} generateSlipTest={saveSlipTestDetails} />
-        <DeleteQuestionModal
-          show={showDeleteQuestionModal}
-          resourceType='task'
-          onCancel={() => cancelDeleteTask()}
-          onDelete={() => confirmDeleteTask()}
-        />
-        <LoadingSlipTestModal show={showLoadingQuizModal} />
       </SafeAreaView>
     </SafeAreaProvider>
   );

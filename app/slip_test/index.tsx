@@ -8,89 +8,21 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-import QuestionCard from '@/components/PrepClass/QuestionCard';
-import DeleteQuestionModal from '@/components/PrepClass/DeleteQuestionModal';
-import QuestionModal from '@/components/PrepClass/QuestionsModal';
-import ReplaceQuestionModal from '@/components/PrepClass/ReplaceQuestionModal'
-import { publishQuiz, getClassQuiz, deleteQuestion, replaceQuestion } from '@/store/classSlice';
-import questions from '../../data/Questions';
+import { useSelector } from 'react-redux';
 
 const SlipTestPage = ({route, navigation} : {route: any; navigation: any}) => {
   const {new_quiz, selectedClass} = route.params;
-  // const new_quiz = true;
-  const dispatch = useDispatch<any>();
   const { quiz_details } = useSelector((state: any) => state.classes);
   const {questions} = quiz_details;
-  const [activeDropdown, setActiveDropdown] = useState(-1);
-  const [isDeleteQuestionModal, setDeleteQuestionModal] = useState(false);
-  const [isQuestionModal, setQuestionModal] = useState(false);
-  const [isReplaceQuestionModal, setReplaceQuestionModal] = useState(false);
-
-  const [selectedQuestion, setSelectedQuestion] = useState<any>(null);
-  const [questionIdToDelete, setQuestionIdToDelete] = useState(-1);
-  const [questionIdToReplace, setQuestionIdToReplace] = useState(-1);
-  const [replacedQuestion, setReplacedQuestion] = useState<any>();
-
-  const editQuestion = (id: number) => {
-    const question = (questions.filter((q: { question_id: number; }) => q.question_id == id))[0]
-    setSelectedQuestion(question);
-    setQuestionModal(true);
-  };
-
-  const deleteClicked = (id: number) => {
-    setQuestionIdToDelete(id);
-    setDeleteQuestionModal(true);
-  };
-
-  const confirmDelete = async() => {
-    console.log(quiz_details);
-    // Remove the hardcoded value
-    const quiz_id = quiz_details.quiz_id;  
-    await dispatch(deleteQuestion(questionIdToDelete))
-    await dispatch(getClassQuiz(quiz_id));
-
-    setDeleteQuestionModal(false);
-  }
-
-  const replaceClicked = (id: number) => {
-    console.log(id);
-    setQuestionIdToReplace(id);
-    setReplaceQuestionModal(true);
-  }
-
-  const confirmReplace = async() => {
-    const quiz_id = quiz_details.quiz_id || 35;
-    console.log(questionIdToReplace);
-    let replaceResponse = await dispatch(replaceQuestion({question_id: questionIdToReplace, additional_context: "I want this question changed"}))
-    console.log("replaceResponse.payload")
-    console.log(replaceResponse.payload)
-    setReplacedQuestion(replaceResponse.payload)
-    await dispatch(getClassQuiz(quiz_id));
-    setReplaceQuestionModal(false);
-    setActiveDropdown(-1);
-  }
-
-  const renderQuestionCard = ({ item, index }: any) => {
-    return (<QuestionCard task={{a:1, b: 2, dummy: "text"}} newQuiz={new_quiz} item={item} index={index} activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown} editQuestion={editQuestion} deleteQuestion={deleteClicked} replaceQuestionFun={replaceClicked} refreshQuiz={refreshQuiz} />)
-  }
+  const renderQuestionCard = ({ item, index }: any) => (
+    <View key={index.toString()} style={{ padding: 12, borderBottomWidth: 0.5 }}>
+      <Text style={{ fontWeight: 'bold' }}>Q{index + 1}</Text>
+      <Text>{item.question_text || item.question || ''}</Text>
+    </View>
+  );
 
   const publishQuizTask = async() => {
-    // const the_quiz = {
-    //   start_time: quiz_details.start_date, 
-    //   quiz_id: quiz_details.quiz_id, 
-    //   quiz_type: "SlipTest", 
-    //   duration: quiz_details.duration, 
-    //   division_id: selectedClass.division_id,
-    //   task_id: quiz_details.task_id
-    // }
-    // await dispatch(publishQuiz(the_quiz));
     navigation.navigate('Home', {selectedClass: selectedClass});  
-  }
-
-  const refreshQuiz = async () => {
-    console.log("calling refresh .....", quiz_details.quiz_id)
-    await dispatch(getClassQuiz(quiz_details.quiz_id));
   }
 
   return (
@@ -149,25 +81,6 @@ const SlipTestPage = ({route, navigation} : {route: any; navigation: any}) => {
           </View>)}
         </View>
       </ScrollView>
-
-      <DeleteQuestionModal
-        show={isDeleteQuestionModal}
-        resourceType='question'
-        onCancel={() => setDeleteQuestionModal(false)}
-        onDelete={confirmDelete}
-      />
-      <QuestionModal
-        ques={selectedQuestion}
-        show={isQuestionModal}
-        onCancel={() => setQuestionModal(false)}
-      />
-      
-      <ReplaceQuestionModal 
-        show={isReplaceQuestionModal}
-        resourceType='question'
-        onCancel={() => setReplaceQuestionModal(false)}
-        onReplace={confirmReplace}
-      />
     </View>
   );
 };

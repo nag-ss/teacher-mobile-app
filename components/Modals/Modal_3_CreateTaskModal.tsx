@@ -11,8 +11,6 @@ import {
   ScrollView,
 } from 'react-native';
 
-import TaskCard from '../PrepClass/TaskCard';
-
 const taskOptions = [
   {
     id: 'AICheck',
@@ -75,7 +73,22 @@ const NewTaskModal = ({ visible, onClose, goBack, clickedNext }: {visible: boole
           {/* Task Options */}
           <ScrollView contentContainerStyle={styles.taskList}>
             {taskOptions.map((task, idx) => (
-              <TaskCard key={idx} idx={idx} task={task} createTask={createTask} />
+              <TouchableOpacity
+                key={idx}
+                style={styles.taskCard}
+                onPress={() => createTask(task.id)}
+              >
+                <Image source={task.imagePath} style={styles.taskImage} />
+                <View style={styles.taskText}>
+                  <Text style={styles.taskTitle}>{task.title}</Text>
+                  {task.description.map((line, i) => (
+                    <Text key={i} style={styles.taskDesc}>
+                      {line}
+                    </Text>
+                  ))}
+                </View>
+                <Text style={styles.taskAction}>{task.action}</Text>
+              </TouchableOpacity>
             ))}
           </ScrollView>
 
@@ -131,6 +144,37 @@ const styles = StyleSheet.create({
   },
   taskList: {
     // paddingBottom: 20,
+  },
+  taskCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
+    gap: 12,
+  },
+  taskImage: {
+    width: 48,
+    height: 48,
+    resizeMode: 'contain',
+  },
+  taskText: {
+    flex: 1,
+  },
+  taskTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  taskDesc: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  taskAction: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#10B981',
   },
   footer: {
     alignItems: 'flex-end',
