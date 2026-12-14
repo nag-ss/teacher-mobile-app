@@ -51,6 +51,7 @@ const QuestionCard = ({
   marks = 2,
 }: QuestionCardProps) => {
   const [correctId, setCorrectId] = useState('a');
+  const [question, setQuestion] = useState(DEMO_QUESTION);
   const [showEditQuestion, setShowEditQuestion] = useState(false);
 
   return (
@@ -83,8 +84,11 @@ const QuestionCard = ({
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Question · tap to write or type</Text>
-        <Pressable style={[styles.fieldBox, styles.questionBox]}>
-          <MathText content={DEMO_QUESTION} />
+        <Pressable
+          style={[styles.fieldBox, styles.questionBox]}
+          onPress={() => setShowEditQuestion(true)}
+        >
+          <MathText content={question} />
           <Pressable
             style={styles.editIconTop}
             onPress={() => setShowEditQuestion(true)}
@@ -158,7 +162,11 @@ const QuestionCard = ({
 
       <EditQuestionModal
         show={showEditQuestion}
+        question={question}
+        questionNumber={questionNumber}
+        typeLabel={typeLabel}
         onCancel={() => setShowEditQuestion(false)}
+        onSave={setQuestion}
       />
     </View>
   );

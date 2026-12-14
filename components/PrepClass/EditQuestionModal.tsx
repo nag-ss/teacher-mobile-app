@@ -1,17 +1,25 @@
-import React, { useState } from 'react';
-import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
 
 type EditQuestionModalProps = {
   show: boolean;
+  question: string;
+  questionNumber?: number;
+  typeLabel?: string;
   onCancel?: () => void;
+  onSave?: (question: string) => void;
 };
 
 type Mode = 'write' | 'type';
-
-const DEMO_QUESTION =
-  'Factorise \\(x^2 - 7x + 10\\). Show the two numbers you chose and check that they multiply to give the constant term and add to give the middle coefficient.';
 
 const MathText = ({ content }: { content: string }) => (
   <View style={styles.mathInline}>
@@ -34,8 +42,28 @@ const MathText = ({ content }: { content: string }) => (
   </View>
 );
 
-const EditQuestionModal = ({ show, onCancel }: EditQuestionModalProps) => {
+const EditQuestionModal = ({
+  show,
+  question,
+  questionNumber = 1,
+  typeLabel = 'Objective',
+  onCancel,
+  onSave,
+}: EditQuestionModalProps) => {
   const [mode, setMode] = useState<Mode>('write');
+  const [draft, setDraft] = useState(question);
+
+  useEffect(() => {
+    if (!show) return;
+    setMode('write');
+    setDraft(question);
+  }, [show, question]);
+
+  const saveAndClose = () => {
+    const next = draft.trim();
+    if (next) onSave?.(next);
+    onCancel?.();
+  };
 
   return (
     <Modal
@@ -52,7 +80,8 @@ const EditQuestionModal = ({ show, onCancel }: EditQuestionModalProps) => {
               <View style={styles.headerText}>
                 <Text style={styles.title}>Edit the question</Text>
                 <Text style={styles.subtitle}>
-                  Question 1 · Objective · Factorisation · lecture 5
+                  Question {questionNumber} · {typeLabel} · Factorisation ·
+                  lecture 5
                 </Text>
               </View>
               <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
@@ -66,8 +95,8 @@ const EditQuestionModal = ({ show, onCancel }: EditQuestionModalProps) => {
             </View>
 
             <View style={styles.preview}>
-              <Text style={styles.previewTag}>Q1</Text>
-              <MathText content={DEMO_QUESTION} />
+              <Text style={styles.previewTag}>Q{questionNumber}</Text>
+              <MathText content={question} />
             </View>
 
             <View style={styles.toolbar}>
@@ -125,7 +154,10 @@ const EditQuestionModal = ({ show, onCancel }: EditQuestionModalProps) => {
                     color="#1F1E1C"
                   />
                 </Pressable>
-                <Pressable style={styles.clearBtn}>
+                <Pressable
+                  style={styles.clearBtn}
+                  onPress={() => setDraft('')}
+                >
                   <Text style={styles.clearText}>Clear</Text>
                 </Pressable>
               </View>
@@ -138,18 +170,38 @@ const EditQuestionModal = ({ show, onCancel }: EditQuestionModalProps) => {
                 <View style={styles.lineRow} />
                 <View style={[styles.lineRow, styles.lineRowLast]} />
               </View>
-              <Text style={styles.placeholder}>
-                Write the new version here with
-              </Text>
+              {mode === 'type' ? (
+                <TextInput
+                  style={styles.typeInput}
+                  value={draft}
+                  onChangeText={setDraft}
+                  multiline
+                  textAlignVertical="top"
+                  placeholder="Type the new version here"
+                  placeholderTextColor="#B5B2AA"
+                />
+              ) : (
+                <Text style={styles.placeholder}>
+                  Write the new version here with
+                </Text>
+              )}
             </View>
           </View>
 
           <View style={styles.footer}>
-            <Pressable style={[styles.button, styles.buttonCancel]} onPress={onCancel}>
+            <Pressable
+              style={[styles.button, styles.buttonCancel]}
+              onPress={onCancel}
+            >
               <Text style={styles.buttonText}>Cancel</Text>
             </Pressable>
-            <Pressable style={[styles.button, styles.buttonSave]} onPress={onCancel}>
-              <Text style={[styles.buttonText, styles.buttonSaveText]}>Save</Text>
+            <Pressable
+              style={[styles.button, styles.buttonSave]}
+              onPress={saveAndClose}
+            >
+              <Text style={[styles.buttonText, styles.buttonSaveText]}>
+                Save
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -335,6 +387,14 @@ const styles = StyleSheet.create({
     color: '#B5B2AA',
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
+  },
+  typeInput: {
+    ...StyleSheet.absoluteFillObject,
+    padding: 20,
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_400Regular',
   },
   footer: {
     flexDirection: 'row',
