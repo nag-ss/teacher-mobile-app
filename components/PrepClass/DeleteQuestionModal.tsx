@@ -15,7 +15,7 @@ const DeleteQuestionModal = ({
   show,
   questionNumber = 1,
   subtitle = 'Quiz · Splitting · signs',
-  body = 'The quiz becomes 5 objective and 2 subjective, and 9 minutes.',
+  body = 'The quiz becomes 1 objective, and 9 minutes.',
   onCancel,
   onDelete,
 }: DeleteQuestionModalProps) => (

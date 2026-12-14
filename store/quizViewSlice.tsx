@@ -8,6 +8,8 @@ import {
   type QuizViewMetaDemo,
   type QuizViewQuestionDemo,
   isQuizQuestionEdited,
+  isSubjectiveQuestion,
+  makeBlankQuestion,
 } from '@/demoData/quizViewDemoData';
 
 const cloneQuestions = (
@@ -18,13 +20,27 @@ const cloneQuestions = (
     options: q.options.map((o) => ({ ...o })),
   }));
 
+const syncNavAndHeader = (state: QuizViewState) => {
+  const objectiveCount = state.questions.filter((q) => !isSubjectiveQuestion(q))
+    .length;
+  const subjectiveCount = state.questions.filter(isSubjectiveQuestion).length;
+  state.nav.objectiveCount = objectiveCount;
+  state.nav.subjectiveCount = subjectiveCount;
+
+  const base = state.header.subtitle
+    .replace(/\s*·\s*\d+\s*objective/gi, '')
+    .replace(/\s*·\s*\d+\s*subjective/gi, '')
+    .trim();
+  let counts = `${objectiveCount} objective`;
+  if (subjectiveCount > 0) counts += ` · ${subjectiveCount} subjective`;
+  state.header.subtitle = `${base} · ${counts}`;
+};
+
 type QuizViewState = {
   header: QuizViewHeaderDemo;
   meta: QuizViewMetaDemo;
   nav: typeof QUIZ_VIEW_NAV;
-  /** Baseline from API / demo — used for “Edited by you” */
   originalQuestions: QuizViewQuestionDemo[];
-  /** Working copy teachers edit */
   questions: QuizViewQuestionDemo[];
   selectedIndex: number;
 };
@@ -42,7 +58,6 @@ const quizViewSlice = createSlice({
   name: 'quizView',
   initialState,
   reducers: {
-    /** Replace quiz from API (or demo reload). */
     setQuizView: (
       state,
       action: PayloadAction<{
@@ -59,6 +74,7 @@ const quizViewSlice = createSlice({
       state.originalQuestions = cloneQuestions(questions);
       state.questions = cloneQuestions(questions);
       state.selectedIndex = 0;
+      syncNavAndHeader(state);
     },
     setSelectedQuestionIndex: (state, action: PayloadAction<number>) => {
       const index = action.payload;
@@ -79,39 +95,43 @@ const quizViewSlice = createSlice({
         ...question,
         options: question.options.map((o) => ({ ...o })),
       };
+      syncNavAndHeader(state);
+    },
+    addQuestion: (
+      state,
+      action: PayloadAction<{ typeLabel?: 'Objective' | 'Subjective' }>,
+    ) => {
+      const typeLabel = action.payload?.typeLabel ?? 'Subjective';
+      const blank = makeBlankQuestion(typeLabel);
+      state.questions.push({
+        ...blank,
+        options: blank.options.map((o) => ({ ...o })),
+      });
+      state.originalQuestions.push({
+        ...blank,
+        options: blank.options.map((o) => ({ ...o })),
+      });
+      state.selectedIndex = state.questions.length - 1;
+      state.meta.metaText = state.meta.metaText.replace(
+        /(\d+)\s*min/i,
+        (_, n) => `${Number(n) + 1} min`,
+      );
+      syncNavAndHeader(state);
     },
     deleteQuestion: (state, action: PayloadAction<{ index: number }>) => {
       const { index } = action.payload;
       if (index < 0 || index >= state.questions.length) return;
-      const removed = state.questions[index];
       state.questions.splice(index, 1);
       if (index < state.originalQuestions.length) {
         state.originalQuestions.splice(index, 1);
       }
 
-      const isSubjective =
-        (removed?.typeLabel ?? '').toLowerCase() === 'subjective';
-      if (isSubjective && state.nav.subjectiveCount > 0) {
-        state.nav.subjectiveCount -= 1;
-      } else if (state.nav.objectiveCount > 0) {
-        state.nav.objectiveCount -= 1;
-      }
-
-      // Keep header subtitle counts in sync: "… · N objective · M subjective"
-      state.header.subtitle = state.header.subtitle.replace(
-        /\d+\s*objective/i,
-        `${state.nav.objectiveCount} objective`,
-      );
-      state.header.subtitle = state.header.subtitle.replace(
-        /\d+\s*subjective/i,
-        `${state.nav.subjectiveCount} subjective`,
-      );
-
-      // Reduce duration by 1 minute when shown in meta
       state.meta.metaText = state.meta.metaText.replace(
         /(\d+)\s*min/i,
         (_, n) => `${Math.max(1, Number(n) - 1)} min`,
       );
+
+      syncNavAndHeader(state);
 
       if (state.questions.length === 0) {
         state.selectedIndex = 0;
@@ -129,6 +149,7 @@ export const {
   setQuizView,
   setSelectedQuestionIndex,
   updateQuestion,
+  addQuestion,
   deleteQuestion,
   resetQuizView,
 } = quizViewSlice.actions;

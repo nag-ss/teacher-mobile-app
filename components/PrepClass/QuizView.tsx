@@ -6,6 +6,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
 import QuestionCard from '@/components/PrepClass/QuestionCard';
 import {
+  addQuestion,
   deleteQuestion,
   selectOriginalQuestion,
   selectQuizView,
@@ -13,7 +14,10 @@ import {
   setSelectedQuestionIndex,
   updateQuestion,
 } from '@/store/quizViewSlice';
-import { isQuizQuestionEdited } from '@/demoData/quizViewDemoData';
+import {
+  isQuizQuestionEdited,
+  isSubjectiveQuestion,
+} from '@/demoData/quizViewDemoData';
 
 const QuizView = () => {
   const navigation = useNavigation<any>();
@@ -26,7 +30,28 @@ const QuizView = () => {
   const minutesMatch = meta.metaText.match(/(\d+)\s*min/i);
   const minutes = minutesMatch ? Number(minutesMatch[1]) : 10;
   const deleteSubtitle = `${header.title} · Splitting · signs`;
-  const deleteBody = `The quiz becomes ${Math.max(0, nav.objectiveCount - 1)} objective and ${nav.subjectiveCount} subjective, and ${Math.max(1, minutes - 1)} minutes.`;
+  const deletingSubjective = selectedQuestion
+    ? isSubjectiveQuestion(selectedQuestion)
+    : false;
+  const nextObjective = Math.max(
+    0,
+    nav.objectiveCount - (deletingSubjective ? 0 : 1),
+  );
+  const nextSubjective = Math.max(
+    0,
+    nav.subjectiveCount - (deletingSubjective ? 1 : 0),
+  );
+  const deleteBody =
+    nextSubjective > 0
+      ? `The quiz becomes ${nextObjective} objective and ${nextSubjective} subjective, and ${Math.max(1, minutes - 1)} minutes.`
+      : `The quiz becomes ${nextObjective} objective, and ${Math.max(1, minutes - 1)} minutes.`;
+
+  const objectiveItems = questions
+    .map((q, index) => ({ q, index }))
+    .filter(({ q }) => !isSubjectiveQuestion(q));
+  const subjectiveItems = questions
+    .map((q, index) => ({ q, index }))
+    .filter(({ q }) => isSubjectiveQuestion(q));
 
   return (
     <View style={styles.screen}>
@@ -67,17 +92,17 @@ const QuizView = () => {
       </View>
 
       <View style={styles.box}>
-        {questions.map((_, i) => {
-          const selected = selectedIndex === i;
+        {objectiveItems.map(({ index }, i) => {
+          const selected = selectedIndex === index;
           const edited = isQuizQuestionEdited(
-            questions[i],
-            originalQuestions[i],
+            questions[index],
+            originalQuestions[index],
           );
           return (
             <Pressable
-              key={`q-${i + 1}`}
+              key={`obj-${index}`}
               style={[styles.innerBox, selected && styles.innerBoxSelected]}
-              onPress={() => dispatch(setSelectedQuestionIndex(i))}
+              onPress={() => dispatch(setSelectedQuestionIndex(index))}
             >
               <Text
                 style={[
@@ -96,9 +121,41 @@ const QuizView = () => {
           );
         })}
         <View style={styles.divider} />
-        <View style={styles.dottedBox}>
+        {subjectiveItems.map(({ index }, i) => {
+          const selected = selectedIndex === index;
+          const edited = isQuizQuestionEdited(
+            questions[index],
+            originalQuestions[index],
+          );
+          const n = objectiveItems.length + i + 1;
+          return (
+            <Pressable
+              key={`sub-${index}`}
+              style={[styles.dottedBox, selected && styles.dottedBoxSelected]}
+              onPress={() => dispatch(setSelectedQuestionIndex(index))}
+            >
+              <Text
+                style={[
+                  styles.innerBoxNumber,
+                  selected && styles.innerBoxNumberSelected,
+                ]}
+              >
+                {n}
+              </Text>
+              {edited ? (
+                <View
+                  style={[styles.editDot, selected && styles.editDotSelected]}
+                />
+              ) : null}
+            </Pressable>
+          );
+        })}
+        <Pressable
+          style={styles.dottedBox}
+          onPress={() => dispatch(addQuestion({ typeLabel: 'Subjective' }))}
+        >
           <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
-        </View>
+        </Pressable>
 
         <View style={styles.rightMeta}>
           <Text style={styles.metaText}>{meta.metaText}</Text>
@@ -120,7 +177,14 @@ const QuizView = () => {
         {selectedQuestion && originalQuestion ? (
           <QuestionCard
             key={`${selectedIndex}-${questions.length}-${selectedQuestion.question}`}
-            questionNumber={selectedIndex + 1}
+            questionNumber={
+              isSubjectiveQuestion(selectedQuestion)
+                ? objectiveItems.length +
+                  subjectiveItems.findIndex((item) => item.index === selectedIndex) +
+                  1
+                : objectiveItems.findIndex((item) => item.index === selectedIndex) +
+                  1
+            }
             data={selectedQuestion}
             original={originalQuestion}
             deleteSubtitle={deleteSubtitle}
@@ -291,6 +355,11 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dottedBoxSelected: {
+    backgroundColor: '#1F1E1C',
+    borderColor: '#1F1E1C',
+    borderStyle: 'solid',
   },
   rightMeta: {
     marginLeft: 'auto',

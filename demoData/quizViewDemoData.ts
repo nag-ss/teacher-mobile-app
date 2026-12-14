@@ -25,7 +25,7 @@ export type QuizViewMetaDemo = {
 export const QUIZ_VIEW_HEADER: QuizViewHeaderDemo = {
   title: 'Quiz',
   pillText: 'Factorisation · lecture 5',
-  subtitle: 'Splitting · signs · VIII-A · 6 objective · 2 subjective',
+  subtitle: 'Splitting · signs · VIII-A · 2 objective',
 };
 
 export const QUIZ_VIEW_META: QuizViewMetaDemo = {
@@ -33,9 +33,12 @@ export const QUIZ_VIEW_META: QuizViewMetaDemo = {
 };
 
 export const QUIZ_VIEW_NAV = {
-  objectiveCount: 6,
-  subjectiveCount: 2,
+  objectiveCount: 2,
+  subjectiveCount: 0,
 };
+
+export const isSubjectiveQuestion = (q: QuizViewQuestionDemo) =>
+  q.typeLabel.toLowerCase() === 'subjective';
 
 export const isQuizQuestionEdited = (
   current: QuizViewQuestionDemo,
@@ -44,6 +47,32 @@ export const isQuizQuestionEdited = (
   current.question.trim() !== original.question.trim() ||
   current.correctId !== original.correctId ||
   current.options.some((o, i) => o.text !== original.options[i]?.text);
+
+export const makeBlankQuestion = (
+  typeLabel: 'Objective' | 'Subjective' = 'Subjective',
+): QuizViewQuestionDemo =>
+  typeLabel === 'Subjective'
+    ? {
+        question: 'Explain your answer.',
+        options: [{ id: 'a', text: 'Student writes here' }],
+        correctId: 'a',
+        explanation: '',
+        typeLabel: 'Subjective',
+        marks: 3,
+      }
+    : {
+        question: 'New question.',
+        options: [
+          { id: 'a', text: 'Option A' },
+          { id: 'b', text: 'Option B' },
+          { id: 'c', text: 'Option C' },
+          { id: 'd', text: 'Option D' },
+        ],
+        correctId: 'a',
+        explanation: '',
+        typeLabel: 'Objective',
+        marks: 2,
+      };
 
 export const QUIZ_VIEW_QUESTIONS: QuizViewQuestionDemo[] = [
   {
