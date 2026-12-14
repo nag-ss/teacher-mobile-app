@@ -103,17 +103,18 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => (
           </View>
         </View>
 
-        <View style={styles.divider} />
-
         <View style={styles.footer}>
-          <Pressable style={[styles.button, styles.buttonCancel]} onPress={onCancel}>
-            <Text style={styles.buttonText}>Cancel</Text>
-          </Pressable>
-          <Pressable style={[styles.button, styles.buttonCreate]}>
-            <Text style={[styles.buttonText, styles.buttonCreateText]}>
-              Create quiz
-            </Text>
-          </Pressable>
+          <View style={styles.divider} />
+          <View style={styles.footerActions}>
+            <Pressable style={[styles.button, styles.buttonCancel]} onPress={onCancel}>
+              <Text style={styles.buttonText}>Cancel</Text>
+            </Pressable>
+            <Pressable style={[styles.button, styles.buttonCreate]}>
+              <Text style={[styles.buttonText, styles.buttonCreateText]}>
+                Create quiz
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </View>
@@ -255,12 +256,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
   },
   footer: {
-    flex: 1,
+    marginTop: 'auto',
+  },
+  footerActions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 24,
+    paddingVertical: 16,
   },
   button: {
     height: 48,
