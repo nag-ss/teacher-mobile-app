@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
+import QuestionCard from '@/components/PrepClass/QuestionCard';
 
 const QuizView = () => {
   const navigation = useNavigation<any>();
@@ -76,7 +77,9 @@ const QuizView = () => {
         </View>
       </View>
 
-      <View style={styles.contentBox} />
+      <View style={styles.contentBox}>
+        <QuestionCard />
+      </View>
 
       <QuizSettingsModal
         show={showSettings}
@@ -247,5 +250,8 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 20,
     backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    alignItems: 'center',
+    padding: 24,
   },
 });

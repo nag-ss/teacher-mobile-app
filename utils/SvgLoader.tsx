@@ -55,6 +55,7 @@ const svgAssets = {
   editPen: require('../assets/beta_images/edit_pen.svg'),
   bin: require('../assets/beta_images/bin.svg'),
   document: require('../assets/beta_images/document.svg'),
+  addImage: require('../assets/beta_images/add_image.svg'),
   lesson: require('../assets/beta_images/lesson.svg'),
   questionMark: require('../assets/beta_images/question_mark.svg'),
   notebook: require('../assets/beta_images/notebook.svg'),
