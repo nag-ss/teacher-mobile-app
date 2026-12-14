@@ -14,6 +14,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
+import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
 
 const eraserIcon = require('../../assets/beta_images/eraser.png');
 
@@ -63,7 +64,10 @@ const EditQuestionModal = ({
   const [writeTool, setWriteTool] = useState<WriteTool>('pen');
   const [hasInk, setHasInk] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
+  const [showDiscard, setShowDiscard] = useState(false);
   const canvasRef = useRef<SkiaWriteCanvasRef>(null);
+
+  const hasChanges = hasInk || draft.trim() !== question.trim();
 
   useEffect(() => {
     if (!show) return;
@@ -72,14 +76,31 @@ const EditQuestionModal = ({
     setWriteTool('pen');
     setHasInk(false);
     setCanUndo(false);
+    setShowDiscard(false);
     requestAnimationFrame(() => canvasRef.current?.clearAll());
   }, [show, question]);
+
+  const closeWithoutSaving = () => {
+    setShowDiscard(false);
+    canvasRef.current?.clearAll();
+    onCancel?.();
+  };
+
+  const requestClose = () => {
+    if (hasChanges) {
+      setShowDiscard(true);
+      return;
+    }
+    closeWithoutSaving();
+  };
 
   const saveAndClose = () => {
     if (mode === 'type') {
       const next = draft.trim();
       if (next) onSave?.(next);
     }
+    setShowDiscard(false);
+    canvasRef.current?.clearAll();
     onCancel?.();
   };
 
@@ -96,10 +117,10 @@ const EditQuestionModal = ({
       visible={show}
       transparent
       animationType="fade"
-      onRequestClose={onCancel}
+      onRequestClose={requestClose}
     >
       <GestureHandlerRootView style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={requestClose} />
         <View style={styles.box}>
           <View style={styles.content}>
             <View style={styles.header}>
@@ -110,7 +131,7 @@ const EditQuestionModal = ({
                   lecture 5
                 </Text>
               </View>
-              <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
+              <Pressable style={styles.close} onPress={requestClose} hitSlop={8}>
                 <SvgLoader
                   svgFilePath="timelinePopupClose"
                   width={14}
@@ -255,7 +276,7 @@ const EditQuestionModal = ({
           <View style={styles.footer}>
             <Pressable
               style={[styles.button, styles.buttonCancel]}
-              onPress={onCancel}
+              onPress={requestClose}
             >
               <Text style={styles.buttonText}>Cancel</Text>
             </Pressable>
@@ -270,6 +291,13 @@ const EditQuestionModal = ({
           </View>
         </View>
       </GestureHandlerRootView>
+
+      <DiscardWrittenModal
+        show={showDiscard}
+        questionNumber={questionNumber}
+        onKeepEditing={() => setShowDiscard(false)}
+        onDiscard={closeWithoutSaving}
+      />
     </Modal>
   );
 };
