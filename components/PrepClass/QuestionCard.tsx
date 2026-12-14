@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
+import EditAnswerModal from '@/components/PrepClass/EditAnswerModal';
 import { QUIZ_VIEW_QUESTION } from '@/demoData/quizViewDemoData';
 
 const MathText = ({ content }: { content: string }) => (
@@ -49,8 +50,14 @@ const QuestionCard = ({
 }: QuestionCardProps) => {
   const [correctId, setCorrectId] = useState(QUIZ_VIEW_QUESTION.correctId);
   const [question, setQuestion] = useState(QUIZ_VIEW_QUESTION.question);
+  const [options, setOptions] = useState(QUIZ_VIEW_QUESTION.options);
   const [showEditQuestion, setShowEditQuestion] = useState(false);
+  const [editAnswerId, setEditAnswerId] = useState<string | null>(null);
   const isEdited = question.trim() !== QUIZ_VIEW_QUESTION.question.trim();
+  const editAnswerIndex = editAnswerId
+    ? options.findIndex((o) => o.id === editAnswerId)
+    : -1;
+  const editAnswer = editAnswerIndex >= 0 ? options[editAnswerIndex] : null;
 
   return (
     <View style={styles.content}>
@@ -70,7 +77,7 @@ const QuestionCard = ({
           <View style={styles.marksPill}>
             <Text style={styles.marksText}>{marks} marks</Text>
           </View>
-          <Pressable style={[styles.actionBtn, { borderColor: '#ECEAE4' }]}>
+          <Pressable style={[styles.actionBtn, styles.regenBtn]}>
             <SvgLoader
               svgFilePath="notificationIconSparkle"
               width={14}
@@ -79,7 +86,7 @@ const QuestionCard = ({
             />
             <Text style={styles.regenText}>Regenerate</Text>
           </Pressable>
-          <Pressable style={[styles.actionBtn, { borderColor: '#D9D7D0' }]}>
+          <Pressable style={[styles.actionBtn, styles.deleteBtn]}>
             <SvgLoader svgFilePath="bin" width={16} height={16} color="#E5484D" />
             <Text style={styles.deleteText}>Delete</Text>
           </Pressable>
@@ -93,13 +100,9 @@ const QuestionCard = ({
           onPress={() => setShowEditQuestion(true)}
         >
           <MathText content={question} />
-          <Pressable
-            style={styles.editIconTop}
-            onPress={() => setShowEditQuestion(true)}
-            hitSlop={8}
-          >
+          <View style={styles.editIconTop}>
             <EditPen />
-          </Pressable>
+          </View>
         </Pressable>
       </View>
 
@@ -113,15 +116,15 @@ const QuestionCard = ({
           Answers · tap one to edit · the dark one is right
         </Text>
         <View style={styles.optionsGrid}>
-          {QUIZ_VIEW_QUESTION.options.map((option) => {
+          {options.map((option) => {
             const selected = option.id === correctId;
             return (
-              <Pressable
-                key={option.id}
-                style={styles.optionRow}
-                onPress={() => setCorrectId(option.id)}
-              >
-                <View style={[styles.radio, selected && styles.radioOn]}>
+              <View key={option.id} style={styles.optionRow}>
+                <Pressable
+                  style={[styles.radio, selected && styles.radioOn]}
+                  onPress={() => setCorrectId(option.id)}
+                  hitSlop={8}
+                >
                   {selected ? (
                     <SvgLoader
                       svgFilePath="liveCorrect"
@@ -130,20 +133,22 @@ const QuestionCard = ({
                       color="#FFFFFF"
                     />
                   ) : null}
-                </View>
-                <View style={[styles.optionCard, selected && styles.optionCardOn]}>
+                </Pressable>
+                <Pressable
+                  style={[styles.optionCard, selected && styles.optionCardOn]}
+                  onPress={() => setEditAnswerId(option.id)}
+                >
                   <MathText content={option.text} />
-                  <View style={styles.editIcon}>
+                  <View style={[styles.editIcon, selected && styles.rightAnswerRow]}>
                     {selected ? (
                       <View style={styles.rightAnswerPill}>
                         <Text style={styles.rightAnswerText}>Right answer</Text>
                       </View>
-                    ) : (
-                      <EditPen size={12} />
-                    )}
+                    ) : null}
+                    <EditPen size={12} />
                   </View>
-                </View>
-              </Pressable>
+                </Pressable>
+              </View>
             );
           })}
         </View>
@@ -171,6 +176,25 @@ const QuestionCard = ({
         typeLabel={typeLabel}
         onCancel={() => setShowEditQuestion(false)}
         onSave={setQuestion}
+      />
+      <EditAnswerModal
+        show={editAnswer != null}
+        answer={editAnswer?.text ?? ''}
+        answerNumber={editAnswerIndex + 1}
+        question={question}
+        questionNumber={questionNumber}
+        isRightAnswer={editAnswer?.id === correctId}
+        onCancel={() => setEditAnswerId(null)}
+        onSave={(next, markAsRight) => {
+          if (!editAnswer) return;
+          setOptions((prev) =>
+            prev.map((o) =>
+              o.id === editAnswer.id ? { ...o, text: next } : o,
+            ),
+          );
+          if (markAsRight) setCorrectId(editAnswer.id);
+          setEditAnswerId(null);
+        }}
       />
     </View>
   );
@@ -242,6 +266,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#FFFFFF',
+  },
+  regenBtn: {
+    borderColor: '#ECEAE4',
+  },
+  deleteBtn: {
+    borderColor: '#D9D7D0',
   },
   regenText: {
     fontSize: 14,
@@ -351,7 +381,12 @@ const styles = StyleSheet.create({
   optionCardOn: {
     borderWidth: 2,
     borderColor: '#1F1E1C',
-    paddingRight: 110,
+    paddingRight: 130,
+  },
+  rightAnswerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   rightAnswerPill: {
     height: 24,

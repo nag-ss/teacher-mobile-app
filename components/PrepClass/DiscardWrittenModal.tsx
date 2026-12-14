@@ -4,14 +4,18 @@ import SvgLoader from '@/utils/SvgLoader';
 
 type DiscardWrittenModalProps = {
   show: boolean;
+  kind?: 'question' | 'answer';
   questionNumber?: number;
+  answerNumber?: number;
   onKeepEditing?: () => void;
   onDiscard?: () => void;
 };
 
 const DiscardWrittenModal = ({
   show,
+  kind = 'question',
   questionNumber = 1,
+  answerNumber = 1,
   onKeepEditing,
   onDiscard,
 }: DiscardWrittenModalProps) => (
@@ -31,7 +35,9 @@ const DiscardWrittenModal = ({
                 Discard what you wrote?
               </Text>
               <Text style={styles.subtitle} numberOfLines={1}>
-                Question {questionNumber}
+                {kind === 'answer'
+                  ? `Question ${questionNumber} · Answer ${answerNumber}`
+                  : `Question ${questionNumber}`}
               </Text>
             </View>
             <Pressable style={styles.close} onPress={onKeepEditing} hitSlop={8}>
@@ -44,7 +50,11 @@ const DiscardWrittenModal = ({
             </Pressable>
           </View>
 
-          <Text style={styles.body}>The question stays as it was.</Text>
+          <Text style={styles.body}>
+            {kind === 'answer'
+              ? 'The answer stays as it was.'
+              : 'The question stays as it was.'}
+          </Text>
         </View>
 
         <View style={styles.footer}>

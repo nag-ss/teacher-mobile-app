@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
   mathInline: {
