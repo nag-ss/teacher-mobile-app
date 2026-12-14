@@ -4,6 +4,7 @@ import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
 import EditAnswerModal from '@/components/PrepClass/EditAnswerModal';
+import DeleteQuestionModal from '@/components/PrepClass/DeleteQuestionModal';
 import {
   QUIZ_VIEW_QUESTIONS,
   QuizViewQuestionDemo,
@@ -45,19 +46,26 @@ type QuestionCardProps = {
   questionNumber?: number;
   data?: QuizViewQuestionDemo;
   original?: QuizViewQuestionDemo;
+  deleteSubtitle?: string;
+  deleteBody?: string;
   onChange?: (next: QuizViewQuestionDemo) => void;
+  onDelete?: () => void;
 };
 
 const QuestionCard = ({
   questionNumber = 1,
   data = QUIZ_VIEW_QUESTIONS[0],
   original = data,
+  deleteSubtitle = 'Quiz · Splitting · signs',
+  deleteBody,
   onChange,
+  onDelete,
 }: QuestionCardProps) => {
   const [correctId, setCorrectId] = useState(data.correctId);
   const [question, setQuestion] = useState(data.question);
   const [options, setOptions] = useState(data.options);
   const [showEditQuestion, setShowEditQuestion] = useState(false);
+  const [showDeleteQuestion, setShowDeleteQuestion] = useState(false);
   const [editAnswerId, setEditAnswerId] = useState<string | null>(null);
   const isEdited = isQuizQuestionEdited(
     { ...data, question, options, correctId },
@@ -74,8 +82,9 @@ const QuestionCard = ({
     setQuestion(data.question);
     setOptions(data.options);
     setShowEditQuestion(false);
+    setShowDeleteQuestion(false);
     setEditAnswerId(null);
-  }, [questionNumber]);
+  }, [questionNumber, data.question, data.correctId, data.explanation]);
 
   const commit = (
     nextQuestion: string,
@@ -117,7 +126,10 @@ const QuestionCard = ({
             />
             <Text style={styles.regenText}>Regenerate</Text>
           </Pressable>
-          <Pressable style={[styles.actionBtn, styles.deleteBtn]}>
+          <Pressable
+            style={[styles.actionBtn, styles.deleteBtn]}
+            onPress={() => setShowDeleteQuestion(true)}
+          >
             <SvgLoader svgFilePath="bin" width={16} height={16} color="#E5484D" />
             <Text style={styles.deleteText}>Delete</Text>
           </Pressable>
@@ -232,6 +244,17 @@ const QuestionCard = ({
           setCorrectId(nextCorrectId);
           commit(question, nextOptions, nextCorrectId);
           setEditAnswerId(null);
+        }}
+      />
+      <DeleteQuestionModal
+        show={showDeleteQuestion}
+        questionNumber={questionNumber}
+        subtitle={deleteSubtitle}
+        body={deleteBody}
+        onCancel={() => setShowDeleteQuestion(false)}
+        onDelete={() => {
+          setShowDeleteQuestion(false);
+          onDelete?.();
         }}
       />
     </View>

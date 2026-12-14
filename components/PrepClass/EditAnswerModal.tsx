@@ -322,20 +322,23 @@ const EditAnswerModal = ({
           </View>
 
           <View style={styles.footer}>
-            <Pressable
-              style={[styles.button, styles.buttonCancel]}
-              onPress={requestClose}
-            >
-              <Text style={styles.buttonText}>Cancel</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.button, styles.buttonSave]}
-              onPress={saveAndClose}
-            >
-              <Text style={[styles.buttonText, styles.buttonSaveText]}>
-                Save
-              </Text>
-            </Pressable>
+            <View style={styles.divider} />
+            <View style={styles.footerActions}>
+              <Pressable
+                style={[styles.button, styles.buttonCancel]}
+                onPress={requestClose}
+              >
+                <Text style={styles.buttonText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.button, styles.buttonSave]}
+                onPress={saveAndClose}
+              >
+                <Text style={[styles.buttonText, styles.buttonSaveText]}>
+                  Save
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </GestureHandlerRootView>
@@ -591,6 +594,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   footer: {
+    marginTop: 16,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#E8E6E0',
+  },
+  footerActions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',

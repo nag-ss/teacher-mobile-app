@@ -6,6 +6,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
 import QuestionCard from '@/components/PrepClass/QuestionCard';
 import {
+  deleteQuestion,
   selectOriginalQuestion,
   selectQuizView,
   selectSelectedQuestion,
@@ -22,6 +23,10 @@ const QuizView = () => {
     useSelector(selectQuizView);
   const selectedQuestion = useSelector(selectSelectedQuestion);
   const originalQuestion = useSelector(selectOriginalQuestion);
+  const minutesMatch = meta.metaText.match(/(\d+)\s*min/i);
+  const minutes = minutesMatch ? Number(minutesMatch[1]) : 10;
+  const deleteSubtitle = `${header.title} · Splitting · signs`;
+  const deleteBody = `The quiz becomes ${Math.max(0, nav.objectiveCount - 1)} objective and ${nav.subjectiveCount} subjective, and ${Math.max(1, minutes - 1)} minutes.`;
 
   return (
     <View style={styles.screen}>
@@ -62,21 +67,16 @@ const QuizView = () => {
       </View>
 
       <View style={styles.box}>
-        {Array.from({ length: nav.objectiveCount }, (_, i) => {
-          const hasQuestion = i < questions.length;
+        {questions.map((_, i) => {
           const selected = selectedIndex === i;
-          const edited =
-            hasQuestion &&
-            isQuizQuestionEdited(questions[i], originalQuestions[i]);
+          const edited = isQuizQuestionEdited(
+            questions[i],
+            originalQuestions[i],
+          );
           return (
             <Pressable
-              key={`obj-${i + 1}`}
-              style={[
-                styles.innerBox,
-                selected && styles.innerBoxSelected,
-                !hasQuestion && styles.innerBoxDisabled,
-              ]}
-              disabled={!hasQuestion}
+              key={`q-${i + 1}`}
+              style={[styles.innerBox, selected && styles.innerBoxSelected]}
               onPress={() => dispatch(setSelectedQuestionIndex(i))}
             >
               <Text
@@ -96,14 +96,6 @@ const QuizView = () => {
           );
         })}
         <View style={styles.divider} />
-        {Array.from({ length: nav.subjectiveCount }, (_, i) => {
-          const n = nav.objectiveCount + i + 1;
-          return (
-            <View key={`sub-${n}`} style={styles.dottedBox}>
-              <Text style={styles.innerBoxNumber}>{n}</Text>
-            </View>
-          );
-        })}
         <View style={styles.dottedBox}>
           <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
         </View>
@@ -127,13 +119,19 @@ const QuizView = () => {
       >
         {selectedQuestion && originalQuestion ? (
           <QuestionCard
+            key={`${selectedIndex}-${questions.length}-${selectedQuestion.question}`}
             questionNumber={selectedIndex + 1}
             data={selectedQuestion}
             original={originalQuestion}
+            deleteSubtitle={deleteSubtitle}
+            deleteBody={deleteBody}
             onChange={(next) =>
               dispatch(
                 updateQuestion({ index: selectedIndex, question: next }),
               )
+            }
+            onDelete={() =>
+              dispatch(deleteQuestion({ index: selectedIndex }))
             }
           />
         ) : null}
@@ -257,9 +255,6 @@ const styles = StyleSheet.create({
   },
   innerBoxSelected: {
     backgroundColor: '#1F1E1C',
-  },
-  innerBoxDisabled: {
-    opacity: 0.45,
   },
   innerBoxNumber: {
     fontSize: 14,

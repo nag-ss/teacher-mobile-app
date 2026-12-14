@@ -80,6 +80,47 @@ const quizViewSlice = createSlice({
         options: question.options.map((o) => ({ ...o })),
       };
     },
+    deleteQuestion: (state, action: PayloadAction<{ index: number }>) => {
+      const { index } = action.payload;
+      if (index < 0 || index >= state.questions.length) return;
+      const removed = state.questions[index];
+      state.questions.splice(index, 1);
+      if (index < state.originalQuestions.length) {
+        state.originalQuestions.splice(index, 1);
+      }
+
+      const isSubjective =
+        (removed?.typeLabel ?? '').toLowerCase() === 'subjective';
+      if (isSubjective && state.nav.subjectiveCount > 0) {
+        state.nav.subjectiveCount -= 1;
+      } else if (state.nav.objectiveCount > 0) {
+        state.nav.objectiveCount -= 1;
+      }
+
+      // Keep header subtitle counts in sync: "… · N objective · M subjective"
+      state.header.subtitle = state.header.subtitle.replace(
+        /\d+\s*objective/i,
+        `${state.nav.objectiveCount} objective`,
+      );
+      state.header.subtitle = state.header.subtitle.replace(
+        /\d+\s*subjective/i,
+        `${state.nav.subjectiveCount} subjective`,
+      );
+
+      // Reduce duration by 1 minute when shown in meta
+      state.meta.metaText = state.meta.metaText.replace(
+        /(\d+)\s*min/i,
+        (_, n) => `${Math.max(1, Number(n) - 1)} min`,
+      );
+
+      if (state.questions.length === 0) {
+        state.selectedIndex = 0;
+      } else if (state.selectedIndex >= state.questions.length) {
+        state.selectedIndex = state.questions.length - 1;
+      } else if (state.selectedIndex > index) {
+        state.selectedIndex -= 1;
+      }
+    },
     resetQuizView: () => initialState,
   },
 });
@@ -88,6 +129,7 @@ export const {
   setQuizView,
   setSelectedQuestionIndex,
   updateQuestion,
+  deleteQuestion,
   resetQuizView,
 } = quizViewSlice.actions;
 
