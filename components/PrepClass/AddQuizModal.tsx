@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 
@@ -7,7 +7,9 @@ interface AddQuizModalProps {
   onCancel?: () => void;
 }
 
-const DIFFICULTIES = ['Easy', 'Moderate', 'Hard'] as const;
+type Difficulty = 'Easy' | 'Moderate' | 'Hard';
+
+const DIFFICULTIES: Difficulty[] = ['Easy', 'Moderate', 'Hard'];
 
 const Stepper = ({ value }: { value: string }) => (
   <View style={styles.stepper}>
@@ -17,109 +19,129 @@ const Stepper = ({ value }: { value: string }) => (
   </View>
 );
 
-const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => (
-  <Modal
-    visible={show}
-    transparent
-    animationType="fade"
-    onRequestClose={onCancel}
-  >
-    <View style={styles.overlay}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
-      <View style={styles.box}>
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              <Text style={styles.title}>New quiz</Text>
-              <Text style={styles.subtitle}>Splitting · signs · second quiz</Text>
+const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => {
+  const [difficulty, setDifficulty] = useState<Difficulty>('Easy');
+
+  useEffect(() => {
+    if (show) setDifficulty('Easy');
+  }, [show]);
+
+  return (
+    <Modal
+      visible={show}
+      transparent
+      animationType="fade"
+      onRequestClose={onCancel}
+    >
+      <View style={styles.overlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
+        <View style={styles.box}>
+          <View style={styles.content}>
+            <View style={styles.header}>
+              <View style={styles.headerText}>
+                <Text style={styles.title}>New quiz</Text>
+                <Text style={styles.subtitle}>Splitting · signs · second quiz</Text>
+              </View>
+              <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
+                <SvgLoader
+                  svgFilePath="timelinePopupClose"
+                  width={14}
+                  height={14}
+                  color="#1F1E1C"
+                />
+              </Pressable>
             </View>
-            <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
-              <SvgLoader
-                svgFilePath="timelinePopupClose"
-                width={14}
-                height={14}
-                color="#1F1E1C"
-              />
-            </Pressable>
-          </View>
 
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Objective questions</Text>
-            <Stepper value="1" />
-          </View>
-          <View style={styles.divider} />
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>Objective questions</Text>
+              <Stepper value="1" />
+            </View>
+            <View style={styles.divider} />
 
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Subjective questions</Text>
-            <Stepper value="0" />
-          </View>
-          <View style={styles.divider} />
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>Subjective questions</Text>
+              <Stepper value="0" />
+            </View>
+            <View style={styles.divider} />
 
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Difficulty</Text>
-            <View style={styles.difficultyGroup}>
-              {DIFFICULTIES.map((option) => {
-                const on = option === 'Easy';
-                return (
-                  <View
-                    key={option}
-                    style={[styles.difficultyChip, on && styles.difficultyChipOn]}
-                  >
-                    <Text
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>Difficulty</Text>
+              <View style={styles.difficultyGroup}>
+                {DIFFICULTIES.map((option) => {
+                  const on = option === difficulty;
+                  return (
+                    <Pressable
+                      key={option}
                       style={[
-                        styles.difficultyChipText,
-                        on && styles.difficultyChipTextOn,
+                        styles.difficultyChip,
+                        on && styles.difficultyChipOn,
                       ]}
+                      onPress={() => setDifficulty(option)}
                     >
-                      {option}
-                    </Text>
-                  </View>
-                );
-              })}
+                      <Text
+                        style={[
+                          styles.difficultyChipText,
+                          on && styles.difficultyChipTextOn,
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={styles.divider} />
+
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>Time</Text>
+              <Stepper value="2 min" />
+            </View>
+            <View style={styles.divider} />
+
+            <View style={styles.row}>
+              <Text style={styles.rowLabel}>Total marks</Text>
+              <Stepper value="5" />
+            </View>
+            <View style={styles.divider} />
+
+            <View style={styles.hints}>
+              <Text style={styles.hintText}>
+                In steps of 5 · SuperSlate shares them across the questions.
+              </Text>
+              <Text style={styles.hintText}>
+                Time comes out of teaching:{' '}
+                <Text style={styles.hintBold}>
+                  Teaching 38 · Quiz 10 · Quiz 2
+                </Text>
+              </Text>
             </View>
           </View>
-          <View style={styles.divider} />
 
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Time</Text>
-            <Stepper value="2 min" />
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Total marks</Text>
-            <Stepper value="5" />
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.hints}>
-            <Text style={styles.hintText}>
-              In steps of 5 · SuperSlate shares them across the questions.
-            </Text>
-            <Text style={styles.hintText}>
-              Time comes out of teaching:{' '}
-              <Text style={styles.hintBold}>Teaching 38 · Quiz 10 · Quiz 2</Text>
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.footer}>
-          <View style={styles.divider} />
-          <View style={styles.footerActions}>
-            <Pressable style={[styles.button, styles.buttonCancel]} onPress={onCancel}>
-              <Text style={styles.buttonText}>Cancel</Text>
-            </Pressable>
-            <Pressable style={[styles.button, styles.buttonCreate]}>
-              <Text style={[styles.buttonText, styles.buttonCreateText]}>
-                Create quiz
-              </Text>
-            </Pressable>
+          <View style={styles.footer}>
+            <View style={styles.divider} />
+            <View style={styles.footerActions}>
+              <Pressable
+                style={[styles.button, styles.buttonCancel]}
+                onPress={onCancel}
+              >
+                <Text style={styles.buttonText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.button, styles.buttonCreate]}
+                onPress={onCancel}
+              >
+                <Text style={[styles.buttonText, styles.buttonCreateText]}>
+                  Create quiz
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </View>
-    </View>
-  </Modal>
-);
+    </Modal>
+  );
+};
 
 export default AddQuizModal;
 

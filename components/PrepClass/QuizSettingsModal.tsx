@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import DifficultyChangeModal from '@/components/PrepClass/DifficultyChangeModal';
@@ -9,6 +9,11 @@ interface QuizSettingsModalProps {
 }
 
 type Difficulty = 'Easy' | 'Moderate' | 'Hard';
+
+const DEFAULT = {
+  difficulty: 'Moderate' as Difficulty,
+  wholeClassAsTest: false,
+};
 
 const DIFFICULTIES: Difficulty[] = ['Easy', 'Moderate', 'Hard'];
 
@@ -34,140 +39,173 @@ const Label = ({
 );
 
 const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => {
-  const [difficulty, setDifficulty] = useState<Difficulty>('Moderate');
+  const [saved, setSaved] = useState(DEFAULT);
+  const [difficulty, setDifficulty] = useState(DEFAULT.difficulty);
+  const [wholeClassAsTest, setWholeClassAsTest] = useState(
+    DEFAULT.wholeClassAsTest,
+  );
   const [pendingDifficulty, setPendingDifficulty] =
     useState<Difficulty>('Hard');
   const [showDifficultyModal, setShowDifficultyModal] = useState(false);
 
-  const onSelectDifficulty = (option: Difficulty) => {
-    if (option === difficulty) return;
-    setPendingDifficulty(option);
-    setShowDifficultyModal(true);
+  useEffect(() => {
+    if (!show) return;
+    setDifficulty(saved.difficulty);
+    setWholeClassAsTest(saved.wholeClassAsTest);
+  }, [show, saved]);
+
+  const closeWithoutSave = () => {
+    setShowDifficultyModal(false);
+    onCancel?.();
   };
 
+  const saveAndClose = () => {
+    setSaved({ difficulty, wholeClassAsTest });
+    setShowDifficultyModal(false);
+    onCancel?.();
+  };
+
+  const footerHint = wholeClassAsTest
+    ? 'No teaching · the lesson page is kept for later · shown as a class test'
+    : 'Teaching 40 min · Quiz 10 min · 25 marks';
+
   return (
-  <>
-  <Modal
-    visible={show}
-    transparent
-    animationType="fade"
-    onRequestClose={onCancel}
-  >
-    <View style={styles.overlay}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
-      <View style={styles.box}>
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              <Text style={styles.title}>Quiz settings</Text>
-              <Text style={styles.subtitle}>Splitting · signs</Text>
+    <>
+      <Modal
+        visible={show}
+        transparent
+        animationType="fade"
+        onRequestClose={closeWithoutSave}
+      >
+        <View style={styles.overlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeWithoutSave} />
+          <View style={styles.box}>
+            <View style={styles.content}>
+              <View style={styles.header}>
+                <View style={styles.headerText}>
+                  <Text style={styles.title}>Quiz settings</Text>
+                  <Text style={styles.subtitle}>Splitting · signs</Text>
+                </View>
+                <Pressable
+                  style={styles.close}
+                  onPress={closeWithoutSave}
+                  hitSlop={8}
+                >
+                  <SvgLoader
+                    svgFilePath="timelinePopupClose"
+                    width={14}
+                    height={14}
+                    color="#1F1E1C"
+                  />
+                </Pressable>
+              </View>
+
+              <View style={styles.row}>
+                <Label
+                  title="Objective questions"
+                  hint="+ SuperSlate writes one · — asks first"
+                />
+                <Stepper value="6" />
+              </View>
+              <View style={styles.divider} />
+
+              <View style={styles.row}>
+                <Label title="Subjective questions" />
+                <Stepper value="2" />
+              </View>
+              <View style={styles.divider} />
+
+              <View style={styles.row}>
+                <Label
+                  title="Difficulty"
+                  hint="Rewrites only questions you haven't edited"
+                />
+                <View style={styles.difficultyGroup}>
+                  {DIFFICULTIES.map((option) => {
+                    const on = option === difficulty;
+                    return (
+                      <Pressable
+                        key={option}
+                        style={[
+                          styles.difficultyChip,
+                          on && styles.difficultyChipOn,
+                        ]}
+                        onPress={() => {
+                          if (option === difficulty) return;
+                          setPendingDifficulty(option);
+                          setShowDifficultyModal(true);
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.difficultyChipText,
+                            on && styles.difficultyChipTextOn,
+                          ]}
+                        >
+                          {option}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+              <View style={styles.divider} />
+
+              <View style={styles.row}>
+                <Label title="Time" />
+                <Stepper value="10 min" />
+              </View>
+              <View style={styles.divider} />
+
+              <View style={styles.row}>
+                <Label
+                  title="Total marks"
+                  hint="In steps of 5 · SuperSlate shares them across the questions"
+                />
+                <Stepper value="20" />
+              </View>
+              <View style={styles.divider} />
+
+              <View style={styles.row}>
+                <Label
+                  title="Whole class as a test"
+                  hint="No teaching; the quiz takes the 50 minutes"
+                />
+                <Pressable
+                  style={[styles.toggle, wholeClassAsTest && styles.toggleOn]}
+                  onPress={() => setWholeClassAsTest((v) => !v)}
+                >
+                  <View style={styles.toggleKnob} />
+                </Pressable>
+              </View>
+              <View style={styles.divider} />
+
+              <View style={styles.hintRow}>
+                <Text style={styles.footerHint}>{footerHint}</Text>
+              </View>
             </View>
-            <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
-              <SvgLoader
-                svgFilePath="timelinePopupClose"
-                width={14}
-                height={14}
-                color="#1F1E1C"
-              />
-            </Pressable>
-          </View>
 
-          <View style={styles.row}>
-            <Label
-              title="Objective questions"
-              hint="+ SuperSlate writes one · — asks first"
-            />
-            <Stepper value="6" />
-          </View>
-          <View style={styles.divider} />
+            <View style={styles.divider} />
 
-          <View style={styles.row}>
-            <Label title="Subjective questions" />
-            <Stepper value="2" />
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.row}>
-            <Label
-              title="Difficulty"
-              hint="Rewrites only questions you haven't edited"
-            />
-            <View style={styles.difficultyGroup}>
-              {DIFFICULTIES.map((option) => {
-                const on = option === difficulty;
-                return (
-                  <Pressable
-                    key={option}
-                    style={[styles.difficultyChip, on && styles.difficultyChipOn]}
-                    onPress={() => onSelectDifficulty(option)}
-                  >
-                    <Text
-                      style={[
-                        styles.difficultyChipText,
-                        on && styles.difficultyChipTextOn,
-                      ]}
-                    >
-                      {option}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+            <View style={styles.footer}>
+              <Pressable style={styles.doneBtn} onPress={saveAndClose}>
+                <Text style={styles.doneBtnText}>Done</Text>
+              </Pressable>
             </View>
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.row}>
-            <Label title="Time" />
-            <Stepper value="10 min" />
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.row}>
-            <Label
-              title="Total marks"
-              hint="In steps of 5 · SuperSlate shares them across the questions"
-            />
-            <Stepper value="20" />
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.row}>
-            <Label
-              title="Whole class as a test"
-              hint="No teaching; the quiz takes the 50 minutes"
-            />
-            <View style={styles.toggle}>
-              <View style={styles.toggleKnob} />
-            </View>
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.hintRow}>
-            <Text style={styles.footerHint}>Teaching 40 min · Quiz 10 min</Text>
           </View>
         </View>
+      </Modal>
 
-        <View style={styles.divider} />
-
-        <View style={styles.footer}>
-          <Pressable style={styles.doneBtn} onPress={onCancel}>
-            <Text style={styles.doneBtnText}>Done</Text>
-          </Pressable>
-        </View>
-      </View>
-    </View>
-  </Modal>
-
-  <DifficultyChangeModal
-    show={showDifficultyModal}
-    difficulty={pendingDifficulty}
-    onCancel={() => setShowDifficultyModal(false)}
-    onConfirm={() => {
-      setDifficulty(pendingDifficulty);
-      setShowDifficultyModal(false);
-    }}
-  />
-  </>
+      <DifficultyChangeModal
+        show={showDifficultyModal}
+        difficulty={pendingDifficulty}
+        onCancel={() => setShowDifficultyModal(false)}
+        onConfirm={() => {
+          setDifficulty(pendingDifficulty);
+          setShowDifficultyModal(false);
+        }}
+      />
+    </>
   );
 };
 
@@ -299,17 +337,21 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   toggle: {
-    width: 44,
-    height: 28,
-    borderRadius: 14,
+    width: 40,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: '#D9D7D0',
     justifyContent: 'center',
     paddingHorizontal: 2,
   },
+  toggleOn: {
+    backgroundColor: '#1F1E1C',
+    alignItems: 'flex-end',
+  },
   toggleKnob: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: '#FFFFFF',
   },
   hintRow: {
