@@ -81,6 +81,9 @@ const Plan = ({
     chapters.find((chapter) => chapter.number === selectedChapterNumber) ??
     chapters[0];
   const lectures = selectedChapter?.lectures ?? [];
+  const chapterRef = selectedChapter
+    ? `Chapter ${selectedChapter.number} · ${selectedChapter.title}`
+    : 'this chapter';
 
   const commitChapters = (next: PlanChapterDemo[]) => {
     dispatch(updatePlanChapters({ classId, chapters: next }));
@@ -106,8 +109,6 @@ const Plan = ({
         toastMessage={toastMessage}
       />
       <LecturesList
-        classId={classId}
-        chapterNumber={selectedChapter?.number ?? 1}
         lectures={lectures}
         summary={getLecturesSummary(lectures)}
         chapterTitle={selectedChapter?.title ?? ''}
@@ -119,20 +120,21 @@ const Plan = ({
               lecture.number === lectureNumber ? { ...lecture, title } : lecture,
             ),
           }));
-          showToast('Lecture edited');
+          showToast(`Lecture ${lectureNumber} edited in ${chapterRef}.`);
           onPlanChanged?.();
         }}
         onAddLecture={(title, afterLectureNumber) => {
+          const insertAt =
+            afterLectureNumber == null
+              ? 0
+              : Math.max(
+                  0,
+                  lectures.findIndex(
+                    (lecture) => lecture.number === afterLectureNumber,
+                  ) + 1,
+                );
+          const newLectureNumber = insertAt + 1;
           updateSelectedChapter((chapter) => {
-            const insertAt =
-              afterLectureNumber == null
-                ? 0
-                : Math.max(
-                    0,
-                    chapter.lectures.findIndex(
-                      (lecture) => lecture.number === afterLectureNumber,
-                    ) + 1,
-                  );
             const nextLectures = [...chapter.lectures];
             nextLectures.splice(insertAt, 0, {
               number: 0,
@@ -146,7 +148,7 @@ const Plan = ({
             }));
             return withLectureMeta(chapter, renumbered);
           });
-          showToast('Lecture added');
+          showToast(`Lecture ${newLectureNumber} added in ${chapterRef}.`);
           onPlanChanged?.();
         }}
         onDeleteLecture={(lectureNumber) => {
@@ -160,7 +162,7 @@ const Plan = ({
             }));
             return withLectureMeta(chapter, renumbered);
           });
-          showToast('Lecture deleted');
+          showToast(`Lecture ${lectureNumber} deleted in ${chapterRef}.`);
           onPlanChanged?.();
         }}
       />
