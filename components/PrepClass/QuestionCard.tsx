@@ -50,6 +50,10 @@ type QuestionCardProps = {
   deleteBody?: string;
   onChange?: (next: QuizViewQuestionDemo) => void;
   onDelete?: () => void;
+  onQuestionSaved?: (questionNumber: number) => void;
+  onQuestionDeleted?: (questionNumber: number) => void;
+  onAnswerSaved?: (answerNumber: number, becameRightAnswer: boolean) => void;
+  onRightAnswerChanged?: (answerNumber: number) => void;
 };
 
 const QuestionCard = ({
@@ -60,6 +64,10 @@ const QuestionCard = ({
   deleteBody,
   onChange,
   onDelete,
+  onQuestionSaved,
+  onQuestionDeleted,
+  onAnswerSaved,
+  onRightAnswerChanged,
 }: QuestionCardProps) => {
   const [correctId, setCorrectId] = useState(data.correctId);
   const [question, setQuestion] = useState(data.question);
@@ -138,15 +146,16 @@ const QuestionCard = ({
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Question · tap to write or type</Text>
-        <Pressable
-          style={[styles.fieldBox, styles.questionBox]}
-          onPress={() => setShowEditQuestion(true)}
-        >
+        <View style={[styles.fieldBox, styles.questionBox]}>
           <MathText content={question} />
-          <View style={styles.editIconTop}>
+          <Pressable
+            style={styles.editIconTop}
+            onPress={() => setShowEditQuestion(true)}
+            hitSlop={12}
+          >
             <EditPen />
-          </View>
-        </Pressable>
+          </Pressable>
+        </View>
       </View>
 
       <Pressable style={styles.addImageRow}>
@@ -159,15 +168,17 @@ const QuestionCard = ({
           Answers · tap one to edit · the dark one is right
         </Text>
         <View style={styles.optionsGrid}>
-          {options.map((option) => {
+          {options.map((option, optionIndex) => {
             const selected = option.id === correctId;
             return (
               <View key={option.id} style={styles.optionRow}>
                 <Pressable
                   style={[styles.radio, selected && styles.radioOn]}
                   onPress={() => {
+                    if (option.id === correctId) return;
                     setCorrectId(option.id);
                     commit(question, options, option.id);
+                    onRightAnswerChanged?.(optionIndex + 1);
                   }}
                   hitSlop={8}
                 >
@@ -180,9 +191,8 @@ const QuestionCard = ({
                     />
                   ) : null}
                 </Pressable>
-                <Pressable
+                <View
                   style={[styles.optionCard, selected && styles.optionCardOn]}
-                  onPress={() => setEditAnswerId(option.id)}
                 >
                   <MathText content={option.text} />
                   <View style={[styles.editIcon, selected && styles.rightAnswerRow]}>
@@ -191,9 +201,14 @@ const QuestionCard = ({
                         <Text style={styles.rightAnswerText}>Right answer</Text>
                       </View>
                     ) : null}
-                    <EditPen size={12} />
+                    <Pressable
+                      onPress={() => setEditAnswerId(option.id)}
+                      hitSlop={12}
+                    >
+                      <EditPen size={12} />
+                    </Pressable>
                   </View>
-                </Pressable>
+                </View>
               </View>
             );
           })}
@@ -207,12 +222,12 @@ const QuestionCard = ({
         <Text style={styles.sectionLabel}>
           Why it’s right · students see this after the quiz
         </Text>
-        <Pressable style={[styles.fieldBox, styles.explanationBox]}>
+        <View style={[styles.fieldBox, styles.explanationBox]}>
           <MathText content={explanation} />
-          <View style={styles.editIcon}>
+          <Pressable style={styles.editIcon} hitSlop={12}>
             <EditPen />
-          </View>
-        </Pressable>
+          </Pressable>
+        </View>
       </View>
 
       <EditQuestionModal
@@ -224,6 +239,7 @@ const QuestionCard = ({
         onSave={(next) => {
           setQuestion(next);
           commit(next, options, correctId);
+          onQuestionSaved?.(questionNumber);
         }}
       />
       <EditAnswerModal
@@ -236,6 +252,9 @@ const QuestionCard = ({
         onCancel={() => setEditAnswerId(null)}
         onSave={(next, markAsRight) => {
           if (!editAnswer) return;
+          const answerNumber = editAnswerIndex + 1;
+          const becameRightAnswer =
+            markAsRight && editAnswer.id !== correctId;
           const nextOptions = options.map((o) =>
             o.id === editAnswer.id ? { ...o, text: next } : o,
           );
@@ -244,6 +263,7 @@ const QuestionCard = ({
           setCorrectId(nextCorrectId);
           commit(question, nextOptions, nextCorrectId);
           setEditAnswerId(null);
+          onAnswerSaved?.(answerNumber, becameRightAnswer);
         }}
       />
       <DeleteQuestionModal
@@ -254,6 +274,7 @@ const QuestionCard = ({
         onCancel={() => setShowDeleteQuestion(false)}
         onDelete={() => {
           setShowDeleteQuestion(false);
+          onQuestionDeleted?.(questionNumber);
           onDelete?.();
         }}
       />

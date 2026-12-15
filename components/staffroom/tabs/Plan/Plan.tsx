@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import ChaptersList from '@/components/staffroom/tabs/Plan/panels/ChaptersList';
 import LecturesList from '@/components/staffroom/tabs/Plan/panels/LecturesList';
-import { useToastMessage } from '@/components/staffroom/Modals/hooks/useToastMessage';
+import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
   getChaptersSummary,
   getLecturesSummary,

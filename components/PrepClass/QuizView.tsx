@@ -5,6 +5,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
 import QuestionCard from '@/components/PrepClass/QuestionCard';
+import Toast from '@/components/Toast/Toast';
+import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
   addQuestion,
   deleteQuestion,
@@ -23,6 +25,7 @@ const QuizView = () => {
   const navigation = useNavigation<any>();
   const dispatch = useDispatch();
   const [showSettings, setShowSettings] = useState(false);
+  const { toastMessage, showToast } = useToastMessage();
   const { header, meta, nav, questions, originalQuestions, selectedIndex } =
     useSelector(selectQuizView);
   const selectedQuestion = useSelector(selectSelectedQuestion);
@@ -169,37 +172,61 @@ const QuizView = () => {
         </View>
       </View>
 
-      <ScrollView
-        style={styles.contentBox}
-        contentContainerStyle={styles.contentBoxInner}
-        showsVerticalScrollIndicator={false}
-      >
-        {selectedQuestion && originalQuestion ? (
-          <QuestionCard
-            key={`${selectedIndex}-${questions.length}-${selectedQuestion.question}`}
-            questionNumber={
-              isSubjectiveQuestion(selectedQuestion)
-                ? objectiveItems.length +
-                  subjectiveItems.findIndex((item) => item.index === selectedIndex) +
-                  1
-                : objectiveItems.findIndex((item) => item.index === selectedIndex) +
-                  1
-            }
-            data={selectedQuestion}
-            original={originalQuestion}
-            deleteSubtitle={deleteSubtitle}
-            deleteBody={deleteBody}
-            onChange={(next) =>
-              dispatch(
-                updateQuestion({ index: selectedIndex, question: next }),
-              )
-            }
-            onDelete={() =>
-              dispatch(deleteQuestion({ index: selectedIndex }))
-            }
-          />
-        ) : null}
-      </ScrollView>
+      <View style={styles.contentBox}>
+        <ScrollView
+          style={styles.contentScroll}
+          contentContainerStyle={styles.contentBoxInner}
+          showsVerticalScrollIndicator={false}
+        >
+          {selectedQuestion && originalQuestion ? (
+            <QuestionCard
+              key={`${selectedIndex}-${questions.length}-${selectedQuestion.question}`}
+              questionNumber={
+                isSubjectiveQuestion(selectedQuestion)
+                  ? objectiveItems.length +
+                    subjectiveItems.findIndex((item) => item.index === selectedIndex) +
+                    1
+                  : objectiveItems.findIndex((item) => item.index === selectedIndex) +
+                    1
+              }
+              data={selectedQuestion}
+              original={originalQuestion}
+              deleteSubtitle={deleteSubtitle}
+              deleteBody={deleteBody}
+              onChange={(next) =>
+                dispatch(
+                  updateQuestion({ index: selectedIndex, question: next }),
+                )
+              }
+              onDelete={() =>
+                dispatch(deleteQuestion({ index: selectedIndex }))
+              }
+              onQuestionSaved={(questionNumber) =>
+                showToast(`Question ${questionNumber} saved.`)
+              }
+              onQuestionDeleted={(questionNumber) => {
+                const hasNext = questionNumber < questions.length;
+                showToast(
+                  hasNext
+                    ? `Question ${questionNumber} deleted · question ${questionNumber + 1} is now ${questionNumber}.`
+                    : `Question ${questionNumber} deleted.`,
+                );
+              }}
+              onAnswerSaved={(answerNumber, becameRightAnswer) =>
+                showToast(
+                  becameRightAnswer
+                    ? `Answer ${answerNumber} saved · it’s now the right answer.`
+                    : `Answer ${answerNumber} saved.`,
+                )
+              }
+              onRightAnswerChanged={(answerNumber) =>
+                showToast(`Answer ${answerNumber} is now the right answer.`)
+              }
+            />
+          ) : null}
+        </ScrollView>
+        <Toast message={toastMessage} width={440} />
+      </View>
 
       <QuizSettingsModal
         show={showSettings}
@@ -393,6 +420,10 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 20,
     backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  contentScroll: {
+    flex: 1,
   },
   contentBoxInner: {
     alignItems: 'center',

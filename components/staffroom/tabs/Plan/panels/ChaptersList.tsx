@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import PlanToast from '@/components/staffroom/tabs/Plan/PlanToast';
+import Toast from '@/components/Toast/Toast';
 import { type PlanChapterDemo } from '@/demoData/planDemoData';
 
 type Props = {
@@ -72,7 +72,7 @@ const ChaptersList = ({
         })}
       </View>
 
-      <PlanToast message={toastMessage} />
+      <Toast message={toastMessage} />
     </View>
   );
 };
