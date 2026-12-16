@@ -42,7 +42,10 @@ const Sidebar = ({
   const isActive = (route: string) =>
     currentRoute === route ||
     (currentRoute === 'live-monitoring' && route === 'Home') ||
-    (currentRoute === 'class-detail' && route === 'Classes');
+    ((currentRoute === 'class-detail' ||
+      currentRoute === 'prep-class' ||
+      currentRoute === 'quiz-view') &&
+      route === 'Classes');
 
   const logoBoxHeight = LOGO_SIZE;
   const menuMarginTop = Math.max(
