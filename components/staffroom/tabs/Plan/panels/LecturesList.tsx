@@ -299,7 +299,7 @@ const LecturesList = ({
 
 const styles = StyleSheet.create({
   panel: {
-    flex: 696,
+    flex: 472,
     minWidth: 0,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
