@@ -15,6 +15,7 @@ const HOME_HEADER_MARGIN_BOTTOM = 16;
 const menuItems = [
   { icon: 'sidebarHome', label: 'Home', route: 'Home' },
   { icon: 'sidebarClasses', label: 'Staff Room', route: 'Classes' },
+  { icon: 'sidebarStudent360', label: 'Live Class', route: 'live-monitoring' },
   { icon: 'sidebarStudent360', label: 'Student360', route: 'Analytics' },
   { icon: 'sidebarCalendar', label: 'Calender', route: 'Calendar' },
 ] as const;
@@ -41,7 +42,6 @@ const Sidebar = ({
 
   const isActive = (route: string) =>
     currentRoute === route ||
-    (currentRoute === 'live-monitoring' && route === 'Home') ||
     ((currentRoute === 'class-detail' ||
       currentRoute === 'prep-class' ||
       currentRoute === 'quiz-view') &&
