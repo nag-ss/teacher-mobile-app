@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   timelinePanel: {
-    flex: 476,
+    flex: 472,
     minWidth: 0,
     minHeight: 0,
   },
