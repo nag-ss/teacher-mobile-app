@@ -79,7 +79,7 @@ const ChaptersList = ({
 
 const styles = StyleSheet.create({
   panel: {
-    flex: 452,
+    flex: 676,
     minWidth: 0,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
