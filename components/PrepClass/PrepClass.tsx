@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
-import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
+import PrepClassHeader from '@/components/PrepClass/PrepClassHeader';
 import TheClass from '@/components/PrepClass/panels/TheClass';
 import ReadyFooter from '@/components/PrepClass/panels/ReadyFooter';
 import { type StaffRoomCardDemo } from '@/demoData/staffRoomDemoData';
@@ -29,10 +29,7 @@ const PrepClass = () => {
 
   return (
     <View style={styles.screen}>
-      <ClassDetailHeader
-        selected={selectedClass}
-        onSelect={(card) => setSelectedClassId(card.id)}
-      />
+      <PrepClassHeader selected={selectedClass} />
 
       <View style={styles.content}>
         <TheClass />

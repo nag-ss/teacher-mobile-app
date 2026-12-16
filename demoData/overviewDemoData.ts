@@ -131,6 +131,28 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
 export const getClassTodosForClass = (classId: string): ClassTodoDemo[] =>
   DEMO_CLASS_TODOS.filter((todo) => todo.classId === classId);
 
+const isClassTime = (part: string) =>
+  /^Next:/i.test(part) ||
+  /\b\d{1,2}:\d{2}\b/.test(part) ||
+  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Today|Tomorrow|Yesterday)\b/i.test(part);
+
+export const getClassDetailSubtitle = (card: {
+  id: string;
+  lectureTitle: string;
+  studentCountLabel: string;
+}) => {
+  const prep = getClassTodosForClass(card.id).find((todo) => todo.kind === 'prep');
+  if (!prep) {
+    return [card.lectureTitle, card.studentCountLabel].filter(Boolean).join(' · ');
+  }
+  const lecture = prep.title.replace(/^Prep\s+/i, '').replace(/^lecture/, 'Lecture');
+  const topic = prep.meta
+    .split(' · ')
+    .filter((part) => part && !isClassTime(part))
+    .join(' · ');
+  return [lecture, topic, card.studentCountLabel].filter(Boolean).join(' · ');
+};
+
 export type ClassPlanDemo = {
   classId: string;
   topicLabel: string;

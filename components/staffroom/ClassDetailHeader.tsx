@@ -7,9 +7,9 @@ import {
   FlatList,
   Modal,
 } from 'react-native';
-import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
+import { getClassDetailSubtitle } from '@/demoData/overviewDemoData';
 import {
   DEMO_STAFF_ROOM_CARDS,
   type StaffRoomCardDemo,
@@ -74,7 +74,7 @@ const ClassDetailHeader = ({
             </View>
           </View>
           <Text ref={subtitleRef} style={styles.subtitle}>
-            {moment().format('ddd D MMM')}
+            {getClassDetailSubtitle(selected)}
           </Text>
         </Pressable>
 
