@@ -1,69 +1,233 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View , Text, TouchableOpacity, Image} from 'react-native';
-import TaskSection from '@/components/live-monitoring/TaskSection';
-import StudentGrid from '@/components/live-monitoring/StudentGrid';
-import AICheckSummary from '@/components/live-monitoring/AICheckSummary';
-import { useNavigation } from '@react-navigation/native';
+import React from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
+import moment from 'moment';
+import SvgLoader from '@/utils/SvgLoader';
+import { getGradeChip } from '@/utils/grade';
+import { clearJoinedClass } from '@/store/liveMonitoringSlice';
+
+const TIME_FMT = 'HH:mm:ss';
+
+const normalizeTime = (time?: string) => (time ? String(time).split('.')[0] : '');
+
+const formatClock = (value?: string) => {
+  if (!value) return '';
+  const parsed = moment(normalizeTime(value), TIME_FMT);
+  return parsed.isValid() ? parsed.format('h:mm') : '';
+};
+
+const formatTimeRange = (start?: string, end?: string) => {
+  const startLabel = formatClock(start);
+  const endLabel = formatClock(end);
+  if (startLabel && endLabel) return `${startLabel} – ${endLabel}`;
+  return startLabel || endLabel;
+};
 
 const LiveMonitorHeader = () => {
-    const dispatch = useDispatch<any>()
-    const [activeStudentsCount, setActiveStudentsCount] = useState(0)
-    const [totalStudentsCount, setTotalStudentsCount] = useState(0)
+  const navigation = useNavigation<any>();
+  const dispatch = useDispatch<any>();
+  const route = useRoute<any>();
+  const reduxLiveClass = useSelector((state: any) => state.classes.liveClass);
+  const liveClass = route.params?.liveClass || reduxLiveClass;
 
-    const { studentsCountData } = useSelector((state: any) => state.liveMonitor)
-    const { liveClass } = useSelector((state: any) => state.classes)
-    const navigation = useNavigation<any>()
-    useEffect(() => {
-            setActiveStudentsCount(0)
-            if(studentsCountData.length) {
-                let aCount = 0
-                for(let student of studentsCountData) {
-                    if(student.status == 'active') {
-                        aCount = aCount + 1
-                        
-                    }
-                }
-                setActiveStudentsCount(aCount)
-                setTotalStudentsCount(studentsCountData.length)
-            } else {
-                setActiveStudentsCount(0)
-                setTotalStudentsCount(0)
-            }
-        }, [studentsCountData])
-    const gotoHome = () => {
-        navigation.navigate('Home')
-    }
+  const details = liveClass?.class_details?.[0];
+  const topic = details?.topic || details?.Topic || '';
+  const subject = liveClass?.subject_name || '';
+  const title = subject || topic || 'Class';
+  const gradeChip = getGradeChip(liveClass);
+  const pill = topic && topic !== title ? topic : gradeChip;
+  const subtitle = [
+    gradeChip,
+    subject,
+    formatTimeRange(liveClass?.start_time, liveClass?.end_time),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const endClass = () => {
+    dispatch(clearJoinedClass());
+    navigation.navigate('Home');
+  };
+
   return (
-    <View style={styles.headerContainer}>
-        <View style={{flexDirection: 'row'}}>
-            <TouchableOpacity onPress={gotoHome} style={{marginTop: 8}}>
-                <Image style={{width: 12, height: 12, marginTop: 0, marginRight: 10}} source={require('../../assets/images/ss/left-arrow.png')} />
-            </TouchableOpacity>
-            <Text style={{fontWeight: '600', fontSize: 18.28}}>{((liveClass && liveClass.division_name) ? liveClass.division_name : 'VII - 8 ') + " - " + ((liveClass && liveClass.subject_name) ? liveClass.subject_name : 'Physics')}</Text>
+    <View style={styles.header}>
+      <View style={styles.titleBlock}>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+          {pill ? (
+            <View style={styles.pill}>
+              <Text style={styles.pillText} numberOfLines={1}>
+                {pill}
+              </Text>
+            </View>
+          ) : null}
         </View>
-        <View>
-            <Text>Students {`${activeStudentsCount} / ${totalStudentsCount}`}</Text>
+        {subtitle ? (
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+
+      <View style={styles.actions}>
+        <View style={styles.liveGroup}>
+          <View style={styles.livePill}>
+            <View style={styles.liveDot} />
+            <Text style={styles.liveText}>LIVE</Text>
+          </View>
+          <Text style={styles.timeLeft}>32:10 left</Text>
         </View>
-        
+
+        <View style={styles.studentsBtn}>
+          <SvgLoader
+            svgFilePath="sidebarStudent360"
+            width={18}
+            height={18}
+            color="#1F1E1C"
+          />
+          <Text style={styles.studentsText}>Students</Text>
+        </View>
+
+        <Pressable onPress={endClass} style={styles.endBtn}>
+          <Text style={styles.endText} numberOfLines={1}>
+            End class
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-    headerContainer: { 
-        backgroundColor: '#fff',
-        borderRadius: 10, 
-        width: '100%',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        // paddingRight: 25,
-        padding: 13.7,
-        height: 64,
-        alignItems: 'center',
-        marginTop: 13.7
-
-     },
-});
-
 export default LiveMonitorHeader;
+
+const styles = StyleSheet.create({
+  header: {
+    minHeight: 56,
+    flexShrink: 0,
+    marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  liveGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  livePill: {
+    width: 73,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#1F1E1C',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
+  },
+  liveText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#FFFFFF',
+    fontFamily: 'Inter_700Bold',
+    includeFontPadding: false,
+  },
+  timeLeft: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#1F1E1C',
+    fontFamily: 'Montserrat_700Bold',
+    includeFontPadding: false,
+  },
+  studentsBtn: {
+    width: 120,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E6E3DC',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  studentsText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  endBtn: {
+    width: 99,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E7C4BC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  endText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#C4513E',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  titleBlock: {
+    flex: 1,
+    height: 48,
+    justifyContent: 'center',
+    gap: 2,
+  },
+  titleRow: {
+    height: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  title: {
+    flexShrink: 1,
+    fontSize: 24,
+    lineHeight: 32,
+    color: '#1F1E1C',
+    fontFamily: 'Montserrat_700Bold',
+    includeFontPadding: false,
+  },
+  pill: {
+    height: 28,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: '#F1EFEA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pillText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  subtitle: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#8A8880',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+});

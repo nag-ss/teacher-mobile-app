@@ -38,7 +38,9 @@ const Sidebar = ({
   onLogoutPress,
 }: SidebarProps) => {
   const { user } = useSelector((state: any) => state.user);
+  const joinedClass = useSelector((state: any) => state.liveMonitor.joinedClass);
   const initials = getInitials(user?.first_name, user?.last_name);
+  const liveClassOpen = Boolean(joinedClass);
 
   const isActive = (route: string) =>
     currentRoute === route ||
@@ -96,6 +98,7 @@ const Sidebar = ({
         >
           {menuItems.map((item) => {
             const active = isActive(item.route);
+            const disabled = item.route === 'live-monitoring' && !liveClassOpen;
 
             return (
               <TouchableOpacity
@@ -107,9 +110,17 @@ const Sidebar = ({
                     height: 56,
                   },
                   active && styles.menuItemActive,
+                  disabled && styles.menuItemDisabled,
                 ]}
                 activeOpacity={0.7}
-                onPress={() => navigation.navigate(item.route)}
+                disabled={disabled}
+                onPress={() => {
+                  if (item.route === 'live-monitoring') {
+                    navigation.navigate(item.route, { liveClass: joinedClass });
+                    return;
+                  }
+                  navigation.navigate(item.route);
+                }}
               >
                 <SvgLoader
                   svgFilePath={item.icon}
@@ -200,6 +211,9 @@ const styles = StyleSheet.create({
   menuItemActive: {
     backgroundColor: '#1F1E1C',
     borderRadius: 12,
+  },
+  menuItemDisabled: {
+    opacity: 0.35,
   },
   menuLabelBox: {
     alignSelf: 'stretch',

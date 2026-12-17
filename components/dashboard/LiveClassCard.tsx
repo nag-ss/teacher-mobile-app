@@ -4,11 +4,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getLiveClass, getScheduleClasses, setUnAuth } from '@/store/classSlice';
 import moment from 'moment';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { setClassId, setSelectedTask } from '@/store/liveMonitoringSlice';
+import { clearJoinedClass, setJoinedClass } from '@/store/liveMonitoringSlice';
 import { logout } from '@/store/authSlice';
 import SvgLoader from '@/utils/SvgLoader';
 import ClassPrep from './ClassPrep';
-import { getGradeLabel } from '@/utils/grade';
+import { getGradeChip, getGradeLabel } from '@/utils/grade';
 import { FORCE_LIVE_CARD, buildDemoLiveClass } from '@/demoData/demoData';
 
 const REFRESH_MS = 300000;
@@ -36,6 +36,32 @@ const formatTimeRange = (start?: string, end?: string) => {
     end ? moment(normalizeTime(end), TIME_FMT) : moment().add(30, 'minutes')
   ).format('h:mm A');
   return `${startLabel} – ${endLabel}`;
+};
+
+const toJoinedClass = (activeClass: any) => ({
+  subject_name: activeClass.subject_name,
+  division_name: activeClass.division_name,
+  section_name: activeClass.section_name,
+  grade_name: activeClass.grade_name,
+  division: activeClass.division,
+  section: activeClass.section,
+  start_time: activeClass.start_time,
+  end_time: activeClass.end_time,
+  class_details: activeClass.class_details,
+  class_schedule_id: activeClass.class_schedule_id,
+});
+
+const findPlanCardId = (activeClass: any, cards: any[]) => {
+  if (!cards?.length) return undefined;
+  const grade = getGradeChip(activeClass).toLowerCase();
+  const subject = String(activeClass?.subject_name || '').toLowerCase();
+  const match = cards.find((card) => {
+    const title = String(card.classTitle || '').toLowerCase();
+    const subjectOk = Boolean(subject) && title.includes(subject);
+    const gradeOk = !grade || title.includes(grade);
+    return subjectOk && gradeOk;
+  });
+  return (match || cards.find((card) => card.state === 'preped') || cards[0])?.id;
 };
 
 const getClassDetails = (c: any) => {
@@ -160,8 +186,10 @@ const LiveSessionCard = ({ selectedDate }: { selectedDate?: string }) => {
   const navigation = useNavigation<any>();
   const classPrepRef = useRef<any>(null);
 
+  const planCards = useSelector((state: any) => state.prepStatus.cards);
   const liveClass = useSelector((state: any) => state.classes.liveClass);
   const classTimeline = useSelector((state: any) => state.classes.classTimeline);
+  const classLoading = useSelector((state: any) => state.classes.loading);
   const unAuthorised = useSelector((state: any) => state.classes.unAuthorised);
 
   const date = selectedDate || moment().format('YYYY-MM-DD');
@@ -210,27 +238,41 @@ const LiveSessionCard = ({ selectedDate }: { selectedDate?: string }) => {
     return schedule[0] || buildDemoLiveClass();
   }, [isToday, schedule, liveClass]);
 
-  const classScheduleId = activeClass?.class_schedule_id;
   const isPrepped = Boolean(getClassDetails(activeClass || {}).isPrepped);
+  const startsLater = moment(normalizeTime(activeClass?.start_time), TIME_FMT).isAfter(moment());
+  const joinableClass = useMemo(
+    () => (activeClass && !startsLater ? toJoinedClass(activeClass) : null),
+    [activeClass, startsLater]
+  );
+
+  useEffect(() => {
+    if (classLoading) return;
+    if (joinableClass) dispatch(setJoinedClass(joinableClass));
+    else dispatch(clearJoinedClass());
+  }, [classLoading, joinableClass, dispatch]);
 
   const navigateToMonitor = useCallback(() => {
-    if (!classScheduleId || classScheduleId === 'force-live' || !isToday) return;
-    dispatch(setSelectedTask('Attendance'));
-    dispatch(setClassId(classScheduleId));
-    navigation.navigate('live-monitoring');
-  }, [dispatch, navigation, classScheduleId, isToday]);
+    if (!joinableClass) return;
+    dispatch(setJoinedClass(joinableClass));
+    navigation.navigate('live-monitoring', { liveClass: joinableClass });
+  }, [joinableClass, dispatch, navigation]);
 
   const openClassPrep = useCallback(() => {
     classPrepRef.current?.setSelectedClass();
   }, []);
 
+  const openPlan = useCallback(() => {
+    navigation.navigate('class-detail', {
+      cardId: findPlanCardId(activeClass, planCards),
+      tab: 'Plan',
+    });
+  }, [activeClass, navigation, planCards]);
+
   const onJoin = useCallback(() => {
-    const startsLater = moment(normalizeTime(activeClass?.start_time), TIME_FMT).isAfter(
-      moment()
-    );
-    if (!isPrepped || startsLater) openClassPrep();
+    if (startsLater && isPrepped) openPlan();
+    else if (startsLater) openClassPrep();
     else navigateToMonitor();
-  }, [activeClass?.start_time, isPrepped, navigateToMonitor, openClassPrep]);
+  }, [startsLater, isPrepped, openPlan, openClassPrep, navigateToMonitor]);
 
   if (!activeClass) return null;
 
@@ -238,7 +280,7 @@ const LiveSessionCard = ({ selectedDate }: { selectedDate?: string }) => {
     <View style={styles.wrap}>
       <LiveCardBody activeClass={activeClass} isPrepped={isPrepped} onJoin={onJoin} />
 
-      {!isPrepped ? (
+      {startsLater && !isPrepped ? (
         <View style={styles.prepHost} pointerEvents="box-none">
           <ClassPrep
             item={activeClass}

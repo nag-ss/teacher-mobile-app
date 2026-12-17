@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import liveMonitoringService from '../services/liveMonitoringService';
 import { handleAuthApiCall } from '../utils/apiUtils';
+import { logout } from './authSlice';
 
 export const getAttendance = createAsyncThunk('livemonitoring/getAttendance', async (reqData, thunkAPI) => {
   return handleAuthApiCall(liveMonitoringService.getAttendance, reqData, thunkAPI);
@@ -41,6 +42,7 @@ const liveMonitoringSlice = createSlice({
       loading: false,
       error: null,
       classId: 0,
+      joinedClass: null,
       studentPerformance: null,
       studentCWPerformance: null,
       taskSummary: null
@@ -54,6 +56,12 @@ const liveMonitoringSlice = createSlice({
         },
         setClassId: (state, action) => {
             state.classId = action.payload
+        },
+        setJoinedClass: (state, action) => {
+            state.joinedClass = action.payload
+        },
+        clearJoinedClass: (state) => {
+            state.joinedClass = null
         },
         setSelectedTaskData: (state, action) => {
             state.selectedTask = action.payload
@@ -175,10 +183,13 @@ const liveMonitoringSlice = createSlice({
           state.loading = false
           state.taskSummary = null
         })
+        .addCase(logout, (state) => {
+          state.joinedClass = null
+        })
         
     },
 });
   
-export const { setSelectedTask, setClassId, setSelectedTaskId, setSelectedTaskData, clearSelectedTaskData } = liveMonitoringSlice.actions;
+export const { setSelectedTask, setClassId, setJoinedClass, clearJoinedClass, setSelectedTaskId, setSelectedTaskData, clearSelectedTaskData } = liveMonitoringSlice.actions;
   
 export default liveMonitoringSlice.reducer;
