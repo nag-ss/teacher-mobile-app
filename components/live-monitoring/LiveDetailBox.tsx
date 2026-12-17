@@ -23,6 +23,8 @@ type LiveDetailBoxProps = {
   notebookOver: boolean;
   onSeeNotebookResults: () => void;
   quizOver: boolean;
+  quizResults: boolean;
+  onSeeQuizResults: () => void;
   onEndQuiz: () => void;
 };
 
@@ -34,6 +36,8 @@ const LiveDetailBox = ({
   notebookOver,
   onSeeNotebookResults,
   quizOver,
+  quizResults,
+  onSeeQuizResults,
   onEndQuiz,
 }: LiveDetailBoxProps) => {
   const showQuiz = quizSent && selectedTitle === LIVE_QUIZ.title;
@@ -43,7 +47,12 @@ const LiveDetailBox = ({
   return (
     <View style={styles.box}>
       {showQuiz ? (
-        <QuizDetail ended={quizOver} onEndQuiz={onEndQuiz} />
+        <QuizDetail
+          ended={quizOver}
+          showResults={quizResults || quizOver}
+          onSeeResults={onSeeQuizResults}
+          onEndQuiz={onEndQuiz}
+        />
       ) : showAttendance ? (
         <AttendanceDetail />
       ) : showNotebook ? (
@@ -270,17 +279,21 @@ const NotebookDetail = ({
 
 const QuizDetail = ({
   ended,
+  showResults,
+  onSeeResults,
   onEndQuiz,
 }: {
   ended: boolean;
+  showResults: boolean;
+  onSeeResults: () => void;
   onEndQuiz: () => void;
 }) => (
   <View style={[styles.detailColumn, styles.grow]}>
     <DetailHeader
-      title={ended ? LIVE_QUIZ_RESULTS.title : LIVE_QUIZ_DETAIL.title}
+      title={showResults ? LIVE_QUIZ_RESULTS.title : LIVE_QUIZ_DETAIL.title}
       meta={ended ? LIVE_QUIZ_RESULTS.ended : LIVE_QUIZ_DETAIL.sent}
     />
-    {ended ? (
+    {showResults ? (
       <QuizResults />
     ) : (
     <View style={styles.stack}>
@@ -329,9 +342,16 @@ const QuizDetail = ({
           <Pressable style={[styles.actionBtn, styles.outline]} onPress={onEndQuiz}>
             <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.endLabel}</Text>
           </Pressable>
-          <Pressable style={[styles.actionBtn, styles.seeResults]}>
-            <Text style={[styles.everyoneText, styles.whiteText]}>{LIVE_QUIZ_DETAIL.resultsButton}</Text>
-          </Pressable>
+          {showResults ? (
+            <Pressable style={[styles.actionBtn, styles.outline, styles.seeAllHalf]}>
+              <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.seeAllLabel}</Text>
+              <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
+            </Pressable>
+          ) : (
+            <Pressable style={[styles.actionBtn, styles.seeResults]} onPress={onSeeResults}>
+              <Text style={[styles.everyoneText, styles.whiteText]}>{LIVE_QUIZ_DETAIL.resultsButton}</Text>
+            </Pressable>
+          )}
         </>
       )}
     </View>
@@ -545,6 +565,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  seeAllHalf: {
+    flexDirection: 'row',
+    gap: 4,
   },
   outline: {
     borderWidth: 1,

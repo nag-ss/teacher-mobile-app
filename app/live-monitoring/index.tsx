@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
 import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
 import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
-import { LIVE_NOTEBOOK_DETAIL, LIVE_QUIZ_DETAIL } from '@/demoData/liveMonitoringDemoData';
+import { LIVE_NOTEBOOK_DETAIL, LIVE_QUIZ, LIVE_QUIZ_DETAIL } from '@/demoData/liveMonitoringDemoData';
 
 const DashboardScreen = () => {
   const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
@@ -11,10 +11,16 @@ const DashboardScreen = () => {
   const [quizSent, setQuizSent] = useState(false);
   const [notebookSent, setNotebookSent] = useState(false);
   const [notebookResults, setNotebookResults] = useState(false);
+  const [quizResults, setQuizResults] = useState(false);
   const [quizEnded, setQuizEnded] = useState(false);
   const quizOver = quizEnded || LIVE_QUIZ_DETAIL.timeOver;
   const notebookFinished = LIVE_NOTEBOOK_DETAIL.checkingDone || LIVE_NOTEBOOK_DETAIL.closed;
   const notebookOver = notebookResults || notebookFinished;
+
+  const selectRow = (title: string) => {
+    if (title !== LIVE_QUIZ.title && !quizOver) setQuizResults(false);
+    setSelectedTitle(title);
+  };
 
   return (
     <View style={styles.screen}>
@@ -22,7 +28,7 @@ const DashboardScreen = () => {
       <View style={styles.content}>
         <LiveClassBox
           selectedTitle={selectedTitle}
-          onSelect={setSelectedTitle}
+          onSelect={selectRow}
           attendanceSent={attendanceSent}
           onAttendanceSent={() => setAttendanceSent(true)}
           quizSent={quizSent}
@@ -40,6 +46,8 @@ const DashboardScreen = () => {
           notebookOver={notebookOver}
           onSeeNotebookResults={() => setNotebookResults(true)}
           quizOver={quizOver}
+          quizResults={quizResults}
+          onSeeQuizResults={() => setQuizResults(true)}
           onEndQuiz={() => setQuizEnded(true)}
         />
       </View>
