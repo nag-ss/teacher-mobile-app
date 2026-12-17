@@ -4,6 +4,7 @@ import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
 import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
 import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
 import ClassEndingSoonModal from '@/components/live-monitoring/ClassEndingSoonModal';
+import StudentNameList from '@/components/live-monitoring/StudentNameList';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -25,6 +26,7 @@ const DashboardScreen = () => {
   const notebookFinished = LIVE_NOTEBOOK_DETAIL.checkingDone || LIVE_NOTEBOOK_DETAIL.closed;
   const notebookOver = notebookResults || notebookFinished;
   const { toastMessage, showToast } = useToastMessage();
+  const [studentListOpen, setStudentListOpen] = useState(false);
 
   const selectRow = (title: string) => {
     if (title !== LIVE_QUIZ.title && !quizOver) setQuizResults(false);
@@ -33,8 +35,15 @@ const DashboardScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <LiveMonitorHeader />
+      <LiveMonitorHeader
+        showBack={studentListOpen}
+        onStudents={() => setStudentListOpen(true)}
+        onBack={() => setStudentListOpen(false)}
+      />
       <ClassEndingSoonModal />
+      {studentListOpen ? (
+        <StudentNameList />
+      ) : (
       <View style={styles.content}>
         <View style={styles.classColumn}>
           <LiveClassBox
@@ -67,6 +76,7 @@ const DashboardScreen = () => {
           onEndQuiz={() => setQuizEnded(true)}
         />
       </View>
+      )}
     </View>
   );
 };

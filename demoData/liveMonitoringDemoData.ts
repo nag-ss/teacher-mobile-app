@@ -234,3 +234,47 @@ export const LIVE_QUIZ_RESULTS = {
 
 export const liveQuizDetailFill =
   `${(LIVE_QUIZ_DETAIL.done / LIVE_QUIZ_DETAIL.total) * 100}%` as `${number}%`;
+
+export type LiveStudent = {
+  name: string;
+  present: boolean;
+};
+
+export const LIVE_STUDENTS = {
+  allLabel: 'All',
+  absentLabel: 'Not present',
+  presentLabel: 'Present',
+  notYetLabel: 'Not yet',
+  footer: 'Tap a student for their results · tap a Not yet student to mark present',
+  markedPresent: 'marked present.',
+  students: [
+    { name: 'Aarav R.', present: true },
+    { name: 'Ananya N.', present: true },
+    { name: 'Bhavya K.', present: true },
+    { name: 'Charan P.', present: false },
+    { name: 'Deepika S.', present: true },
+    { name: 'Divya M.', present: true },
+    { name: 'Gautham V.', present: true },
+    { name: 'Harini T.', present: false },
+    { name: 'Ishaan G.', present: true },
+    { name: 'Jahnavi D.', present: true },
+    { name: 'Karthik A.', present: true },
+    { name: 'Keerth R.', present: true },
+    { name: 'Lakshmi C.', present: false },
+    { name: 'Manoj B.', present: true },
+    { name: 'Meghana L.', present: true },
+    { name: 'Nikhil J.', present: true },
+    { name: 'Nithya R.', present: true },
+    { name: 'Pranav N.', present: true },
+    { name: 'Pooja K.', present: true },
+    { name: 'Rahul P.', present: false },
+    { name: 'Ravi S.', present: true },
+    { name: 'Riya M.', present: true },
+    { name: 'Sai V.', present: true },
+    { name: 'Sneha T.', present: true },
+    { name: 'Srinidhi G.', present: true },
+    { name: 'Tejas D.', present: true },
+    { name: 'Uma A.', present: false },
+    { name: 'Varun R.', present: true },
+  ] satisfies LiveStudent[],
+};

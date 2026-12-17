@@ -25,7 +25,15 @@ const formatTimeRange = (start?: string, end?: string) => {
   return startLabel || endLabel;
 };
 
-const LiveMonitorHeader = () => {
+const LiveMonitorHeader = ({
+  onStudents,
+  showBack,
+  onBack,
+}: {
+  onStudents: () => void;
+  showBack: boolean;
+  onBack: () => void;
+}) => {
   const navigation = useNavigation<any>();
   const dispatch = useDispatch<any>();
   const route = useRoute<any>();
@@ -53,6 +61,11 @@ const LiveMonitorHeader = () => {
 
   return (
     <View style={styles.header}>
+      {showBack ? (
+        <Pressable style={styles.backBtn} onPress={onBack}>
+          <SvgLoader svgFilePath="classDetailBackArrow" width={22} height={22} color="#1F1E1C" />
+        </Pressable>
+      ) : null}
       <View style={styles.titleBlock}>
         <View style={styles.titleRow}>
           <Text style={styles.title} numberOfLines={1}>
@@ -82,15 +95,17 @@ const LiveMonitorHeader = () => {
           <Text style={styles.timeLeft}>{LIVE_TIME_LEFT}</Text>
         </View>
 
-        <View style={styles.studentsBtn}>
-          <SvgLoader
-            svgFilePath="sidebarStudent360"
-            width={18}
-            height={18}
-            color="#1F1E1C"
-          />
-          <Text style={styles.studentsText}>Students</Text>
-        </View>
+        {showBack ? null : (
+          <Pressable onPress={onStudents} style={styles.studentsBtn}>
+            <SvgLoader
+              svgFilePath="sidebarStudent360"
+              width={18}
+              height={18}
+              color="#1F1E1C"
+            />
+            <Text style={styles.studentsText}>Students</Text>
+          </Pressable>
+        )}
 
         <Pressable onPress={endClass} style={styles.endBtn}>
           <Text style={styles.endText} numberOfLines={1}>
@@ -112,6 +127,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
+  },
+  backBtn: {
+    width: 48,
+    height: 48,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actions: {
     flexDirection: 'row',
