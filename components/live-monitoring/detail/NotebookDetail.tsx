@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ScoreCurve } from '@/components/live-monitoring/LiveResultGraphs';
+import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
 import {
   LIVE_NOTEBOOK_DETAIL,
   LIVE_NOTEBOOK_RESULTS,
@@ -7,7 +9,13 @@ import {
 } from '@/demoData/liveMonitoringDemoData';
 import { DetailHeader, ResultGroup, SeeAllButton, styles } from '@/components/live-monitoring/detail/shared';
 
-const NotebookResults = () => (
+const scoreValue = (score: string) => Number(score.split('/')[0]) || 0;
+
+const NotebookResults = ({
+  onSelect,
+}: {
+  onSelect: (person: { name: string; score: string }) => void;
+}) => (
   <View style={styles.stack}>
     <View style={[styles.countRow, styles.resultsCount]}>
       <Text style={styles.count}>{LIVE_NOTEBOOK_RESULTS.score}</Text>
@@ -32,11 +40,17 @@ const NotebookResults = () => (
       <Text style={[styles.headerMeta, styles.tapHintText]}>{LIVE_NOTEBOOK_RESULTS.tapHint}</Text>
     </View>
     <View style={styles.groups}>
-      <ResultGroup label={LIVE_NOTEBOOK_RESULTS.topLabel} tone="top" people={LIVE_NOTEBOOK_RESULTS.top} />
+      <ResultGroup
+        label={LIVE_NOTEBOOK_RESULTS.topLabel}
+        tone="top"
+        people={LIVE_NOTEBOOK_RESULTS.top}
+        onPress={onSelect}
+      />
       <ResultGroup
         label={LIVE_NOTEBOOK_RESULTS.helpLabel}
         tone="help"
         people={LIVE_NOTEBOOK_RESULTS.help}
+        onPress={onSelect}
       />
     </View>
   </View>
@@ -48,7 +62,10 @@ const NotebookDetail = ({
 }: {
   results: boolean;
   onSeeResults: () => void;
-}) => (
+}) => {
+  const [selected, setSelected] = useState<{ name: string; score: number } | null>(null);
+
+  return (
   <View style={[styles.detailColumn, styles.grow]}>
     <DetailHeader
       title={results ? LIVE_NOTEBOOK_RESULTS.title : LIVE_NOTEBOOK_DETAIL.title}
@@ -56,7 +73,9 @@ const NotebookDetail = ({
     />
     {results ? (
       <>
-        <NotebookResults />
+        <NotebookResults
+          onSelect={(person) => setSelected({ name: person.name, score: scoreValue(person.score) })}
+        />
         <View style={styles.quizActions}>
           <SeeAllButton label={LIVE_NOTEBOOK_RESULTS.seeAllLabel} />
         </View>
@@ -88,7 +107,9 @@ const NotebookDetail = ({
         </View>
       </>
     )}
+    <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
   </View>
-);
+  );
+};
 
 export default NotebookDetail;

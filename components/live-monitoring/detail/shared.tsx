@@ -19,10 +19,12 @@ export const ResultGroup = ({
   label,
   tone,
   people,
+  onPress,
 }: {
   label: string;
   tone: 'top' | 'help';
   people: { name: string; score: string }[];
+  onPress?: (person: { name: string; score: string }) => void;
 }) => {
   const dotStyle = [styles.dot, tone === 'top' && styles.resultDotFull];
   const scoreColor = tone === 'top' ? styles.scoreFull : styles.scoreLow;
@@ -34,13 +36,13 @@ export const ResultGroup = ({
       </View>
       <View style={styles.groupNames}>
         {people.map((person) => (
-          <View key={person.name} style={styles.line}>
+          <Pressable key={person.name} style={styles.line} onPress={() => onPress?.(person)}>
             <View style={styles.resultName}>
               <View style={dotStyle} />
               <Text style={[styles.hint, styles.ink]}>{person.name}</Text>
             </View>
             <Text style={[styles.hint, styles.resultScore, scoreColor]}>{person.score}</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
     </View>

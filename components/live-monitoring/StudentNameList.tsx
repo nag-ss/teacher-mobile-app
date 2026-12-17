@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import { LIVE_QUIZ_STUDENTS, LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
+import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
 
 const COLUMNS = 6;
 const GAP = 6;
@@ -26,11 +27,13 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
   const [present, setPresent] = useState(
     () => new Set(LIVE_STUDENTS.students.filter((student) => student.present).map((student) => student.name)),
   );
-  const chips: { name: string; tone: Tone; score?: string }[] = marks
+  const [selected, setSelected] = useState<{ name: string; score: number } | null>(null);
+  const chips: { name: string; tone: Tone; score?: string; marks?: number }[] = marks
     ? LIVE_QUIZ_STUDENTS.students.map((student) => ({
         name: student.name,
         tone: band(student.score),
         score: `${student.score}/20`,
+        marks: student.score,
       }))
     : LIVE_STUDENTS.students.map((student) => ({
         name: student.name,
@@ -114,7 +117,11 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
                 <Pressable
                   key={student.name}
                   onPress={() => {
-                    if (marks || student.tone === 'high') return;
+                    if (marks && student.marks != null) {
+                      setSelected({ name: student.name, score: student.marks });
+                      return;
+                    }
+                    if (student.tone === 'high') return;
                     markPresent(student.name);
                     showToast(`${student.name} ${LIVE_STUDENTS.markedPresent}`);
                   }}
@@ -140,6 +147,7 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
         {marks ? LIVE_QUIZ_STUDENTS.footer : LIVE_STUDENTS.footer}
       </Text>
       {marks ? null : <Toast message={toastMessage} />}
+      <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
     </View>
   );
 };

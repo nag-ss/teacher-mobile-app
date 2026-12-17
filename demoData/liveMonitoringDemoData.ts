@@ -241,6 +241,37 @@ export const LIVE_QUIZ_RESULTS = {
   ],
 };
 
+export const LIVE_NOTEBOOK_PAGE = {
+  suffix: 'notebook',
+  meta: 'Page 14 · today 8:44 · read-only',
+  prev: 'Page 13',
+  next: 'Page 15',
+  student360: 'Open in Student 360',
+  close: 'Close',
+};
+
+export const LIVE_QUIZ_PANEL = {
+  quiz: 'Quiz 1',
+  status: 'present',
+  marksSuffix: '/ 20 marks',
+  submitted: 'Submitted 8:49',
+  right: 'Right',
+  wrong: 'Wrong',
+  part: 'Part',
+  notebook: 'Open notebook',
+  student360: 'Open in Student 360',
+  questions: [
+    { id: 'Q1', kind: 'Objective', max: 2 },
+    { id: 'Q2', kind: 'Objective', max: 2 },
+    { id: 'Q3', kind: 'Objective', max: 2 },
+    { id: 'Q4', kind: 'Objective', max: 2 },
+    { id: 'Q5', kind: 'Objective', max: 2 },
+    { id: 'Q6', kind: 'Objective', max: 2 },
+    { id: 'Q7', kind: 'Subjective', max: 4 },
+    { id: 'Q8', kind: 'Subjective', max: 4 },
+  ],
+};
+
 export const LIVE_QUIZ_STUDENTS = {
   helpLabel: 'Needs help',
   highLabel: '17+',

@@ -1,10 +1,18 @@
+import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { QuizResultBars } from '@/components/live-monitoring/LiveResultGraphs';
+import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
 import { LIVE_QUIZ_DETAIL, LIVE_QUIZ_RESULTS, liveQuizDetailFill } from '@/demoData/liveMonitoringDemoData';
 import { DetailHeader, ResultGroup, SeeAllButton, styles } from '@/components/live-monitoring/detail/shared';
 
-const QuizResults = () => (
+const scoreValue = (score: string) => Number(score.split('/')[0]) || 0;
+
+const QuizResults = ({
+  onSelect,
+}: {
+  onSelect: (person: { name: string; score: string }) => void;
+}) => (
   <View style={styles.stack}>
     <View style={[styles.countRow, styles.resultsCount]}>
       <Text style={styles.count}>{LIVE_QUIZ_RESULTS.average}</Text>
@@ -19,8 +27,13 @@ const QuizResults = () => (
       <Text style={[styles.headerMeta, styles.tapHintText]}>{LIVE_QUIZ_RESULTS.tapHint}</Text>
     </View>
     <View style={styles.groups}>
-      <ResultGroup label={LIVE_QUIZ_RESULTS.topLabel} tone="top" people={LIVE_QUIZ_RESULTS.top} />
-      <ResultGroup label={LIVE_QUIZ_RESULTS.helpLabel} tone="help" people={LIVE_QUIZ_RESULTS.help} />
+      <ResultGroup label={LIVE_QUIZ_RESULTS.topLabel} tone="top" people={LIVE_QUIZ_RESULTS.top} onPress={onSelect} />
+      <ResultGroup
+        label={LIVE_QUIZ_RESULTS.helpLabel}
+        tone="help"
+        people={LIVE_QUIZ_RESULTS.help}
+        onPress={onSelect}
+      />
     </View>
   </View>
 );
@@ -37,14 +50,19 @@ const QuizDetail = ({
   onSeeResults: () => void;
   onEndQuiz: () => void;
   onSeeAll: () => void;
-}) => (
+}) => {
+  const [selected, setSelected] = useState<{ name: string; score: number } | null>(null);
+
+  return (
   <View style={[styles.detailColumn, styles.grow]}>
     <DetailHeader
       title={showResults ? LIVE_QUIZ_RESULTS.title : LIVE_QUIZ_DETAIL.title}
       meta={ended ? LIVE_QUIZ_RESULTS.ended : LIVE_QUIZ_DETAIL.sent}
     />
     {showResults ? (
-      <QuizResults />
+      <QuizResults
+        onSelect={(person) => setSelected({ name: person.name, score: scoreValue(person.score) })}
+      />
     ) : (
       <View style={styles.stack}>
         <View style={styles.countBlock}>
@@ -60,7 +78,11 @@ const QuizDetail = ({
         <Text style={[styles.statusText, styles.resultsLabel]}>{LIVE_QUIZ_DETAIL.resultsLabel}</Text>
         <View style={styles.results}>
           {LIVE_QUIZ_DETAIL.students.map((student) => (
-            <View key={student.name} style={[styles.line, styles.resultItem]}>
+            <Pressable
+              key={student.name}
+              style={[styles.line, styles.resultItem]}
+              onPress={() => setSelected({ name: student.name, score: scoreValue(student.score) })}
+            >
               <View style={styles.resultName}>
                 <View style={[styles.dot, student.tone === 'full' && styles.resultDotFull]} />
                 <Text style={[styles.hint, styles.ink]}>{student.name}</Text>
@@ -74,7 +96,7 @@ const QuizDetail = ({
               >
                 {student.score}
               </Text>
-            </View>
+            </Pressable>
           ))}
         </View>
         <Text style={[styles.hint, styles.quizNote]}>{LIVE_QUIZ_DETAIL.note}</Text>
@@ -101,7 +123,9 @@ const QuizDetail = ({
         </>
       )}
     </View>
+    <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
   </View>
-);
+  );
+};
 
 export default QuizDetail;
