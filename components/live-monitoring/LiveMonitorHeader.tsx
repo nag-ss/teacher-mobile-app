@@ -6,6 +6,7 @@ import moment from 'moment';
 import SvgLoader from '@/utils/SvgLoader';
 import { getGradeChip } from '@/utils/grade';
 import { clearJoinedClass } from '@/store/liveMonitoringSlice';
+import { LIVE_TIME_LEFT } from '@/demoData/liveMonitoringDemoData';
 
 const TIME_FMT = 'HH:mm:ss';
 
@@ -78,7 +79,7 @@ const LiveMonitorHeader = () => {
             <View style={styles.liveDot} />
             <Text style={styles.liveText}>LIVE</Text>
           </View>
-          <Text style={styles.timeLeft}>32:10 left</Text>
+          <Text style={styles.timeLeft}>{LIVE_TIME_LEFT}</Text>
         </View>
 
         <View style={styles.studentsBtn}>

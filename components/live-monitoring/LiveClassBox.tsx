@@ -2,72 +2,37 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
-  PREP_CLASS_ADD_ROW,
-  PREP_CLASS_HEADER,
-  type PrepClassIconTone,
-  type PrepClassRowIcon,
-} from '@/demoData/prepClassDemoData';
+  LIVE_ATTENDANCE,
+  LIVE_CLASS_ADD_ROW,
+  LIVE_CLASS_HEADER,
+  LIVE_CLASS_ROWS,
+  liveAttendanceFill,
+} from '@/demoData/liveMonitoringDemoData';
 
-const LIVE_CLASS_ROWS: {
-  title: string;
-  meta: string;
-  icon: PrepClassRowIcon | 'sidebarStudent360';
-  tone?: PrepClassIconTone;
-  action: 'sections' | 'send';
-}[] = [
-  {
-    title: 'Attendance',
-    meta: 'Students tap “I’m present” on their tablet',
-    icon: 'sidebarStudent360',
-    action: 'send',
-  },
-  {
-    title: 'Lesson page',
-    meta: 'On the smart board · tick sections as you teach',
-    icon: 'lesson',
-    action: 'sections',
-  },
-  {
-    title: 'Quiz 1',
-    meta: '6 objective, 2 subjective · Moderate · 10 min · 20 marks',
-    icon: 'questionMark',
-    tone: 'dark',
-    action: 'send',
-  },
-  {
-    title: 'Worked example check',
-    meta: 'Notebook Check · check the worked example is copied with each step',
-    icon: 'notebook',
-    action: 'send',
-  },
-  {
-    title: 'Formula sheet.pdf',
-    meta: 'Generated · Formula sheet · 1 page',
-    icon: 'sheet',
-    tone: 'outline',
-    action: 'send',
-  },
-];
+type LiveClassBoxProps = {
+  selectedTitle: string | null;
+  onSelect: (title: string) => void;
+};
 
-const LiveClassBox = () => {
-  const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
+const LiveClassBox = ({ selectedTitle, onSelect }: LiveClassBoxProps) => {
+  const [attendanceSent, setAttendanceSent] = useState(false);
 
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{PREP_CLASS_HEADER.title}</Text>
-        <Text style={styles.headerMeta}>
-          Send anything, whenever you’re ready
-        </Text>
+        <Text style={styles.headerTitle}>{LIVE_CLASS_HEADER.title}</Text>
+        <Text style={styles.headerMeta}>{LIVE_CLASS_HEADER.meta}</Text>
       </View>
 
       {LIVE_CLASS_ROWS.map((row) => {
         const tone = row.tone ?? 'light';
         const selected = selectedTitle === row.title;
+        const attendanceSentRow = row.title === LIVE_ATTENDANCE.title && attendanceSent;
+        const attendanceOpen = attendanceSentRow && selected;
         return (
           <Pressable
             key={row.title}
-            onPress={() => setSelectedTitle(row.title)}
+            onPress={() => onSelect(row.title)}
             style={[styles.card, selected && styles.cardSelected]}
           >
             <View
@@ -87,12 +52,25 @@ const LiveClassBox = () => {
 
             <View style={styles.rowTextCol}>
               <Text style={styles.rowTitle}>{row.title}</Text>
-              <Text style={styles.rowMeta}>{row.meta}</Text>
+              {attendanceOpen ? (
+                <View style={styles.presentRow}>
+                  <Text style={styles.rowMeta}>
+                    {LIVE_ATTENDANCE.present} of {LIVE_ATTENDANCE.total} present ·
+                  </Text>
+                  <View style={styles.track}>
+                    <View style={[styles.fill, { width: liveAttendanceFill }]} />
+                  </View>
+                </View>
+              ) : attendanceSentRow ? (
+                <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.countedMeta}</Text>
+              ) : (
+                <Text style={styles.rowMeta}>{row.meta}</Text>
+              )}
             </View>
 
             {row.action === 'sections' ? (
               <View style={styles.sections}>
-                <Text style={styles.sectionsText}>0 of 6 sections</Text>
+                <Text style={styles.sectionsText}>{row.trailing}</Text>
                 <SvgLoader
                   svgFilePath="rightChevron"
                   width={16}
@@ -100,10 +78,24 @@ const LiveClassBox = () => {
                   color="#6F6C66"
                 />
               </View>
+            ) : attendanceOpen ? (
+              <Pressable style={styles.openButton}>
+                <View style={styles.openDot} />
+                <Text style={styles.openButtonText}>Open</Text>
+              </Pressable>
+            ) : attendanceSentRow ? (
+              <Text style={styles.countText}>
+                {LIVE_ATTENDANCE.countedByTask} of {LIVE_ATTENDANCE.total}
+              </Text>
             ) : (
-              <View style={styles.rowButton}>
+              <Pressable
+                style={styles.rowButton}
+                onPress={() => {
+                  if (row.title === LIVE_ATTENDANCE.title) setAttendanceSent(true);
+                }}
+              >
                 <Text style={styles.rowButtonText}>Send</Text>
-              </View>
+              </Pressable>
             )}
           </Pressable>
         );
@@ -111,8 +103,8 @@ const LiveClassBox = () => {
 
       <View style={styles.dashedBox}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
-        <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
-        <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
+        <Text style={styles.addTitle}>{LIVE_CLASS_ADD_ROW.title}</Text>
+        <Text style={styles.addHint}>{LIVE_CLASS_ADD_ROW.hint}</Text>
       </View>
     </View>
   );
@@ -206,6 +198,45 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D9D7D0',
   },
+  presentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  track: {
+    width: 120,
+    height: 6,
+    borderRadius: 4,
+    backgroundColor: '#E6E4DE',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: 4,
+    backgroundColor: '#1F1E1C',
+  },
+  openButton: {
+    width: 64,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#1F1E1C',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  openButtonText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#FFFFFF',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  openDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFFFFF',
+  },
   rowButton: {
     width: 88,
     height: 48,
@@ -213,6 +244,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#1F1E1C',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  countText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
   },
   rowButtonText: {
     fontSize: 14,
