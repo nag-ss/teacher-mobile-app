@@ -4,6 +4,7 @@ import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
 import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
 import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
 import ClassEndingSoonModal from '@/components/live-monitoring/ClassEndingSoonModal';
+import EndQuizModal from '@/components/live-monitoring/EndQuizModal';
 import StudentNameList from '@/components/live-monitoring/StudentNameList';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
@@ -22,11 +23,12 @@ const DashboardScreen = () => {
   const [notebookResults, setNotebookResults] = useState(false);
   const [quizResults, setQuizResults] = useState(false);
   const [quizEnded, setQuizEnded] = useState(false);
+  const [endQuizOpen, setEndQuizOpen] = useState(false);
   const quizOver = quizEnded || LIVE_QUIZ_DETAIL.timeOver;
   const notebookFinished = LIVE_NOTEBOOK_DETAIL.checkingDone || LIVE_NOTEBOOK_DETAIL.closed;
   const notebookOver = notebookResults || notebookFinished;
   const { toastMessage, showToast } = useToastMessage();
-  const [studentListOpen, setStudentListOpen] = useState(false);
+  const [studentList, setStudentList] = useState<'attendance' | 'marks' | null>(null);
 
   const selectRow = (title: string) => {
     if (title !== LIVE_QUIZ.title && !quizOver) setQuizResults(false);
@@ -36,13 +38,21 @@ const DashboardScreen = () => {
   return (
     <View style={styles.screen}>
       <LiveMonitorHeader
-        showBack={studentListOpen}
-        onStudents={() => setStudentListOpen(true)}
-        onBack={() => setStudentListOpen(false)}
+        showBack={studentList != null}
+        onStudents={() => setStudentList('attendance')}
+        onBack={() => setStudentList(null)}
       />
       <ClassEndingSoonModal />
-      {studentListOpen ? (
-        <StudentNameList />
+      <EndQuizModal
+        visible={endQuizOpen}
+        onCancel={() => setEndQuizOpen(false)}
+        onConfirm={() => {
+          setEndQuizOpen(false);
+          setQuizEnded(true);
+        }}
+      />
+      {studentList ? (
+        <StudentNameList mode={studentList} />
       ) : (
       <View style={styles.content}>
         <View style={styles.classColumn}>
@@ -55,7 +65,10 @@ const DashboardScreen = () => {
               showToast(LIVE_ATTENDANCE.sentToast);
             }}
             quizSent={quizSent}
-            onQuizSent={() => setQuizSent(true)}
+            onQuizSent={() => {
+              setQuizSent(true);
+              showToast(LIVE_QUIZ.sentToast);
+            }}
             notebookSent={notebookSent}
             notebookFinished={notebookFinished}
             onNotebookSent={() => setNotebookSent(true)}
@@ -73,7 +86,8 @@ const DashboardScreen = () => {
           quizOver={quizOver}
           quizResults={quizResults}
           onSeeQuizResults={() => setQuizResults(true)}
-          onEndQuiz={() => setQuizEnded(true)}
+          onEndQuiz={() => setEndQuizOpen(true)}
+          onSeeAllStudents={() => setStudentList('marks')}
         />
       </View>
       )}

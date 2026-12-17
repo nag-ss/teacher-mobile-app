@@ -30,11 +30,13 @@ const QuizDetail = ({
   showResults,
   onSeeResults,
   onEndQuiz,
+  onSeeAll,
 }: {
   ended: boolean;
   showResults: boolean;
   onSeeResults: () => void;
   onEndQuiz: () => void;
+  onSeeAll: () => void;
 }) => (
   <View style={[styles.detailColumn, styles.grow]}>
     <DetailHeader
@@ -80,14 +82,14 @@ const QuizDetail = ({
     )}
     <View style={styles.quizActions}>
       {ended ? (
-        <SeeAllButton label={LIVE_QUIZ_DETAIL.seeAllLabel} />
+        <SeeAllButton label={LIVE_QUIZ_DETAIL.seeAllLabel} onPress={onSeeAll} />
       ) : (
         <>
           <Pressable style={[styles.actionBtn, styles.outline]} onPress={onEndQuiz}>
             <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.endLabel}</Text>
           </Pressable>
           {showResults ? (
-            <Pressable style={[styles.actionBtn, styles.outline, styles.seeAllHalf]}>
+            <Pressable style={[styles.actionBtn, styles.outline, styles.seeAllHalf]} onPress={onSeeAll}>
               <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.seeAllLabel}</Text>
               <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
             </Pressable>

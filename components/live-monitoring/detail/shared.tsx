@@ -8,8 +8,8 @@ export const DetailHeader = ({ title, meta }: { title: string; meta: string }) =
   </View>
 );
 
-export const SeeAllButton = ({ label }: { label: string }) => (
-  <Pressable style={[styles.seeAll, styles.outline]}>
+export const SeeAllButton = ({ label, onPress }: { label: string; onPress?: () => void }) => (
+  <Pressable style={[styles.seeAll, styles.outline]} onPress={onPress}>
     <Text style={styles.everyoneText}>{label}</Text>
     <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
   </Pressable>

@@ -113,6 +113,15 @@ export const LIVE_QUIZ = {
   doneLabel: '18 of 46 done',
   resultsLabel: 'Results',
   liveLabel: 'Live',
+  sentToast: 'Quiz 1 sent to 46 students.',
+};
+
+export const LIVE_QUIZ_END = {
+  title: 'End Quiz 1 now?',
+  meta: '18 of 46 done · 4:20 left',
+  body: 'It ends for everyone. Unfinished answers are marked as they are.',
+  cancelLabel: 'Cancel',
+  endLabel: 'End quiz',
 };
 
 export const liveAttendanceFill =
@@ -229,6 +238,42 @@ export const LIVE_QUIZ_RESULTS = {
   help: [
     { name: 'Gayatri V.', score: '5/20' },
     { name: 'Lohith R.', score: '5/20' },
+  ],
+};
+
+export const LIVE_QUIZ_STUDENTS = {
+  helpLabel: 'Needs help',
+  highLabel: '17+',
+  midLabel: '10-16',
+  lowLabel: 'Below 10',
+  footer: 'Sorted by marks · tap a student for their answers',
+  students: [
+    { name: 'Aarav R.', score: 20 },
+    { name: 'Divya M.', score: 20 },
+    { name: 'Karthik A.', score: 20 },
+    { name: 'Nikhil J.', score: 19 },
+    { name: 'Ravi S.', score: 19 },
+    { name: 'Tejas D.', score: 19 },
+    { name: 'Lakshmi C.', score: 16 },
+    { name: 'Pranav N.', score: 16 },
+    { name: 'Sai V.', score: 16 },
+    { name: 'Varun R.', score: 15 },
+    { name: 'Abhinav R.', score: 15 },
+    { name: 'Farhan M.', score: 15 },
+    { name: 'Deepika S.', score: 14 },
+    { name: 'Kavya A.', score: 14 },
+    { name: 'Rohit J.', score: 14 },
+    { name: 'Jahnavi D.', score: 13 },
+    { name: 'Meghana L.', score: 13 },
+    { name: 'Rahul P.', score: 13 },
+    { name: 'Riya M.', score: 9 },
+    { name: 'Uma A.', score: 9 },
+    { name: 'Zoya J.', score: 9 },
+    { name: 'Esha S.', score: 8 },
+    { name: 'Jayesh D.', score: 8 },
+    { name: 'Pallavi L.', score: 8 },
+    { name: 'Charan P.', score: 7 },
+    { name: 'Ishaan G.', score: 7 },
   ],
 };
 

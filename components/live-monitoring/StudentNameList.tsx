@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
-import { LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
+import { LIVE_QUIZ_STUDENTS, LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
 
 const COLUMNS = 6;
 const GAP = 6;
@@ -15,18 +15,46 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-const StudentNameList = () => {
-  const [filter, setFilter] = useState<'all' | 'absent'>('all');
+type Tone = 'high' | 'mid' | 'low';
+
+const band = (score: number): Tone => (score >= 17 ? 'high' : score >= 10 ? 'mid' : 'low');
+
+const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
+  const marks = mode === 'marks';
+  const [filter, setFilter] = useState<'all' | 'narrow'>('all');
   const { toastMessage, showToast } = useToastMessage();
   const [present, setPresent] = useState(
     () => new Set(LIVE_STUDENTS.students.filter((student) => student.present).map((student) => student.name)),
   );
-  const presentCount = LIVE_STUDENTS.students.filter((student) => present.has(student.name)).length;
-  const notYetCount = LIVE_STUDENTS.students.length - presentCount;
-  const shown = LIVE_STUDENTS.students.filter((student) => filter === 'all' || !present.has(student.name));
+  const chips: { name: string; tone: Tone; score?: string }[] = marks
+    ? LIVE_QUIZ_STUDENTS.students.map((student) => ({
+        name: student.name,
+        tone: band(student.score),
+        score: `${student.score}/20`,
+      }))
+    : LIVE_STUDENTS.students.map((student) => ({
+        name: student.name,
+        tone: (present.has(student.name) ? 'high' : 'low') as Tone,
+      }));
+  const shown = chips.filter((student) => filter === 'all' || student.tone === 'low');
   const rows = Array.from({ length: Math.ceil(shown.length / COLUMNS) }, (_, index) =>
     shown.slice(index * COLUMNS, index * COLUMNS + COLUMNS),
   );
+  const counts = {
+    high: chips.filter((student) => student.tone === 'high').length,
+    mid: chips.filter((student) => student.tone === 'mid').length,
+    low: chips.filter((student) => student.tone === 'low').length,
+  };
+  const legend = marks
+    ? [
+        { label: LIVE_QUIZ_STUDENTS.highLabel, count: counts.high, dot: styles.presentDot },
+        { label: LIVE_QUIZ_STUDENTS.midLabel, count: counts.mid, dot: styles.midDot },
+        { label: LIVE_QUIZ_STUDENTS.lowLabel, count: counts.low, dot: styles.notYetDot },
+      ]
+    : [
+        { label: LIVE_STUDENTS.presentLabel, count: counts.high, dot: styles.presentDot },
+        { label: LIVE_STUDENTS.notYetLabel, count: counts.low, dot: styles.notYetDot },
+      ];
 
   const markPresent = (name: string) => {
     setPresent((current) => {
@@ -44,30 +72,27 @@ const StudentNameList = () => {
           onPress={() => setFilter('all')}
           style={[styles.filter, styles.allFilter, filter === 'all' && styles.filterOn]}
         >
-          <Text style={[styles.text, styles.semi, filter === 'all' && styles.filterTextOn]}>
+          <Text style={[styles.text, styles.ink, styles.semi, filter === 'all' && styles.filterTextOn]}>
             {LIVE_STUDENTS.allLabel}
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => setFilter('absent')}
-          style={[styles.filter, styles.absentFilter, filter === 'absent' && styles.filterOn]}
+          onPress={() => setFilter('narrow')}
+          style={[styles.filter, styles.absentFilter, filter === 'narrow' && styles.filterOn]}
         >
-          <Text style={[styles.text, styles.semi, filter === 'absent' && styles.filterTextOn]}>
-            {LIVE_STUDENTS.absentLabel}
+          <Text style={[styles.text, styles.ink, styles.semi, filter === 'narrow' && styles.filterTextOn]}>
+            {marks ? LIVE_QUIZ_STUDENTS.helpLabel : LIVE_STUDENTS.absentLabel}
           </Text>
         </Pressable>
 
         <View style={[styles.line, styles.legend]}>
-          <View style={[styles.line, styles.legendItem]}>
-            <View style={[styles.legendDot, styles.presentDot]} />
-            <Text style={[styles.text, styles.regular]}>{LIVE_STUDENTS.presentLabel}</Text>
-            <Text style={[styles.text, styles.bold]}>{presentCount}</Text>
-          </View>
-          <View style={[styles.line, styles.legendItem]}>
-            <View style={[styles.legendDot, styles.notYetDot]} />
-            <Text style={[styles.text, styles.regular]}>{LIVE_STUDENTS.notYetLabel}</Text>
-            <Text style={[styles.text, styles.bold]}>{notYetCount}</Text>
-          </View>
+          {legend.map((item) => (
+            <View key={item.label} style={[styles.line, styles.legendItem]}>
+              <View style={[styles.legendDot, item.dot]} />
+              <Text style={[styles.text, styles.muted, styles.regular]}>{item.label}</Text>
+              <Text style={[styles.text, styles.ink, styles.heavy, styles.legendCount]}>{item.count}</Text>
+            </View>
+          ))}
         </View>
       </View>
 
@@ -78,27 +103,32 @@ const StudentNameList = () => {
         keyExtractor={(row) => row[0].name}
         showsVerticalScrollIndicator={false}
         renderItem={({ item: row }) => (
-          <View style={[styles.row, row.length === COLUMNS && styles.rowFull]}>
+          <View style={[styles.line, styles.row, row.length === COLUMNS && styles.rowFull]}>
             {row.map((student) => {
-              const isPresent = present.has(student.name);
+              const tone = {
+                high: { text: styles.presentText, avatar: styles.avatarPresent },
+                mid: { text: styles.muted, avatar: styles.avatarMid },
+                low: { text: styles.absentText, avatar: styles.avatarAbsent },
+              }[student.tone];
               return (
                 <Pressable
                   key={student.name}
                   onPress={() => {
-                    if (isPresent) return;
+                    if (marks || student.tone === 'high') return;
                     markPresent(student.name);
                     showToast(`${student.name} ${LIVE_STUDENTS.markedPresent}`);
                   }}
-                  style={styles.chip}
+                  style={[styles.line, styles.chip]}
                 >
-                  <View style={[styles.avatar, isPresent ? styles.avatarPresent : styles.avatarAbsent]}>
-                    <Text style={[styles.small, styles.initials, isPresent ? styles.presentText : styles.absentText]}>
-                      {initials(student.name)}
-                    </Text>
+                  <View style={[styles.avatar, tone.avatar]}>
+                    <Text style={[styles.small, styles.heavy, tone.text]}>{initials(student.name)}</Text>
                   </View>
-                  <Text style={[styles.text, styles.semi, styles.name]} numberOfLines={1}>
+                  <Text style={[styles.text, styles.ink, styles.semi, styles.name]} numberOfLines={1}>
                     {student.name}
                   </Text>
+                  {student.score ? (
+                    <Text style={[styles.text, styles.heavy, tone.text]}>{student.score}</Text>
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -106,8 +136,10 @@ const StudentNameList = () => {
         )}
       />
 
-      <Text style={[styles.small, styles.footer]}>{LIVE_STUDENTS.footer}</Text>
-      <Toast message={toastMessage} />
+      <Text style={[styles.small, styles.regular, styles.footer]}>
+        {marks ? LIVE_QUIZ_STUDENTS.footer : LIVE_STUDENTS.footer}
+      </Text>
+      {marks ? null : <Toast message={toastMessage} />}
     </View>
   );
 };
@@ -157,6 +189,9 @@ const styles = StyleSheet.create({
   legendItem: {
     gap: 6,
   },
+  legendCount: {
+    marginLeft: 6,
+  },
   text: {
     fontSize: 14,
     lineHeight: 18,
@@ -167,16 +202,19 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     includeFontPadding: false,
   },
-  semi: {
+  ink: {
     color: '#1F1E1C',
+  },
+  muted: {
+    color: '#6F6C66',
+  },
+  semi: {
     fontFamily: 'Inter_600SemiBold',
   },
   regular: {
-    color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
   },
-  bold: {
-    color: '#1F1E1C',
+  heavy: {
     fontFamily: 'Inter_700Bold',
   },
   legendDot: {
@@ -190,6 +228,9 @@ const styles = StyleSheet.create({
   notYetDot: {
     backgroundColor: '#D69A1E',
   },
+  midDot: {
+    backgroundColor: '#8A8880',
+  },
   list: {
     flex: 1,
   },
@@ -197,7 +238,6 @@ const styles = StyleSheet.create({
     gap: GAP,
   },
   row: {
-    flexDirection: 'row',
     gap: GAP,
   },
   rowFull: {
@@ -211,8 +251,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E6E4DE',
     paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 12,
   },
   avatar: {
@@ -228,8 +266,8 @@ const styles = StyleSheet.create({
   avatarAbsent: {
     backgroundColor: '#FBF2DF',
   },
-  initials: {
-    fontFamily: 'Inter_700Bold',
+  avatarMid: {
+    backgroundColor: '#F1EFEA',
   },
   presentText: {
     color: '#1E4FA6',
@@ -243,7 +281,6 @@ const styles = StyleSheet.create({
   footer: {
     marginTop: 12,
     color: '#8A8880',
-    fontFamily: 'Inter_400Regular',
   },
 });
 
