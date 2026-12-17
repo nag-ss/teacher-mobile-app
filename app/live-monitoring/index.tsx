@@ -10,9 +10,13 @@ import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
   LIVE_ATTENDANCE,
+  LIVE_ATTENDANCE_EVERYONE,
+  LIVE_NOTEBOOK,
   LIVE_NOTEBOOK_DETAIL,
+  LIVE_NOTEBOOK_EVERYONE,
   LIVE_QUIZ,
   LIVE_QUIZ_DETAIL,
+  LIVE_QUIZ_EVERYONE,
 } from '@/demoData/liveMonitoringDemoData';
 
 const DashboardScreen = () => {
@@ -28,7 +32,13 @@ const DashboardScreen = () => {
   const notebookFinished = LIVE_NOTEBOOK_DETAIL.checkingDone || LIVE_NOTEBOOK_DETAIL.closed;
   const notebookOver = notebookResults || notebookFinished;
   const { toastMessage, showToast } = useToastMessage();
-  const [studentList, setStudentList] = useState<'attendance' | 'marks' | null>(null);
+  const [studentList, setStudentList] = useState<'attendance' | 'marks' | 'notebooks' | null>(null);
+
+  const everyone = studentList
+    ? { notebooks: LIVE_NOTEBOOK_EVERYONE, marks: LIVE_QUIZ_EVERYONE, attendance: LIVE_ATTENDANCE_EVERYONE }[
+        studentList
+      ]
+    : null;
 
   const selectRow = (title: string) => {
     if (title !== LIVE_QUIZ.title && !quizOver) setQuizResults(false);
@@ -41,6 +51,9 @@ const DashboardScreen = () => {
         showBack={studentList != null}
         onStudents={() => setStudentList('attendance')}
         onBack={() => setStudentList(null)}
+        title={everyone?.title}
+        pill={everyone?.pill}
+        subtitle={everyone?.subtitle}
       />
       <ClassEndingSoonModal />
       <EndQuizModal
@@ -64,6 +77,7 @@ const DashboardScreen = () => {
               setAttendanceSent(true);
               showToast(LIVE_ATTENDANCE.sentToast);
             }}
+            onOpenAttendance={() => setStudentList('attendance')}
             quizSent={quizSent}
             onQuizSent={() => {
               setQuizSent(true);
@@ -71,7 +85,10 @@ const DashboardScreen = () => {
             }}
             notebookSent={notebookSent}
             notebookFinished={notebookFinished}
-            onNotebookSent={() => setNotebookSent(true)}
+            onNotebookSent={() => {
+              setNotebookSent(true);
+              showToast(LIVE_NOTEBOOK.sentToast);
+            }}
             quizOver={quizOver}
           />
           <Toast message={toastMessage} />
@@ -89,6 +106,7 @@ const DashboardScreen = () => {
             onSeeQuizResults={() => setQuizResults(true)}
             onEndQuiz={() => setEndQuizOpen(true)}
             onSeeAllStudents={() => setStudentList('marks')}
+            onSeeAllNotebooks={() => setStudentList('notebooks')}
           />
         </View>
       </View>

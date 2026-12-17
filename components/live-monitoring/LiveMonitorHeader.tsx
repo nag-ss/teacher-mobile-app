@@ -29,10 +29,16 @@ const LiveMonitorHeader = ({
   onStudents,
   showBack,
   onBack,
+  title: titleOverride,
+  pill: pillOverride,
+  subtitle: subtitleOverride,
 }: {
   onStudents: () => void;
   showBack: boolean;
   onBack: () => void;
+  title?: string;
+  pill?: string;
+  subtitle?: string;
 }) => {
   const navigation = useNavigation<any>();
   const dispatch = useDispatch<any>();
@@ -69,19 +75,19 @@ const LiveMonitorHeader = ({
       <View style={styles.titleBlock}>
         <View style={styles.titleRow}>
           <Text style={styles.title} numberOfLines={1}>
-            {title}
+            {titleOverride ?? title}
           </Text>
-          {pill ? (
+          {(pillOverride ?? pill) ? (
             <View style={styles.pill}>
               <Text style={styles.pillText} numberOfLines={1}>
-                {pill}
+                {pillOverride ?? pill}
               </Text>
             </View>
           ) : null}
         </View>
-        {subtitle ? (
+        {(subtitleOverride ?? subtitle) ? (
           <Text style={styles.subtitle} numberOfLines={1}>
-            {subtitle}
+            {subtitleOverride ?? subtitle}
           </Text>
         ) : null}
       </View>

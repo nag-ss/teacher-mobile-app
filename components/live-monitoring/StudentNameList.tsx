@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
-import { LIVE_QUIZ_STUDENTS, LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
+import { LIVE_NOTEBOOK_STUDENTS, LIVE_QUIZ_STUDENTS, LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
 import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
+import NotebookCheckPanel from '@/components/live-monitoring/NotebookCheckPanel';
 
 const COLUMNS = 6;
 const GAP = 6;
@@ -19,16 +20,25 @@ const initials = (name: string) =>
 type Tone = 'high' | 'mid' | 'low';
 
 const band = (score: number): Tone => (score >= 17 ? 'high' : score >= 10 ? 'mid' : 'low');
+const notebookBand = (score: number): Tone => (score >= 8 ? 'high' : score >= 5 ? 'mid' : 'low');
 
-const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
+const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' | 'notebooks' }) => {
   const marks = mode === 'marks';
+  const notebooks = mode === 'notebooks';
   const [filter, setFilter] = useState<'all' | 'narrow'>('all');
   const { toastMessage, showToast } = useToastMessage();
   const [present, setPresent] = useState(
     () => new Set(LIVE_STUDENTS.students.filter((student) => student.present).map((student) => student.name)),
   );
   const [selected, setSelected] = useState<{ name: string; score: number } | null>(null);
-  const chips: { name: string; tone: Tone; score?: string; marks?: number }[] = marks
+  const chips: { name: string; tone: Tone; score?: string; marks?: number }[] = notebooks
+    ? LIVE_NOTEBOOK_STUDENTS.students.map((student) => ({
+        name: student.name,
+        tone: notebookBand(student.score),
+        score: `${student.score}/10`,
+        marks: student.score,
+      }))
+    : marks
     ? LIVE_QUIZ_STUDENTS.students.map((student) => ({
         name: student.name,
         tone: band(student.score),
@@ -48,11 +58,12 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
     mid: chips.filter((student) => student.tone === 'mid').length,
     low: chips.filter((student) => student.tone === 'low').length,
   };
-  const legend = marks
+  const scoreList = notebooks ? LIVE_NOTEBOOK_STUDENTS : LIVE_QUIZ_STUDENTS;
+  const legend = marks || notebooks
     ? [
-        { label: LIVE_QUIZ_STUDENTS.highLabel, count: counts.high, dot: styles.presentDot },
-        { label: LIVE_QUIZ_STUDENTS.midLabel, count: counts.mid, dot: styles.midDot },
-        { label: LIVE_QUIZ_STUDENTS.lowLabel, count: counts.low, dot: styles.notYetDot },
+        { label: scoreList.highLabel, count: counts.high, dot: styles.presentDot },
+        { label: scoreList.midLabel, count: counts.mid, dot: styles.midDot },
+        { label: scoreList.lowLabel, count: counts.low, dot: styles.notYetDot },
       ]
     : [
         { label: LIVE_STUDENTS.presentLabel, count: counts.high, dot: styles.presentDot },
@@ -84,7 +95,7 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
           style={[styles.filter, styles.absentFilter, filter === 'narrow' && styles.filterOn]}
         >
           <Text style={[styles.text, styles.ink, styles.semi, filter === 'narrow' && styles.filterTextOn]}>
-            {marks ? LIVE_QUIZ_STUDENTS.helpLabel : LIVE_STUDENTS.absentLabel}
+            {notebooks ? LIVE_NOTEBOOK_STUDENTS.helpLabel : marks ? LIVE_QUIZ_STUDENTS.helpLabel : LIVE_STUDENTS.absentLabel}
           </Text>
         </Pressable>
 
@@ -117,7 +128,7 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
                 <Pressable
                   key={student.name}
                   onPress={() => {
-                    if (marks && student.marks != null) {
+                    if ((notebooks || marks) && student.marks != null) {
                       setSelected({ name: student.name, score: student.marks });
                       return;
                     }
@@ -144,10 +155,14 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' }) => {
       />
 
       <Text style={[styles.small, styles.regular, styles.footer]}>
-        {marks ? LIVE_QUIZ_STUDENTS.footer : LIVE_STUDENTS.footer}
+        {notebooks ? LIVE_NOTEBOOK_STUDENTS.footer : marks ? LIVE_QUIZ_STUDENTS.footer : LIVE_STUDENTS.footer}
       </Text>
-      {marks ? null : <Toast message={toastMessage} />}
-      <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
+      {marks || notebooks ? null : <Toast message={toastMessage} />}
+      {notebooks ? (
+        <NotebookCheckPanel student={selected} onClose={() => setSelected(null)} />
+      ) : (
+        <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
+      )}
     </View>
   );
 };

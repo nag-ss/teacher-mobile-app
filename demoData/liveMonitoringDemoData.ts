@@ -124,6 +124,12 @@ export const LIVE_QUIZ_END = {
   endLabel: 'End quiz',
 };
 
+export const LIVE_ATTENDANCE_EVERYONE = {
+  title: 'Students',
+  pill: 'Splitting · signs',
+  subtitle: 'VIII-A · Attendance open · 43 of 48 present',
+};
+
 export const liveAttendanceFill =
   `${(LIVE_ATTENDANCE.present / LIVE_ATTENDANCE.total) * 100}%` as `${number}%`;
 
@@ -132,6 +138,7 @@ export const liveQuizFill =
 
 export const LIVE_NOTEBOOK = {
   title: 'Worked example check',
+  sentToast: 'Worked example check sent to 46 students.',
   kind: 'Notebook Check',
   submitted: 12,
   total: 46,
@@ -188,6 +195,57 @@ export const LIVE_NOTEBOOK_RESULTS = {
   seeAllLabel: 'See all 46 notebooks',
 };
 
+export const LIVE_NOTEBOOK_CHECK = {
+  check: 'Worked example check',
+  marksSuffix: '/ 10',
+  kind: 'note-taking',
+  submitted: 'submitted 8:59',
+  notebook: 'Open Note Book',
+  student360: 'Open in Student 360',
+};
+
+export const LIVE_NOTEBOOK_EVERYONE = {
+  title: 'Worked example check · everyone',
+  pill: 'VIII-A · lecture 5',
+  subtitle: 'Done 9:02 · 46 notebooks · average 6.3/10',
+};
+
+export const LIVE_NOTEBOOK_STUDENTS = {
+  helpLabel: 'Needs help',
+  highLabel: '8+',
+  midLabel: '5–7',
+  lowLabel: 'Below 5',
+  footer: 'Sorted by score · tap a student to see their notebook',
+  students: [
+    { name: 'Aarav R.', score: 10 },
+    { name: 'Divya M.', score: 10 },
+    { name: 'Karthik A.', score: 9 },
+    { name: 'Nikhil J.', score: 9 },
+    { name: 'Ravi S.', score: 9 },
+    { name: 'Bhavya K.', score: 8 },
+    { name: 'Lakshmi C.', score: 8 },
+    { name: 'Deepika S.', score: 7 },
+    { name: 'Jahnavi D.', score: 7 },
+    { name: 'Meghana L.', score: 7 },
+    { name: 'Rahul P.', score: 7 },
+    { name: 'Varun R.', score: 7 },
+    { name: 'Abhinav R.', score: 7 },
+    { name: 'Ananya N.', score: 6 },
+    { name: 'Gautham V.', score: 6 },
+    { name: 'Keerthi R.', score: 6 },
+    { name: 'Nithya R.', score: 6 },
+    { name: 'Riya M.', score: 6 },
+    { name: 'Charan P.', score: 5 },
+    { name: 'Uma A.', score: 5 },
+    { name: 'Zoya J.', score: 5 },
+    { name: 'Jayesh D.', score: 5 },
+    { name: 'Ishaan G.', score: 4 },
+    { name: 'Vaishnavi C.', score: 3 },
+    { name: 'Gayatri V.', score: 2 },
+    { name: 'Lohith R.', score: 1 },
+  ],
+};
+
 export const LIVE_QUIZ_DETAIL = {
   title: 'Quiz 1 · live',
   sent: 'Sent 8:42',
@@ -209,6 +267,12 @@ export const LIVE_QUIZ_DETAIL = {
     { name: 'Karthik A.', score: '20/20', tone: 'full' as const },
     { name: 'Lohith R.', score: '5/20', tone: 'low' as const },
   ],
+};
+
+export const LIVE_QUIZ_EVERYONE = {
+  title: 'Quiz 1 · everyone',
+  pill: 'VIII-A · lecture 5',
+  subtitle: 'Ended 8:52 · 46 sat · 20 marks · average 61%',
 };
 
 export const LIVE_QUIZ_RESULTS = {

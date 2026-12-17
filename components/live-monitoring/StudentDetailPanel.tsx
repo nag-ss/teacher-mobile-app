@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import SvgLoader from '@/utils/SvgLoader';
 import { LIVE_QUIZ_PANEL } from '@/demoData/liveMonitoringDemoData';
 import NotebookModal from '@/components/live-monitoring/NotebookModal';
+import { studentPanelStyles } from '@/components/live-monitoring/studentPanelStyles';
 
 const JAHNAVI_MARKS = [2, 0, 2, 2, 0, 2, 3, 2];
 
@@ -61,9 +62,7 @@ const StudentDetailPanel = ({
             <View style={styles.scoreRow}>
               <Text style={styles.score}>{student.score}</Text>
               <Text style={styles.marks}>{LIVE_QUIZ_PANEL.marksSuffix}</Text>
-              <Text style={[styles.text, styles.muted, styles.regular, styles.submitted]}>
-                {LIVE_QUIZ_PANEL.submitted}
-              </Text>
+              <Text style={[styles.text, styles.muted, styles.regular]}>· {LIVE_QUIZ_PANEL.submitted}</Text>
             </View>
 
             <View style={styles.legend}>
@@ -128,94 +127,7 @@ const StudentDetailPanel = ({
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(31, 30, 28, 0.24)',
-  },
-  panel: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: 500,
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 20,
-    borderBottomLeftRadius: 20,
-    paddingTop: 24,
-    paddingHorizontal: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  titleBlock: {
-    flex: 1,
-    gap: 12,
-  },
-  title: {
-    height: 28,
-    fontSize: 20,
-    lineHeight: 28,
-    color: '#1F1E1C',
-    fontFamily: 'Montserrat_700Bold',
-    includeFontPadding: false,
-  },
-  meta: {
-    height: 16,
-    fontSize: 14,
-    lineHeight: 16,
-    includeFontPadding: false,
-  },
-  close: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scoreRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
-    marginTop: 20,
-  },
-  score: {
-    fontSize: 32,
-    lineHeight: 32,
-    color: '#1F1E1C',
-    fontFamily: 'Montserrat_700Bold',
-    includeFontPadding: false,
-  },
-  marks: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: '#6F6C66',
-    fontFamily: 'Montserrat_700Bold',
-    includeFontPadding: false,
-  },
-  submitted: {
-    marginLeft: 'auto',
-  },
-  text: {
-    fontSize: 14,
-    lineHeight: 18,
-    includeFontPadding: false,
-  },
-  ink: {
-    color: '#1F1E1C',
-  },
-  muted: {
-    color: '#6F6C66',
-  },
-  white: {
-    color: '#FFFFFF',
-  },
-  regular: {
-    fontFamily: 'Inter_400Regular',
-  },
-  semi: {
-    fontFamily: 'Inter_600SemiBold',
-  },
+  ...studentPanelStyles,
   heavy: {
     fontFamily: 'Inter_700Bold',
   },
@@ -289,31 +201,6 @@ const styles = StyleSheet.create({
   },
   wrongText: {
     color: '#87590A',
-  },
-  divider: {
-    height: 1,
-    marginHorizontal: -24,
-    backgroundColor: '#E6E4DE',
-  },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 16,
-  },
-  button: {
-    height: 48,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notebook: {
-    width: 139,
-    borderWidth: 1,
-    borderColor: '#E6E4DE',
-  },
-  student360: {
-    width: 190,
-    backgroundColor: '#1F1E1C',
   },
 });
 

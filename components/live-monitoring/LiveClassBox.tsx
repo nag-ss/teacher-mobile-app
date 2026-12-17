@@ -17,6 +17,7 @@ type LiveClassBoxProps = {
   onSelect: (title: string) => void;
   attendanceSent: boolean;
   onAttendanceSent: () => void;
+  onOpenAttendance: () => void;
   quizSent: boolean;
   onQuizSent: () => void;
   notebookSent: boolean;
@@ -32,8 +33,16 @@ const ResultsButton = ({ label }: { label: string }) => (
   </Pressable>
 );
 
-const StatusPill = ({ label, wide }: { label: string; wide?: boolean }) => (
-  <Pressable style={[styles.openButton, wide ? styles.checkingButton : styles.openButtonFixed]}>
+const StatusPill = ({
+  label,
+  wide,
+  onPress,
+}: {
+  label: string;
+  wide?: boolean;
+  onPress?: () => void;
+}) => (
+  <Pressable onPress={onPress} style={[styles.openButton, wide ? styles.checkingButton : styles.openButtonFixed]}>
     <View style={styles.openDot} />
     <Text style={styles.openButtonText}>{label}</Text>
   </Pressable>
@@ -44,6 +53,7 @@ const LiveClassBox = ({
   onSelect,
   attendanceSent,
   onAttendanceSent,
+  onOpenAttendance,
   quizSent,
   onQuizSent,
   notebookSent,
@@ -143,7 +153,7 @@ const LiveClassBox = ({
                 />
               </View>
             ) : attendanceOpen ? (
-              <StatusPill label={LIVE_ATTENDANCE.openLabel} />
+              <StatusPill label={LIVE_ATTENDANCE.openLabel} onPress={onOpenAttendance} />
             ) : quizEndedRow ? (
               <ResultsButton label={LIVE_QUIZ.resultsLabel} />
             ) : quizLive ? (

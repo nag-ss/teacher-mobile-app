@@ -17,6 +17,7 @@ type LiveDetailBoxProps = {
   onSeeQuizResults: () => void;
   onEndQuiz: () => void;
   onSeeAllStudents: () => void;
+  onSeeAllNotebooks: () => void;
 };
 
 const LiveDetailBox = ({
@@ -31,6 +32,7 @@ const LiveDetailBox = ({
   onSeeQuizResults,
   onEndQuiz,
   onSeeAllStudents,
+  onSeeAllNotebooks,
 }: LiveDetailBoxProps) => {
   const showQuiz = quizSent && selectedTitle === LIVE_QUIZ.title;
   const showAttendance = attendanceSent && selectedTitle === LIVE_ATTENDANCE.title;
@@ -49,7 +51,11 @@ const LiveDetailBox = ({
       ) : showAttendance ? (
         <AttendanceDetail />
       ) : showNotebook ? (
-        <NotebookDetail results={notebookOver} onSeeResults={onSeeNotebookResults} />
+        <NotebookDetail
+          results={notebookOver}
+          onSeeResults={onSeeNotebookResults}
+          onSeeAll={onSeeAllNotebooks}
+        />
       ) : (
         <EmptyDetail />
       )}

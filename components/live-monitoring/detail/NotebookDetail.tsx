@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ScoreCurve } from '@/components/live-monitoring/LiveResultGraphs';
-import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
+import NotebookCheckPanel from '@/components/live-monitoring/NotebookCheckPanel';
 import {
   LIVE_NOTEBOOK_DETAIL,
   LIVE_NOTEBOOK_RESULTS,
@@ -59,9 +59,11 @@ const NotebookResults = ({
 const NotebookDetail = ({
   results,
   onSeeResults,
+  onSeeAll,
 }: {
   results: boolean;
   onSeeResults: () => void;
+  onSeeAll: () => void;
 }) => {
   const [selected, setSelected] = useState<{ name: string; score: number } | null>(null);
 
@@ -77,7 +79,7 @@ const NotebookDetail = ({
           onSelect={(person) => setSelected({ name: person.name, score: scoreValue(person.score) })}
         />
         <View style={styles.quizActions}>
-          <SeeAllButton label={LIVE_NOTEBOOK_RESULTS.seeAllLabel} />
+          <SeeAllButton label={LIVE_NOTEBOOK_RESULTS.seeAllLabel} onPress={onSeeAll} />
         </View>
       </>
     ) : (
@@ -107,7 +109,7 @@ const NotebookDetail = ({
         </View>
       </>
     )}
-    <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
+    <NotebookCheckPanel student={selected} onClose={() => setSelected(null)} />
   </View>
   );
 };
