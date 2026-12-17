@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   PREP_CLASS_ADD_ROW,
@@ -50,6 +50,8 @@ const LIVE_CLASS_ROWS: {
 ];
 
 const LiveClassBox = () => {
+  const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
+
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
@@ -61,8 +63,13 @@ const LiveClassBox = () => {
 
       {LIVE_CLASS_ROWS.map((row) => {
         const tone = row.tone ?? 'light';
+        const selected = selectedTitle === row.title;
         return (
-          <View key={row.title} style={styles.card}>
+          <Pressable
+            key={row.title}
+            onPress={() => setSelectedTitle(row.title)}
+            style={[styles.card, selected && styles.cardSelected]}
+          >
             <View
               style={[
                 styles.iconBox,
@@ -98,7 +105,7 @@ const LiveClassBox = () => {
                 <Text style={styles.rowButtonText}>Send</Text>
               </View>
             )}
-          </View>
+          </Pressable>
         );
       })}
 
@@ -152,6 +159,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  cardSelected: {
+    backgroundColor: '#F6F5F1',
+    borderWidth: 2,
+    borderColor: '#1F1E1C',
   },
   dashedBox: {
     height: 48,
