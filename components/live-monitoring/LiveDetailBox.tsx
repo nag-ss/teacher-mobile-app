@@ -13,6 +13,7 @@ import {
 
 type LiveDetailBoxProps = {
   selectedTitle: string | null;
+  attendanceSent: boolean;
   quizSent: boolean;
   quizOver: boolean;
   onEndQuiz: () => void;
@@ -20,12 +21,13 @@ type LiveDetailBoxProps = {
 
 const LiveDetailBox = ({
   selectedTitle,
+  attendanceSent,
   quizSent,
   quizOver,
   onEndQuiz,
 }: LiveDetailBoxProps) => {
   const showQuiz = quizSent && selectedTitle === LIVE_QUIZ.title;
-  const showAttendance = selectedTitle === LIVE_ATTENDANCE.title;
+  const showAttendance = attendanceSent && selectedTitle === LIVE_ATTENDANCE.title;
 
   return (
     <View style={styles.box}>

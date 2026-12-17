@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import {
@@ -14,6 +13,8 @@ import {
 type LiveClassBoxProps = {
   selectedTitle: string | null;
   onSelect: (title: string) => void;
+  attendanceSent: boolean;
+  onAttendanceSent: () => void;
   quizSent: boolean;
   onQuizSent: () => void;
   quizOver: boolean;
@@ -29,12 +30,12 @@ const StatusPill = ({ label }: { label: string }) => (
 const LiveClassBox = ({
   selectedTitle,
   onSelect,
+  attendanceSent,
+  onAttendanceSent,
   quizSent,
   onQuizSent,
   quizOver,
 }: LiveClassBoxProps) => {
-  const [attendanceSent, setAttendanceSent] = useState(false);
-
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
@@ -130,7 +131,7 @@ const LiveClassBox = ({
               <Pressable
                 style={styles.rowButton}
                 onPress={() => {
-                  if (row.title === LIVE_ATTENDANCE.title) setAttendanceSent(true);
+                  if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
                   if (row.title === LIVE_QUIZ.title) onQuizSent();
                 }}
               >

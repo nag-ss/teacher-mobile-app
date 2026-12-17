@@ -7,6 +7,7 @@ import { LIVE_QUIZ_DETAIL } from '@/demoData/liveMonitoringDemoData';
 
 const DashboardScreen = () => {
   const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
+  const [attendanceSent, setAttendanceSent] = useState(false);
   const [quizSent, setQuizSent] = useState(false);
   const [quizEnded, setQuizEnded] = useState(false);
   const quizOver = quizEnded || LIVE_QUIZ_DETAIL.timeOver;
@@ -18,12 +19,15 @@ const DashboardScreen = () => {
         <LiveClassBox
           selectedTitle={selectedTitle}
           onSelect={setSelectedTitle}
+          attendanceSent={attendanceSent}
+          onAttendanceSent={() => setAttendanceSent(true)}
           quizSent={quizSent}
           onQuizSent={() => setQuizSent(true)}
           quizOver={quizOver}
         />
         <LiveDetailBox
           selectedTitle={selectedTitle}
+          attendanceSent={attendanceSent}
           quizSent={quizSent}
           quizOver={quizOver}
           onEndQuiz={() => setQuizEnded(true)}
