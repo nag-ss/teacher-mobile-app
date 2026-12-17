@@ -1,0 +1,105 @@
+import { View, Text, Pressable } from 'react-native';
+import SvgLoader from '@/utils/SvgLoader';
+import { QuizResultBars } from '@/components/live-monitoring/LiveResultGraphs';
+import { LIVE_QUIZ_DETAIL, LIVE_QUIZ_RESULTS, liveQuizDetailFill } from '@/demoData/liveMonitoringDemoData';
+import { DetailHeader, ResultGroup, SeeAllButton, styles } from '@/components/live-monitoring/detail/shared';
+
+const QuizResults = () => (
+  <View style={styles.stack}>
+    <View style={[styles.countRow, styles.resultsCount]}>
+      <Text style={styles.count}>{LIVE_QUIZ_RESULTS.average}</Text>
+      <Text style={styles.hint}>{LIVE_QUIZ_RESULTS.summary}</Text>
+    </View>
+    <View style={[styles.line, styles.sectionRow]}>
+      <Text style={[styles.statusText, styles.grow, styles.sectionTitle]}>{LIVE_QUIZ_RESULTS.section}</Text>
+      <Text style={styles.headerMeta}>{LIVE_QUIZ_RESULTS.tapQuestion}</Text>
+    </View>
+    <QuizResultBars questions={LIVE_QUIZ_RESULTS.questions} />
+    <View style={styles.tapHint}>
+      <Text style={[styles.headerMeta, styles.tapHintText]}>{LIVE_QUIZ_RESULTS.tapHint}</Text>
+    </View>
+    <View style={styles.groups}>
+      <ResultGroup label={LIVE_QUIZ_RESULTS.topLabel} tone="top" people={LIVE_QUIZ_RESULTS.top} />
+      <ResultGroup label={LIVE_QUIZ_RESULTS.helpLabel} tone="help" people={LIVE_QUIZ_RESULTS.help} />
+    </View>
+  </View>
+);
+
+const QuizDetail = ({
+  ended,
+  showResults,
+  onSeeResults,
+  onEndQuiz,
+}: {
+  ended: boolean;
+  showResults: boolean;
+  onSeeResults: () => void;
+  onEndQuiz: () => void;
+}) => (
+  <View style={[styles.detailColumn, styles.grow]}>
+    <DetailHeader
+      title={showResults ? LIVE_QUIZ_RESULTS.title : LIVE_QUIZ_DETAIL.title}
+      meta={ended ? LIVE_QUIZ_RESULTS.ended : LIVE_QUIZ_DETAIL.sent}
+    />
+    {showResults ? (
+      <QuizResults />
+    ) : (
+      <View style={styles.stack}>
+        <View style={styles.countBlock}>
+          <View style={styles.countRow}>
+            <Text style={styles.count}>{LIVE_QUIZ_DETAIL.done}</Text>
+            <Text style={styles.hint}>{LIVE_QUIZ_DETAIL.ofDone}</Text>
+          </View>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: liveQuizDetailFill }]} />
+          </View>
+        </View>
+        <Text style={styles.hint}>{LIVE_QUIZ_DETAIL.timeLeft}</Text>
+        <Text style={[styles.statusText, styles.resultsLabel]}>{LIVE_QUIZ_DETAIL.resultsLabel}</Text>
+        <View style={styles.results}>
+          {LIVE_QUIZ_DETAIL.students.map((student) => (
+            <View key={student.name} style={[styles.line, styles.resultItem]}>
+              <View style={styles.resultName}>
+                <View style={[styles.dot, student.tone === 'full' && styles.resultDotFull]} />
+                <Text style={[styles.hint, styles.ink]}>{student.name}</Text>
+              </View>
+              <Text
+                style={[
+                  styles.hint,
+                  styles.resultScore,
+                  student.tone === 'full' ? styles.scoreFull : styles.scoreLow,
+                ]}
+              >
+                {student.score}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <Text style={[styles.hint, styles.quizNote]}>{LIVE_QUIZ_DETAIL.note}</Text>
+      </View>
+    )}
+    <View style={styles.quizActions}>
+      {ended ? (
+        <SeeAllButton label={LIVE_QUIZ_DETAIL.seeAllLabel} />
+      ) : (
+        <>
+          <Pressable style={[styles.actionBtn, styles.outline]} onPress={onEndQuiz}>
+            <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.endLabel}</Text>
+          </Pressable>
+          {showResults ? (
+            <Pressable style={[styles.actionBtn, styles.outline, styles.seeAllHalf]}>
+              <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.seeAllLabel}</Text>
+              <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
+            </Pressable>
+          ) : (
+            <Pressable style={[styles.actionBtn, styles.seeResults]} onPress={onSeeResults}>
+              <Text style={[styles.everyoneText, styles.whiteText]}>{LIVE_QUIZ_DETAIL.resultsButton}</Text>
+            </Pressable>
+          )}
+        </>
+      )}
+    </View>
+  </View>
+);
+
+export default QuizDetail;
