@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
 import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
+import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
 
 const DashboardScreen = () => {
   return (
@@ -9,7 +10,7 @@ const DashboardScreen = () => {
       <LiveMonitorHeader />
       <View style={styles.content}>
         <LiveClassBox />
-        <View style={styles.rightCol} />
+        <LiveDetailBox />
       </View>
     </View>
   );
@@ -26,11 +27,6 @@ const styles = StyleSheet.create({
     minHeight: 0,
     flexDirection: 'row',
     gap: 16,
-  },
-  rightCol: {
-    flex: 472,
-    minWidth: 0,
-    minHeight: 0,
   },
 });
 
