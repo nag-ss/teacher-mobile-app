@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
 import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
 import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
+import ClassEndingSoonModal from '@/components/live-monitoring/ClassEndingSoonModal';
 import { LIVE_NOTEBOOK_DETAIL, LIVE_QUIZ, LIVE_QUIZ_DETAIL } from '@/demoData/liveMonitoringDemoData';
 
 const DashboardScreen = () => {
@@ -25,6 +26,7 @@ const DashboardScreen = () => {
   return (
     <View style={styles.screen}>
       <LiveMonitorHeader />
+      <ClassEndingSoonModal />
       <View style={styles.content}>
         <LiveClassBox
           selectedTitle={selectedTitle}

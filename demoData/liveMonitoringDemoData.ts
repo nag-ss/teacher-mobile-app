@@ -91,6 +91,17 @@ export const LIVE_EMPTY_DETAIL = {
 
 export const LIVE_TIME_LEFT = '32:10 left';
 
+export const LIVE_CLASS_ENDING = {
+  title: 'Class time is about to end',
+  meta: 'VIII-A · ends 9:10',
+  endLabel: 'End class',
+  options: [
+    { label: 'Extend 10 minutes', until: 'until 9:20' },
+    { label: 'Extend 30 minutes', until: 'until 9:40' },
+    { label: 'Extend to the next period', until: 'until 10:00 · free period' },
+  ],
+};
+
 export const LIVE_QUIZ = {
   title: 'Quiz 1',
   meta: '6 objective, 2 subjective · 20 marks',
