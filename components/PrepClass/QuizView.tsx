@@ -225,7 +225,7 @@ const QuizView = () => {
             />
           ) : null}
         </ScrollView>
-        <Toast message={toastMessage} width={440} />
+        <Toast message={toastMessage} />
       </View>
 
       <QuizSettingsModal

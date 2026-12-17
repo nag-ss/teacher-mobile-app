@@ -1,21 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet, type ViewStyle } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 
 type Props = {
   message: string | null;
-  /** Fixed toast width. When omitted, toast stretches edge-to-edge. */
-  width?: number;
 };
 
-const Toast = ({ message, width }: Props) => {
+const Toast = ({ message }: Props) => {
   if (!message) return null;
 
-  const sizeStyle: ViewStyle = width
-    ? { width, right: undefined }
-    : { right: 20 };
-
   return (
-    <View style={[styles.toast, sizeStyle]} pointerEvents="none">
+    <View style={styles.toast} pointerEvents="none">
       <Text style={styles.text}>{message}</Text>
     </View>
   );
@@ -26,6 +20,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 20,
     bottom: 20,
+    width: 440,
     height: 52,
     backgroundColor: '#1F1E1C',
     borderRadius: 12,

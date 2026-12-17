@@ -71,6 +71,7 @@ export const LIVE_ATTENDANCE = {
   openMeta: '24 of 48 present ·',
   countedLabel: '46 of 48',
   openLabel: 'Open',
+  sentToast: 'Attendance sent to 48 tablets.',
   students: [
     'Charan P.',
     'Harini T.',

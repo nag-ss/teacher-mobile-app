@@ -4,7 +4,14 @@ import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
 import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
 import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
 import ClassEndingSoonModal from '@/components/live-monitoring/ClassEndingSoonModal';
-import { LIVE_NOTEBOOK_DETAIL, LIVE_QUIZ, LIVE_QUIZ_DETAIL } from '@/demoData/liveMonitoringDemoData';
+import Toast from '@/components/Toast/Toast';
+import { useToastMessage } from '@/components/Toast/useToastMessage';
+import {
+  LIVE_ATTENDANCE,
+  LIVE_NOTEBOOK_DETAIL,
+  LIVE_QUIZ,
+  LIVE_QUIZ_DETAIL,
+} from '@/demoData/liveMonitoringDemoData';
 
 const DashboardScreen = () => {
   const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
@@ -17,6 +24,7 @@ const DashboardScreen = () => {
   const quizOver = quizEnded || LIVE_QUIZ_DETAIL.timeOver;
   const notebookFinished = LIVE_NOTEBOOK_DETAIL.checkingDone || LIVE_NOTEBOOK_DETAIL.closed;
   const notebookOver = notebookResults || notebookFinished;
+  const { toastMessage, showToast } = useToastMessage();
 
   const selectRow = (title: string) => {
     if (title !== LIVE_QUIZ.title && !quizOver) setQuizResults(false);
@@ -28,18 +36,24 @@ const DashboardScreen = () => {
       <LiveMonitorHeader />
       <ClassEndingSoonModal />
       <View style={styles.content}>
-        <LiveClassBox
-          selectedTitle={selectedTitle}
-          onSelect={selectRow}
-          attendanceSent={attendanceSent}
-          onAttendanceSent={() => setAttendanceSent(true)}
-          quizSent={quizSent}
-          onQuizSent={() => setQuizSent(true)}
-          notebookSent={notebookSent}
-          notebookFinished={notebookFinished}
-          onNotebookSent={() => setNotebookSent(true)}
-          quizOver={quizOver}
-        />
+        <View style={styles.classColumn}>
+          <LiveClassBox
+            selectedTitle={selectedTitle}
+            onSelect={selectRow}
+            attendanceSent={attendanceSent}
+            onAttendanceSent={() => {
+              setAttendanceSent(true);
+              showToast(LIVE_ATTENDANCE.sentToast);
+            }}
+            quizSent={quizSent}
+            onQuizSent={() => setQuizSent(true)}
+            notebookSent={notebookSent}
+            notebookFinished={notebookFinished}
+            onNotebookSent={() => setNotebookSent(true)}
+            quizOver={quizOver}
+          />
+          <Toast message={toastMessage} />
+        </View>
         <LiveDetailBox
           selectedTitle={selectedTitle}
           attendanceSent={attendanceSent}
@@ -68,6 +82,11 @@ const styles = StyleSheet.create({
     minHeight: 0,
     flexDirection: 'row',
     gap: 16,
+  },
+  classColumn: {
+    flex: 676,
+    minWidth: 0,
+    minHeight: 0,
   },
 });
 
