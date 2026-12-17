@@ -97,7 +97,7 @@ const LecturesList = ({
   };
 
   return (
-    <>
+    <View style={styles.slot}>
       <View ref={whiteBoxRef} collapsable={false} style={styles.panel}>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Lectures</Text>
@@ -293,13 +293,18 @@ const LecturesList = ({
           setDeletingLecture(null);
         }}
       />
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  panel: {
+  slot: {
     flex: 472,
+    minWidth: 0,
+    minHeight: 0,
+  },
+  panel: {
+    flex: 1,
     minWidth: 0,
     minHeight: 0,
     backgroundColor: '#FFFFFF',

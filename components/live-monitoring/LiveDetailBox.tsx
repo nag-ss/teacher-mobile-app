@@ -59,7 +59,7 @@ const LiveDetailBox = ({
 
 const styles = StyleSheet.create({
   box: {
-    flex: 472,
+    flex: 1,
     minWidth: 0,
     minHeight: 0,
     backgroundColor: '#FFFFFF',

@@ -76,19 +76,21 @@ const DashboardScreen = () => {
           />
           <Toast message={toastMessage} />
         </View>
-        <LiveDetailBox
-          selectedTitle={selectedTitle}
-          attendanceSent={attendanceSent}
-          quizSent={quizSent}
-          notebookSent={notebookSent}
-          notebookOver={notebookOver}
-          onSeeNotebookResults={() => setNotebookResults(true)}
-          quizOver={quizOver}
-          quizResults={quizResults}
-          onSeeQuizResults={() => setQuizResults(true)}
-          onEndQuiz={() => setEndQuizOpen(true)}
-          onSeeAllStudents={() => setStudentList('marks')}
-        />
+        <View style={styles.detailColumn}>
+          <LiveDetailBox
+            selectedTitle={selectedTitle}
+            attendanceSent={attendanceSent}
+            quizSent={quizSent}
+            notebookSent={notebookSent}
+            notebookOver={notebookOver}
+            onSeeNotebookResults={() => setNotebookResults(true)}
+            quizOver={quizOver}
+            quizResults={quizResults}
+            onSeeQuizResults={() => setQuizResults(true)}
+            onEndQuiz={() => setEndQuizOpen(true)}
+            onSeeAllStudents={() => setStudentList('marks')}
+          />
+        </View>
       </View>
       )}
     </View>
@@ -109,6 +111,11 @@ const styles = StyleSheet.create({
   },
   classColumn: {
     flex: 676,
+    minWidth: 0,
+    minHeight: 0,
+  },
+  detailColumn: {
+    flex: 472,
     minWidth: 0,
     minHeight: 0,
   },

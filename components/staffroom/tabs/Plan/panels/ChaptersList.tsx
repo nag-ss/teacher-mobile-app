@@ -20,6 +20,7 @@ const ChaptersList = ({
   toastMessage = null,
 }: Props) => {
   return (
+    <View style={styles.slot}>
     <View style={styles.panel}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Chapters</Text>
@@ -74,12 +75,18 @@ const ChaptersList = ({
 
       <Toast message={toastMessage} />
     </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  panel: {
+  slot: {
     flex: 676,
+    minWidth: 0,
+    minHeight: 0,
+  },
+  panel: {
+    flex: 1,
     minWidth: 0,
     minHeight: 0,
     backgroundColor: '#FFFFFF',
