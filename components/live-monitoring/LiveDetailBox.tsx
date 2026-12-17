@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import Svg, { Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 import SvgLoader from '@/utils/SvgLoader';
+import { QuizResultBars, ScoreCurve } from '@/components/live-monitoring/LiveResultGraphs';
 import {
   LIVE_ATTENDANCE,
   LIVE_EMPTY_DETAIL,
@@ -123,26 +123,6 @@ const AttendanceDetail = () => (
   </View>
 );
 
-const BAR_HEIGHT = 88;
-
-const StripeBar = ({ id }: { id: string }) => (
-  <Svg width="100%" height="100%">
-    <Defs>
-      <Pattern
-        id={id}
-        patternUnits="userSpaceOnUse"
-        width={16}
-        height={16}
-        patternTransform="rotate(45)"
-      >
-        <Rect width={16} height={16} fill="#F8F7F3" />
-        <Line x1={0} y1={0} x2={0} y2={16} stroke="#F1EFEA" strokeWidth={12} />
-      </Pattern>
-    </Defs>
-    <Rect width="100%" height="100%" fill={`url(#${id})`} />
-  </Svg>
-);
-
 const QuizResults = () => (
   <View style={styles.stack}>
     <View style={[styles.countRow, styles.resultsCount]}>
@@ -153,37 +133,7 @@ const QuizResults = () => (
       <Text style={[styles.statusText, styles.grow, styles.sectionTitle]}>{LIVE_QUIZ_RESULTS.section}</Text>
       <Text style={styles.headerMeta}>{LIVE_QUIZ_RESULTS.tapQuestion}</Text>
     </View>
-    <View style={styles.bars}>
-      {LIVE_QUIZ_RESULTS.questions.map((question) => {
-        const pending = question.tone === 'pending';
-        return (
-          <View key={question.id} style={styles.barCol}>
-            <Text
-              style={[
-                styles.headerMeta,
-                !pending && styles.ink,
-                !pending && styles.barValue,
-                question.tone === 'low' && styles.scoreLow,
-              ]}
-            >
-              {question.label}
-            </Text>
-            <View style={styles.barSlot}>
-              <View
-                style={[
-                  styles.bar,
-                  { height: ((question.value ?? 100) / 100) * BAR_HEIGHT },
-                  question.tone === 'low' && styles.barLow,
-                ]}
-              >
-                {pending ? <StripeBar id={`stripe-${question.id}`} /> : null}
-              </View>
-            </View>
-            <Text style={styles.headerMeta}>{question.id}</Text>
-          </View>
-        );
-      })}
-    </View>
+    <QuizResultBars questions={LIVE_QUIZ_RESULTS.questions} />
     <View style={styles.tapHint}>
       <Text style={[styles.headerMeta, styles.tapHintText]}>{LIVE_QUIZ_RESULTS.tapHint}</Text>
     </View>
@@ -234,74 +184,6 @@ const ResultGroup = ({
   );
 };
 
-const CURVE_W = 431;
-const CURVE_H = 132;
-const CURVE_STEPS = 60;
-
-const curvePoints = Array.from({ length: CURVE_STEPS + 1 }, (_, index) => {
-  const t = index / CURVE_STEPS;
-  const score = t * 10;
-  const mean = 7.15;
-  const sigma = 2.6;
-  const height = Math.exp(-((score - mean) ** 2) / (2 * sigma * sigma));
-  return {
-    x: t * CURVE_W,
-    y: CURVE_H - 2 - height * (CURVE_H - 36),
-  };
-});
-
-const curveLine = (points: { x: number; y: number }[]) =>
-  points
-    .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
-    .join(' ');
-
-const curveFill = (points: { x: number; y: number }[]) => {
-  const first = points[0];
-  const last = points[points.length - 1];
-  return `${curveLine(points)} L${last.x.toFixed(1)} ${CURVE_H} L${first.x.toFixed(1)} ${CURVE_H} Z`;
-};
-
-const averageIndex = Math.round((LIVE_NOTEBOOK_RESULTS.averageScore / 10) * CURVE_STEPS);
-const averageX = (LIVE_NOTEBOOK_RESULTS.averageScore / 10) * CURVE_W;
-
-const ScoreCurve = () => (
-  <View>
-    <View style={styles.curveWrap}>
-      <Svg width={CURVE_W} height={CURVE_H}>
-        <Path d={curveFill(curvePoints.slice(0, averageIndex + 1))} fill="#F8F1DC" />
-        <Path d={curveFill(curvePoints.slice(averageIndex))} fill="#E7E4DE" />
-        <Path
-          d={curveLine(curvePoints)}
-          stroke="#1F1E1C"
-          strokeWidth={2.5}
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <Line
-          x1={averageX}
-          y1={4}
-          x2={averageX}
-          y2={CURVE_H}
-          stroke="#1F1E1C"
-          strokeWidth={1}
-          strokeDasharray="3 3"
-        />
-      </Svg>
-      <Text style={[styles.everyoneText, styles.averageLabel, { left: averageX + 8 }]}>
-        {LIVE_NOTEBOOK_RESULTS.averageLabel}
-      </Text>
-    </View>
-    <View style={styles.ranges}>
-      {LIVE_NOTEBOOK_RESULTS.ranges.map((range) => (
-        <Text key={range} style={[styles.headerMeta, styles.rangeLabel]}>
-          {range}
-        </Text>
-      ))}
-    </View>
-  </View>
-);
-
 const NotebookResults = () => (
   <View style={styles.stack}>
     <View style={[styles.countRow, styles.resultsCount]}>
@@ -315,7 +197,14 @@ const NotebookResults = () => (
       </Text>
       <Text style={styles.headerMeta}>{LIVE_NOTEBOOK_RESULTS.tapRange}</Text>
     </View>
-    <ScoreCurve />
+    <ScoreCurve
+      averageScore={LIVE_NOTEBOOK_RESULTS.averageScore}
+      averageLabel={LIVE_NOTEBOOK_RESULTS.averageLabel}
+      ranges={LIVE_NOTEBOOK_RESULTS.ranges}
+      maxScore={LIVE_NOTEBOOK_RESULTS.maxScore}
+      curveMean={LIVE_NOTEBOOK_RESULTS.curveMean}
+      curveSigma={LIVE_NOTEBOOK_RESULTS.curveSigma}
+    />
     <View style={styles.tapHint}>
       <Text style={[styles.headerMeta, styles.tapHintText]}>{LIVE_NOTEBOOK_RESULTS.tapHint}</Text>
     </View>
@@ -683,34 +572,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     letterSpacing: 0,
   },
-  bars: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  barCol: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 12,
-  },
-  barValue: {
-    fontFamily: 'Inter_600SemiBold',
-  },
-  barSlot: {
-    height: BAR_HEIGHT,
-    width: '100%',
-    justifyContent: 'flex-end',
-  },
-  bar: {
-    width: '100%',
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    overflow: 'hidden',
-    backgroundColor: '#CFCBC2',
-  },
-  barLow: {
-    backgroundColor: '#D69A1E',
-  },
   tapHint: {
     height: 38,
     marginTop: 8,
@@ -723,21 +584,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tapHintText: {
-    textAlign: 'center',
-  },
-  curveWrap: {
-    height: CURVE_H,
-  },
-  averageLabel: {
-    position: 'absolute',
-    top: 0,
-  },
-  ranges: {
-    flexDirection: 'row',
-    marginTop: 12,
-  },
-  rangeLabel: {
-    flex: 1,
     textAlign: 'center',
   },
   groups: {
