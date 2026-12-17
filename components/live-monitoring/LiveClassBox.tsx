@@ -6,7 +6,9 @@ import {
   LIVE_CLASS_HEADER,
   LIVE_CLASS_ROWS,
   LIVE_QUIZ,
+  LIVE_NOTEBOOK,
   liveAttendanceFill,
+  liveNotebookFill,
   liveQuizFill,
 } from '@/demoData/liveMonitoringDemoData';
 
@@ -17,11 +19,21 @@ type LiveClassBoxProps = {
   onAttendanceSent: () => void;
   quizSent: boolean;
   onQuizSent: () => void;
+  notebookSent: boolean;
+  notebookFinished: boolean;
+  onNotebookSent: () => void;
   quizOver: boolean;
 };
 
-const StatusPill = ({ label }: { label: string }) => (
-  <Pressable style={styles.openButton}>
+const ResultsButton = ({ label }: { label: string }) => (
+  <Pressable style={styles.resultsButton}>
+    <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
+    <Text style={styles.countText}>{label}</Text>
+  </Pressable>
+);
+
+const StatusPill = ({ label, wide }: { label: string; wide?: boolean }) => (
+  <Pressable style={[styles.openButton, wide ? styles.checkingButton : styles.openButtonFixed]}>
     <View style={styles.openDot} />
     <Text style={styles.openButtonText}>{label}</Text>
   </Pressable>
@@ -34,6 +46,9 @@ const LiveClassBox = ({
   onAttendanceSent,
   quizSent,
   onQuizSent,
+  notebookSent,
+  notebookFinished,
+  onNotebookSent,
   quizOver,
 }: LiveClassBoxProps) => {
   return (
@@ -51,6 +66,9 @@ const LiveClassBox = ({
         const quizRow = row.title === LIVE_QUIZ.title;
         const quizLive = quizRow && quizSent && !quizOver;
         const quizEndedRow = quizRow && quizOver;
+        const notebookRow = row.title === LIVE_NOTEBOOK.title && notebookSent;
+        const notebookDone = notebookRow && notebookFinished;
+        const notebookChecking = notebookRow && !notebookFinished;
         return (
           <Pressable
             key={row.title}
@@ -94,6 +112,19 @@ const LiveClassBox = ({
                     <Text style={styles.headerMeta}>{LIVE_QUIZ.timeLeft}</Text>
                   </View>
                 </>
+              ) : notebookDone ? (
+                <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.doneMeta}</Text>
+              ) : notebookChecking ? (
+                <>
+                  <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.kind}</Text>
+                  <View style={styles.presentRow}>
+                    <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.submittedLabel}</Text>
+                    <View style={[styles.track, styles.quizTrack]}>
+                      <View style={[styles.fill, { width: liveNotebookFill }]} />
+                    </View>
+                    <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.closes}</Text>
+                  </View>
+                </>
               ) : attendanceSentRow ? (
                 <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.countedMeta}</Text>
               ) : (
@@ -114,17 +145,13 @@ const LiveClassBox = ({
             ) : attendanceOpen ? (
               <StatusPill label={LIVE_ATTENDANCE.openLabel} />
             ) : quizEndedRow ? (
-              <Pressable style={styles.resultsButton}>
-                <SvgLoader
-                  svgFilePath="rightChevron"
-                  width={16}
-                  height={16}
-                  color="#1F1E1C"
-                />
-                <Text style={styles.countText}>{LIVE_QUIZ.resultsLabel}</Text>
-              </Pressable>
+              <ResultsButton label={LIVE_QUIZ.resultsLabel} />
             ) : quizLive ? (
               <StatusPill label={LIVE_QUIZ.liveLabel} />
+            ) : notebookDone ? (
+              <ResultsButton label={LIVE_NOTEBOOK.resultsLabel} />
+            ) : notebookChecking ? (
+              <StatusPill label={LIVE_NOTEBOOK.statusLabel} wide />
             ) : attendanceSentRow ? (
               <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
             ) : (
@@ -133,6 +160,7 @@ const LiveClassBox = ({
                 onPress={() => {
                   if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
                   if (row.title === LIVE_QUIZ.title) onQuizSent();
+                  if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
                 }}
               >
                 <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
@@ -252,7 +280,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1F1E1C',
   },
   openButton: {
-    width: 64,
     height: 28,
     borderRadius: 14,
     backgroundColor: '#1F1E1C',
@@ -260,6 +287,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
+  },
+  openButtonFixed: {
+    width: 64,
+  },
+  checkingButton: {
+    paddingHorizontal: 12,
   },
   openButtonText: {
     fontSize: 12,

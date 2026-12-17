@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import Svg, { Defs, Line, Pattern, Rect } from 'react-native-svg';
+import Svg, { Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   LIVE_ATTENDANCE,
@@ -7,7 +7,11 @@ import {
   LIVE_QUIZ,
   LIVE_QUIZ_DETAIL,
   LIVE_QUIZ_RESULTS,
+  LIVE_NOTEBOOK,
+  LIVE_NOTEBOOK_DETAIL,
+  LIVE_NOTEBOOK_RESULTS,
   liveAttendanceFill,
+  liveNotebookFill,
   liveQuizDetailFill,
 } from '@/demoData/liveMonitoringDemoData';
 
@@ -15,6 +19,9 @@ type LiveDetailBoxProps = {
   selectedTitle: string | null;
   attendanceSent: boolean;
   quizSent: boolean;
+  notebookSent: boolean;
+  notebookOver: boolean;
+  onSeeNotebookResults: () => void;
   quizOver: boolean;
   onEndQuiz: () => void;
 };
@@ -23,11 +30,15 @@ const LiveDetailBox = ({
   selectedTitle,
   attendanceSent,
   quizSent,
+  notebookSent,
+  notebookOver,
+  onSeeNotebookResults,
   quizOver,
   onEndQuiz,
 }: LiveDetailBoxProps) => {
   const showQuiz = quizSent && selectedTitle === LIVE_QUIZ.title;
   const showAttendance = attendanceSent && selectedTitle === LIVE_ATTENDANCE.title;
+  const showNotebook = notebookSent && selectedTitle === LIVE_NOTEBOOK.title;
 
   return (
     <View style={styles.box}>
@@ -35,6 +46,8 @@ const LiveDetailBox = ({
         <QuizDetail ended={quizOver} onEndQuiz={onEndQuiz} />
       ) : showAttendance ? (
         <AttendanceDetail />
+      ) : showNotebook ? (
+        <NotebookDetail results={notebookOver} onSeeResults={onSeeNotebookResults} />
       ) : (
         <EmptyDetail />
       )}
@@ -47,6 +60,13 @@ const DetailHeader = ({ title, meta }: { title: string; meta: string }) => (
     <Text style={styles.title}>{title}</Text>
     <Text style={styles.headerMeta}>{meta}</Text>
   </View>
+);
+
+const SeeAllButton = ({ label }: { label: string }) => (
+  <Pressable style={[styles.seeAll, styles.outline]}>
+    <Text style={styles.everyoneText}>{label}</Text>
+    <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
+  </Pressable>
 );
 
 const EmptyDetail = () => (
@@ -214,6 +234,151 @@ const ResultGroup = ({
   );
 };
 
+const CURVE_W = 431;
+const CURVE_H = 132;
+const CURVE_STEPS = 60;
+
+const curvePoints = Array.from({ length: CURVE_STEPS + 1 }, (_, index) => {
+  const t = index / CURVE_STEPS;
+  const score = t * 10;
+  const mean = 7.15;
+  const sigma = 2.6;
+  const height = Math.exp(-((score - mean) ** 2) / (2 * sigma * sigma));
+  return {
+    x: t * CURVE_W,
+    y: CURVE_H - 2 - height * (CURVE_H - 36),
+  };
+});
+
+const curveLine = (points: { x: number; y: number }[]) =>
+  points
+    .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+    .join(' ');
+
+const curveFill = (points: { x: number; y: number }[]) => {
+  const first = points[0];
+  const last = points[points.length - 1];
+  return `${curveLine(points)} L${last.x.toFixed(1)} ${CURVE_H} L${first.x.toFixed(1)} ${CURVE_H} Z`;
+};
+
+const averageIndex = Math.round((LIVE_NOTEBOOK_RESULTS.averageScore / 10) * CURVE_STEPS);
+const averageX = (LIVE_NOTEBOOK_RESULTS.averageScore / 10) * CURVE_W;
+
+const ScoreCurve = () => (
+  <View>
+    <View style={styles.curveWrap}>
+      <Svg width={CURVE_W} height={CURVE_H}>
+        <Path d={curveFill(curvePoints.slice(0, averageIndex + 1))} fill="#F8F1DC" />
+        <Path d={curveFill(curvePoints.slice(averageIndex))} fill="#E7E4DE" />
+        <Path
+          d={curveLine(curvePoints)}
+          stroke="#1F1E1C"
+          strokeWidth={2.5}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Line
+          x1={averageX}
+          y1={4}
+          x2={averageX}
+          y2={CURVE_H}
+          stroke="#1F1E1C"
+          strokeWidth={1}
+          strokeDasharray="3 3"
+        />
+      </Svg>
+      <Text style={[styles.everyoneText, styles.averageLabel, { left: averageX + 8 }]}>
+        {LIVE_NOTEBOOK_RESULTS.averageLabel}
+      </Text>
+    </View>
+    <View style={styles.ranges}>
+      {LIVE_NOTEBOOK_RESULTS.ranges.map((range) => (
+        <Text key={range} style={[styles.headerMeta, styles.rangeLabel]}>
+          {range}
+        </Text>
+      ))}
+    </View>
+  </View>
+);
+
+const NotebookResults = () => (
+  <View style={styles.stack}>
+    <View style={[styles.countRow, styles.resultsCount]}>
+      <Text style={styles.count}>{LIVE_NOTEBOOK_RESULTS.score}</Text>
+      <Text style={styles.everyoneText}>{LIVE_NOTEBOOK_RESULTS.scoreSuffix}</Text>
+      <Text style={styles.hint}>{LIVE_NOTEBOOK_RESULTS.summary}</Text>
+    </View>
+    <View style={[styles.line, styles.sectionRow]}>
+      <Text style={[styles.statusText, styles.grow, styles.sectionTitle]}>
+        {LIVE_NOTEBOOK_RESULTS.section}
+      </Text>
+      <Text style={styles.headerMeta}>{LIVE_NOTEBOOK_RESULTS.tapRange}</Text>
+    </View>
+    <ScoreCurve />
+    <View style={styles.tapHint}>
+      <Text style={[styles.headerMeta, styles.tapHintText]}>{LIVE_NOTEBOOK_RESULTS.tapHint}</Text>
+    </View>
+    <View style={styles.groups}>
+      <ResultGroup label={LIVE_NOTEBOOK_RESULTS.topLabel} tone="top" people={LIVE_NOTEBOOK_RESULTS.top} />
+      <ResultGroup
+        label={LIVE_NOTEBOOK_RESULTS.helpLabel}
+        tone="help"
+        people={LIVE_NOTEBOOK_RESULTS.help}
+      />
+    </View>
+  </View>
+);
+
+const NotebookDetail = ({
+  results,
+  onSeeResults,
+}: {
+  results: boolean;
+  onSeeResults: () => void;
+}) => (
+  <View style={[styles.detailColumn, styles.grow]}>
+    <DetailHeader
+      title={results ? LIVE_NOTEBOOK_RESULTS.title : LIVE_NOTEBOOK_DETAIL.title}
+      meta={results ? LIVE_NOTEBOOK_RESULTS.done : LIVE_NOTEBOOK_DETAIL.sent}
+    />
+    {results ? (
+      <>
+        <NotebookResults />
+        <View style={styles.quizActions}>
+          <SeeAllButton label={LIVE_NOTEBOOK_RESULTS.seeAllLabel} />
+        </View>
+      </>
+    ) : (
+      <>
+        <View style={styles.stack}>
+          <View style={styles.countBlock}>
+            <View style={styles.countRow}>
+              <Text style={styles.count}>{LIVE_NOTEBOOK_DETAIL.done}</Text>
+              <Text style={styles.hint}>{LIVE_NOTEBOOK_DETAIL.ofSubmitted}</Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: liveNotebookFill }]} />
+            </View>
+          </View>
+          <Text style={styles.hint}>{LIVE_NOTEBOOK_DETAIL.closes}</Text>
+          <Text style={[styles.statusText, styles.resultsLabel]}>{LIVE_NOTEBOOK_DETAIL.checkedLabel}</Text>
+          <View style={[styles.countRow, styles.scoreRow]}>
+            <Text style={styles.count}>{LIVE_NOTEBOOK_DETAIL.score}</Text>
+            <Text style={styles.everyoneText}>{LIVE_NOTEBOOK_DETAIL.scoreSuffix}</Text>
+            <Text style={styles.hint}>{LIVE_NOTEBOOK_DETAIL.average}</Text>
+          </View>
+        </View>
+        <View style={styles.quizActions}>
+          <Pressable style={[styles.seeAll, styles.outline]} onPress={onSeeResults}>
+            <Text style={styles.everyoneText}>{LIVE_NOTEBOOK_DETAIL.resultsButton}</Text>
+          </Pressable>
+        </View>
+      </>
+    )}
+  </View>
+);
+
 const QuizDetail = ({
   ended,
   onEndQuiz,
@@ -269,15 +434,7 @@ const QuizDetail = ({
     )}
     <View style={styles.quizActions}>
       {ended ? (
-        <Pressable style={[styles.seeAll, styles.outline]}>
-          <Text style={styles.everyoneText}>{LIVE_QUIZ_DETAIL.seeAllLabel}</Text>
-          <SvgLoader
-            svgFilePath="rightChevron"
-            width={16}
-            height={16}
-            color="#1F1E1C"
-          />
-        </Pressable>
+        <SeeAllButton label={LIVE_QUIZ_DETAIL.seeAllLabel} />
       ) : (
         <>
           <Pressable style={[styles.actionBtn, styles.outline]} onPress={onEndQuiz}>
@@ -353,6 +510,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: 6,
+  },
+  scoreRow: {
+    marginTop: 6,
   },
   count: {
     fontSize: 32,
@@ -563,6 +723,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tapHintText: {
+    textAlign: 'center',
+  },
+  curveWrap: {
+    height: CURVE_H,
+  },
+  averageLabel: {
+    position: 'absolute',
+    top: 0,
+  },
+  ranges: {
+    flexDirection: 'row',
+    marginTop: 12,
+  },
+  rangeLabel: {
+    flex: 1,
     textAlign: 'center',
   },
   groups: {

@@ -109,6 +109,61 @@ export const liveAttendanceFill =
 export const liveQuizFill =
   `${(LIVE_QUIZ.done / LIVE_QUIZ.total) * 100}%` as `${number}%`;
 
+export const LIVE_NOTEBOOK = {
+  title: 'Worked example check',
+  kind: 'Notebook Check',
+  submitted: 12,
+  total: 46,
+  submittedLabel: '12 of 46 submitted',
+  closes: 'closes on its own',
+  statusLabel: 'Checking',
+  doneMeta: 'Done 9:02 · 31 of 46 have every step',
+  resultsLabel: 'Results',
+};
+
+export const liveNotebookFill =
+  `${(LIVE_NOTEBOOK.submitted / LIVE_NOTEBOOK.total) * 100}%` as `${number}%`;
+
+export const LIVE_NOTEBOOK_DETAIL = {
+  title: 'Worked example check · live',
+  sent: 'Sent 8:54',
+  done: 12,
+  ofSubmitted: 'of 46 submitted',
+  closes: 'Closes on its own when everyone has submitted',
+  checkedLabel: 'CHECKED SO FAR',
+  score: '6.1',
+  scoreSuffix: '/10',
+  average: 'average of the 9 checked',
+  resultsButton: 'See results so far',
+  checkingDone: false,
+  closed: false,
+};
+
+export const LIVE_NOTEBOOK_RESULTS = {
+  title: 'Worked example check · results',
+  done: 'Done 9:02',
+  score: '6.3',
+  scoreSuffix: '/10',
+  summary: 'average · 46 notebooks',
+  section: 'NOTE-TAKING SCORE · OUT OF 10',
+  tapRange: 'Tap a range',
+  averageLabel: 'Average 6.3',
+  averageScore: 6.3,
+  ranges: ['0-2', '3-4', '5-6', '7-8', '9-10'],
+  tapHint: 'Tap a range to see how those students did.',
+  topLabel: 'TOP',
+  helpLabel: 'NEEDS HELP',
+  top: [
+    { name: 'Aarav R.', score: '10/10' },
+    { name: 'Divya M.', score: '10/10' },
+  ],
+  help: [
+    { name: 'Gayatri V.', score: '2/10' },
+    { name: 'Lohith R.', score: '1/10' },
+  ],
+  seeAllLabel: 'See all 46 notebooks',
+};
+
 export const LIVE_QUIZ_DETAIL = {
   title: 'Quiz 1 · live',
   sent: 'Sent 8:42',
