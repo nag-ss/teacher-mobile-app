@@ -1,15 +1,13 @@
 import { View, StyleSheet } from 'react-native';
-import { LIVE_ATTENDANCE, LIVE_NOTEBOOK, LIVE_QUIZ } from '@/demoData/liveMonitoringDemoData';
 import AttendanceDetail from '@/components/live-monitoring/detail/AttendanceDetail';
 import EmptyDetail from '@/components/live-monitoring/detail/EmptyDetail';
 import NotebookDetail from '@/components/live-monitoring/detail/NotebookDetail';
 import QuizDetail from '@/components/live-monitoring/detail/QuizDetail';
+import type { LiveActivityKind } from '@/components/live-monitoring/types';
 
 type LiveDetailBoxProps = {
-  selectedTitle: string | null;
-  attendanceSent: boolean;
-  quizSent: boolean;
-  notebookSent: boolean;
+  selectedKind: LiveActivityKind | null;
+  selectedSent: boolean;
   notebookOver: boolean;
   onSeeNotebookResults: () => void;
   quizOver: boolean;
@@ -21,10 +19,8 @@ type LiveDetailBoxProps = {
 };
 
 const LiveDetailBox = ({
-  selectedTitle,
-  attendanceSent,
-  quizSent,
-  notebookSent,
+  selectedKind,
+  selectedSent,
   notebookOver,
   onSeeNotebookResults,
   quizOver,
@@ -34,9 +30,9 @@ const LiveDetailBox = ({
   onSeeAllStudents,
   onSeeAllNotebooks,
 }: LiveDetailBoxProps) => {
-  const showQuiz = quizSent && selectedTitle === LIVE_QUIZ.title;
-  const showAttendance = attendanceSent && selectedTitle === LIVE_ATTENDANCE.title;
-  const showNotebook = notebookSent && selectedTitle === LIVE_NOTEBOOK.title;
+  const showQuiz = selectedKind === 'quiz' && selectedSent;
+  const showAttendance = selectedKind === 'attendance' && selectedSent;
+  const showNotebook = selectedKind === 'notebook' && selectedSent;
 
   return (
     <View style={styles.box}>

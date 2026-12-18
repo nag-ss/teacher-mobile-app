@@ -18,6 +18,10 @@ import AddDocumentModal, {
 } from '@/components/class-activities/modals/AddDocumentModal';
 import UploadPdfPanel from '@/components/class-activities/panels/UploadPdfPanel';
 import DocumentCheckModal from '@/components/live-monitoring/modals/DocumentCheckModal';
+import type {
+  LiveActivityKind,
+  LiveClassSelectInfo,
+} from '@/components/live-monitoring/types';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -35,7 +39,7 @@ import {
 
 type LiveClassBoxProps = {
   selectedTitle: string | null;
-  onSelect: (title: string) => void;
+  onSelect: (title: string, info: LiveClassSelectInfo) => void;
   attendanceSent: boolean;
   onAttendanceSent: () => void;
   onOpenAttendance: () => void;
@@ -81,6 +85,13 @@ const StatusPill = ({
     <Text style={styles.openButtonText}>{label}</Text>
   </Pressable>
 );
+
+const rowKind = (row: LiveClassRowDemo): LiveActivityKind => {
+  if (row.title === LIVE_ATTENDANCE.title) return 'attendance';
+  if (row.icon === 'questionMark') return 'quiz';
+  if (row.icon === 'notebook') return 'notebook';
+  return 'other';
+};
 
 const LiveClassBox = ({
   selectedTitle,
@@ -175,7 +186,7 @@ const LiveClassBox = ({
     showToast('Document uploaded. Send it when you’re ready.');
   };
 
-  const markRowSent = (row: LiveClassRowDemo, toastLabel?: string) => {
+  const markRowSent = (row: LiveClassRowDemo) => {
     setRows((prev) =>
       prev.map((item) =>
         (row.id ? item.id === row.id : item.title === row.title)
@@ -183,14 +194,20 @@ const LiveClassBox = ({
           : item,
       ),
     );
-    showToast(
-      `${toastLabel ?? row.title.replace(/\.pdf$/i, '')} sent to 46 students.`,
-    );
+    showToast(`${row.title.replace(/\.pdf$/i, '')} sent to 46 students.`);
   };
 
-  const sendDocument = (row: LiveClassRowDemo) => {
-    markRowSent(row);
+  const isRowSent = (row: LiveClassRowDemo) => {
+    if (row.title === LIVE_ATTENDANCE.title) return attendanceSent;
+    if (row.title === LIVE_QUIZ.title) return quizSent;
+    if (row.title === LIVE_NOTEBOOK.title) return notebookSent;
+    return !!row.sent;
   };
+
+  const selectInfoFor = (row: LiveClassRowDemo): LiveClassSelectInfo => ({
+    kind: rowKind(row),
+    sent: isRowSent(row),
+  });
 
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
     const label = DOCUMENT_KIND_LABELS[settings.kind];
@@ -227,22 +244,23 @@ const LiveClassBox = ({
         {rows.map((row, index) => {
           const tone = row.tone ?? 'light';
           const selected = selectedTitle === row.title;
-          const attendanceSentRow = row.title === LIVE_ATTENDANCE.title && attendanceSent;
+          const kind = rowKind(row);
+          const sent = isRowSent(row);
+          const attendanceSentRow = kind === 'attendance' && sent;
           const attendanceOpen = attendanceSentRow && selected;
-          const quizRow = row.title === LIVE_QUIZ.title;
-          const quizLive = quizRow && quizSent && !quizOver;
-          const quizEndedRow = quizRow && quizOver;
-          const notebookRow = row.title === LIVE_NOTEBOOK.title && notebookSent;
-          const notebookDone = notebookRow && notebookFinished;
-          const notebookChecking = notebookRow && !notebookFinished;
+          const quizLive = kind === 'quiz' && sent && !quizOver;
+          const quizEndedRow = kind === 'quiz' && sent && quizOver;
+          const notebookDone = kind === 'notebook' && sent && notebookFinished;
+          const notebookChecking = kind === 'notebook' && sent && !notebookFinished;
+          const info = selectInfoFor(row);
           return (
             <View
-              key={`${row.title}-${index}`}
+              key={row.id ?? `${row.title}-${index}`}
               style={[styles.card, selected && styles.cardSelected]}
             >
               <Pressable
                 style={styles.rowMain}
-                onPress={() => onSelect(row.title)}
+                onPress={() => onSelect(row.title, info)}
               >
                 <View
                   style={[
@@ -272,7 +290,9 @@ const LiveClassBox = ({
                     <Text style={styles.rowMeta}>{LIVE_QUIZ.endedMeta}</Text>
                   ) : quizLive ? (
                     <>
-                      <Text style={styles.rowMeta}>{LIVE_QUIZ.meta}</Text>
+                      <Text style={styles.rowMeta}>
+                        {row.title === LIVE_QUIZ.title ? LIVE_QUIZ.meta : row.meta}
+                      </Text>
                       <View style={styles.presentRow}>
                         <Text style={styles.headerMeta}>{LIVE_QUIZ.doneLabel}</Text>
                         <View style={[styles.track, styles.quizTrack]}>
@@ -285,7 +305,11 @@ const LiveClassBox = ({
                     <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.doneMeta}</Text>
                   ) : notebookChecking ? (
                     <>
-                      <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.kind}</Text>
+                      <Text style={styles.rowMeta}>
+                        {row.title === LIVE_NOTEBOOK.title
+                          ? LIVE_NOTEBOOK.kind
+                          : row.meta}
+                      </Text>
                       <View style={styles.presentRow}>
                         <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.submittedLabel}</Text>
                         <View style={[styles.track, styles.quizTrack]}>
@@ -303,7 +327,10 @@ const LiveClassBox = ({
               </Pressable>
 
               {row.action === 'sections' ? (
-                <Pressable style={styles.sections} onPress={() => onSelect(row.title)}>
+                <Pressable
+                  style={styles.sections}
+                  onPress={() => onSelect(row.title, info)}
+                >
                   <Text style={styles.rowMeta}>{row.trailing}</Text>
                   <SvgLoader
                     svgFilePath="rightChevron"
@@ -324,7 +351,7 @@ const LiveClassBox = ({
                 <StatusPill label={LIVE_NOTEBOOK.statusLabel} wide />
               ) : attendanceSentRow ? (
                 <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
-              ) : row.sent ? (
+              ) : kind === 'other' && sent ? (
                 <SentStatus />
               ) : row.showCheck ? (
                 <View style={styles.docActions}>
@@ -336,7 +363,7 @@ const LiveClassBox = ({
                   </Pressable>
                   <Pressable
                     style={styles.rowButton}
-                    onPress={() => sendDocument(row)}
+                    onPress={() => markRowSent(row)}
                   >
                     <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
                   </Pressable>
@@ -345,15 +372,20 @@ const LiveClassBox = ({
                 <Pressable
                   style={styles.rowButton}
                   onPress={() => {
-                    if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
-                    else if (row.title === LIVE_QUIZ.title) onQuizSent();
-                    else if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
-                    else if (
-                      row.icon === 'sheet' ||
-                      row.icon === 'questionMark' ||
-                      row.icon === 'notebook'
-                    ) {
+                    if (kind === 'attendance') {
+                      onAttendanceSent();
+                      onSelect(row.title, { kind, sent: true });
+                    } else if (row.title === LIVE_QUIZ.title) {
+                      onQuizSent();
+                      onSelect(row.title, { kind, sent: true });
+                    } else if (row.title === LIVE_NOTEBOOK.title) {
+                      onNotebookSent();
+                      onSelect(row.title, { kind, sent: true });
+                    } else {
                       markRowSent(row);
+                      if (kind === 'quiz' || kind === 'notebook') {
+                        onSelect(row.title, { kind, sent: true });
+                      }
                     }
                   }}
                 >
@@ -423,7 +455,7 @@ const LiveClassBox = ({
           }, 4000);
         }}
         onSend={() => {
-          if (checkDoc) sendDocument(checkDoc);
+          if (checkDoc) markRowSent(checkDoc);
           setCheckDoc(null);
         }}
       />

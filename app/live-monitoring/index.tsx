@@ -6,6 +6,7 @@ import LiveDetailBox from '@/components/live-monitoring/layout/LiveDetailBox';
 import ClassEndingSoonModal from '@/components/live-monitoring/modals/ClassEndingSoonModal';
 import EndQuizModal from '@/components/live-monitoring/modals/EndQuizModal';
 import StudentNameList from '@/components/live-monitoring/students/StudentNameList';
+import type { LiveClassSelectInfo } from '@/components/live-monitoring/types';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -21,6 +22,9 @@ import {
 
 const DashboardScreen = () => {
   const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
+  const [selectedKind, setSelectedKind] =
+    useState<LiveClassSelectInfo['kind'] | null>(null);
+  const [selectedSent, setSelectedSent] = useState(false);
   const [attendanceSent, setAttendanceSent] = useState(false);
   const [quizSent, setQuizSent] = useState(false);
   const [notebookSent, setNotebookSent] = useState(false);
@@ -40,9 +44,11 @@ const DashboardScreen = () => {
       ]
     : null;
 
-  const selectRow = (title: string) => {
-    if (title !== LIVE_QUIZ.title && !quizOver) setQuizResults(false);
+  const selectRow = (title: string, info: LiveClassSelectInfo) => {
+    if (info.kind !== 'quiz' && !quizOver) setQuizResults(false);
     setSelectedTitle(title);
+    setSelectedKind(info.kind);
+    setSelectedSent(info.sent);
   };
 
   return (
@@ -95,10 +101,8 @@ const DashboardScreen = () => {
         </View>
         <View style={styles.detailColumn}>
           <LiveDetailBox
-            selectedTitle={selectedTitle}
-            attendanceSent={attendanceSent}
-            quizSent={quizSent}
-            notebookSent={notebookSent}
+            selectedKind={selectedKind}
+            selectedSent={selectedSent}
             notebookOver={notebookOver}
             onSeeNotebookResults={() => setNotebookResults(true)}
             quizOver={quizOver}
