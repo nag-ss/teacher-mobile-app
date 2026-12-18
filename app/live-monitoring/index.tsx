@@ -13,7 +13,10 @@ import {
   LIVE_NOTEBOOK_EVERYONE,
   LIVE_QUIZ_DETAIL,
   LIVE_QUIZ_EVERYONE,
+  LIVE_STUDENTS_ROSTER,
 } from '@/demoData/liveMonitoringDemoData';
+
+type StudentListMode = 'names' | 'attendance' | 'marks' | 'notebooks';
 
 const DashboardScreen = () => {
   const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
@@ -28,12 +31,11 @@ const DashboardScreen = () => {
   const notebookFinished =
     LIVE_NOTEBOOK_DETAIL.checkingDone || LIVE_NOTEBOOK_DETAIL.closed;
   const notebookOver = notebookResults || notebookFinished;
-  const [studentList, setStudentList] = useState<
-    'attendance' | 'marks' | 'notebooks' | null
-  >(null);
+  const [studentList, setStudentList] = useState<StudentListMode | null>(null);
 
   const everyone = studentList
     ? {
+        names: LIVE_STUDENTS_ROSTER,
         notebooks: LIVE_NOTEBOOK_EVERYONE,
         marks: LIVE_QUIZ_EVERYONE,
         attendance: LIVE_ATTENDANCE_EVERYONE,
@@ -51,7 +53,7 @@ const DashboardScreen = () => {
     <View style={styles.screen}>
       <LiveMonitorHeader
         showBack={studentList != null}
-        onStudents={() => setStudentList('attendance')}
+        onStudents={() => setStudentList('names')}
         onBack={() => setStudentList(null)}
         title={everyone?.title}
         pill={everyone?.pill}
@@ -91,6 +93,7 @@ const DashboardScreen = () => {
               onEndQuiz={() => setEndQuizOpen(true)}
               onSeeAllStudents={() => setStudentList('marks')}
               onSeeAllNotebooks={() => setStudentList('notebooks')}
+              onSeeAttendanceEveryone={() => setStudentList('attendance')}
             />
           </View>
         </View>

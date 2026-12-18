@@ -1,9 +1,9 @@
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { LIVE_ATTENDANCE, liveAttendanceFill } from '@/demoData/liveMonitoringDemoData';
 import { DetailHeader, styles } from '@/components/live-monitoring/detail/shared';
 
-const AttendanceDetail = () => (
+const AttendanceDetail = ({ onEveryone }: { onEveryone?: () => void }) => (
   <View style={styles.detailColumn}>
     <DetailHeader title={LIVE_ATTENDANCE.title} meta={LIVE_ATTENDANCE.openUntil} />
     <View style={styles.stack}>
@@ -24,7 +24,7 @@ const AttendanceDetail = () => (
             {LIVE_ATTENDANCE.status}
           </Text>
         </View>
-        <View style={styles.everyone}>
+        <Pressable style={styles.everyone} onPress={onEveryone}>
           <Text style={styles.everyoneText}>{LIVE_ATTENDANCE.everyone}</Text>
           <SvgLoader
             style={styles.everyoneArrow}
@@ -33,7 +33,7 @@ const AttendanceDetail = () => (
             height={16}
             color="#1F1E1C"
           />
-        </View>
+        </Pressable>
       </View>
       <View style={styles.chips}>
         {LIVE_ATTENDANCE.students.map((name) => (

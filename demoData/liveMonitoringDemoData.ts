@@ -133,6 +133,12 @@ export const LIVE_ATTENDANCE_EVERYONE = {
   subtitle: 'VIII-A · Attendance open · 43 of 48 present',
 };
 
+export const LIVE_STUDENTS_ROSTER = {
+  title: 'Students',
+  pill: 'VIII-A · lecture 5',
+  subtitle: '48 students',
+};
+
 export const liveAttendanceFill =
   `${(LIVE_ATTENDANCE.present / LIVE_ATTENDANCE.total) * 100}%` as `${number}%`;
 
