@@ -15,6 +15,7 @@ import AddDocumentModal, {
   DOCUMENT_KIND_LABELS,
   type GenerateDocumentSettings,
 } from '@/components/PrepClass/AddDocumentModal';
+import DocumentCheckModal from '@/components/live-monitoring/DocumentCheckModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -85,6 +86,7 @@ const LiveClassBox = ({
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
   const [showNotebookModal, setShowNotebookModal] = useState(false);
   const [showDocumentModal, setShowDocumentModal] = useState(false);
+  const [checkDoc, setCheckDoc] = useState<LiveClassRowDemo | null>(null);
   const { toastMessage, showToast } = useToastMessage();
 
   const openAddPopup = () => {
@@ -278,10 +280,18 @@ const LiveClassBox = ({
               <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
             ) : row.showCheck ? (
               <View style={styles.docActions}>
-                <Pressable style={[styles.rowButton, styles.checkButton]}>
+                <Pressable
+                  style={[styles.rowButton, styles.checkButton]}
+                  onPress={() => setCheckDoc(row)}
+                >
                   <Text style={styles.countText}>Check</Text>
                 </Pressable>
-                <Pressable style={styles.rowButton}>
+                <Pressable
+                  style={styles.rowButton}
+                  onPress={() =>
+                    showToast(`${row.title} sent to 46 students.`)
+                  }
+                >
                   <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
                 </Pressable>
               </View>
@@ -331,6 +341,22 @@ const LiveClassBox = ({
         onCancel={() => setShowDocumentModal(false)}
         onUpload={onUploadDocument}
         onGenerate={onGenerateDocument}
+      />
+
+      <DocumentCheckModal
+        visible={checkDoc != null}
+        title={checkDoc?.title ?? ''}
+        meta={`${checkDoc?.meta ?? ''} · not sent`}
+        showRegenerate={!!checkDoc?.meta.startsWith('Generated')}
+        onClose={() => setCheckDoc(null)}
+        onRegenerate={() => {
+          showToast('SuperSlate is rewriting it. Keep teaching.', 4000);
+          setCheckDoc(null);
+        }}
+        onSend={() => {
+          if (checkDoc) showToast(`${checkDoc.title} sent to 46 students.`);
+          setCheckDoc(null);
+        }}
       />
 
       <Toast message={toastMessage} />
