@@ -3,8 +3,7 @@ import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import { LIVE_NOTEBOOK_STUDENTS, LIVE_QUIZ_STUDENTS, LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
-import StudentDetailPanel from '@/components/live-monitoring/students/StudentDetailPanel';
-import NotebookCheckPanel from '@/components/live-monitoring/students/NotebookCheckPanel';
+import StudentActivityPanel from '@/components/live-monitoring/students/StudentActivityPanel';
 
 const COLUMNS = 6;
 const GAP = 6;
@@ -158,11 +157,11 @@ const StudentNameList = ({ mode }: { mode: 'attendance' | 'marks' | 'notebooks' 
         {notebooks ? LIVE_NOTEBOOK_STUDENTS.footer : marks ? LIVE_QUIZ_STUDENTS.footer : LIVE_STUDENTS.footer}
       </Text>
       {marks || notebooks ? null : <Toast message={toastMessage} />}
-      {notebooks ? (
-        <NotebookCheckPanel student={selected} onClose={() => setSelected(null)} />
-      ) : (
-        <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
-      )}
+      <StudentActivityPanel
+        mode={notebooks ? 'notebook' : 'quiz'}
+        student={selected}
+        onClose={() => setSelected(null)}
+      />
     </View>
   );
 };

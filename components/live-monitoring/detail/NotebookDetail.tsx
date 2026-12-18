@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ScoreCurve } from '@/components/live-monitoring/layout/LiveResultGraphs';
-import NotebookCheckPanel from '@/components/live-monitoring/students/NotebookCheckPanel';
+import StudentActivityPanel from '@/components/live-monitoring/students/StudentActivityPanel';
 import {
   LIVE_NOTEBOOK_DETAIL,
   LIVE_NOTEBOOK_RESULTS,
@@ -109,7 +109,11 @@ const NotebookDetail = ({
         </View>
       </>
     )}
-    <NotebookCheckPanel student={selected} onClose={() => setSelected(null)} />
+    <StudentActivityPanel
+      mode="notebook"
+      student={selected}
+      onClose={() => setSelected(null)}
+    />
   </View>
   );
 };

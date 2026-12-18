@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { QuizResultBars } from '@/components/live-monitoring/layout/LiveResultGraphs';
-import StudentDetailPanel from '@/components/live-monitoring/students/StudentDetailPanel';
+import StudentActivityPanel from '@/components/live-monitoring/students/StudentActivityPanel';
 import { LIVE_QUIZ_DETAIL, LIVE_QUIZ_RESULTS, liveQuizDetailFill } from '@/demoData/liveMonitoringDemoData';
 import { DetailHeader, ResultGroup, SeeAllButton, styles } from '@/components/live-monitoring/detail/shared';
 
@@ -123,7 +123,11 @@ const QuizDetail = ({
         </>
       )}
     </View>
-    <StudentDetailPanel student={selected} onClose={() => setSelected(null)} />
+    <StudentActivityPanel
+      mode="quiz"
+      student={selected}
+      onClose={() => setSelected(null)}
+    />
   </View>
   );
 };
