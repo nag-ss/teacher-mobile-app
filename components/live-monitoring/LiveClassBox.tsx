@@ -350,8 +350,13 @@ const LiveClassBox = ({
         showRegenerate={!!checkDoc?.meta.startsWith('Generated')}
         onClose={() => setCheckDoc(null)}
         onRegenerate={() => {
-          showToast('SuperSlate is rewriting it. Keep teaching.', 4000);
+          const label =
+            checkDoc?.title.replace(/\.pdf$/i, '') ?? 'Document';
           setCheckDoc(null);
+          showToast('SuperSlate is rewriting it. Keep teaching.', 4000);
+          setTimeout(() => {
+            showToast(`New ${label} is ready to send.`);
+          }, 4000);
         }}
         onSend={() => {
           if (checkDoc) showToast(`${checkDoc.title} sent to 46 students.`);

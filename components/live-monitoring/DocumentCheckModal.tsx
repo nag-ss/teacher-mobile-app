@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import DocumentRegenerateModal from '@/components/live-monitoring/DocumentRegenerateModal';
 
 type DocumentCheckModalProps = {
   visible: boolean;
@@ -8,7 +10,7 @@ type DocumentCheckModalProps = {
   showRegenerate?: boolean;
   onClose: () => void;
   onSend?: () => void;
-  onRegenerate?: () => void;
+  onRegenerate?: (note: string) => void;
 };
 
 const DocumentCheckModal = ({
@@ -19,71 +21,92 @@ const DocumentCheckModal = ({
   onClose,
   onSend,
   onRegenerate,
-}: DocumentCheckModalProps) => (
-  <Modal
-    animationType="fade"
-    transparent
-    visible={visible}
-    statusBarTranslucent
-    presentationStyle="overFullScreen"
-    onRequestClose={onClose}
-  >
-    <View style={styles.overlay}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-      <View style={styles.box}>
-        <View style={styles.header}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.meta}>{meta}</Text>
-          </View>
-          <Pressable style={styles.close} onPress={onClose} hitSlop={8}>
-            <SvgLoader
-              svgFilePath="timelinePopupClose"
-              width={16}
-              height={16}
-              color="#6F6C66"
-            />
-          </Pressable>
-        </View>
+}: DocumentCheckModalProps) => {
+  const [showRegen, setShowRegen] = useState(false);
+  const kindLabel = title.replace(/\.pdf$/i, '');
 
-        <View style={styles.page} />
-        <View style={styles.divider} />
+  useEffect(() => {
+    if (!visible) setShowRegen(false);
+  }, [visible]);
 
-        <View style={styles.actions}>
-          {showRegenerate ? (
-            <Pressable
-              style={[styles.button, styles.outline, styles.regen]}
-              onPress={onRegenerate}
-            >
-              <SvgLoader
-                svgFilePath="notificationIconSparkle"
-                width={14}
-                height={14}
-                color="#21C17C"
-              />
-              <Text style={styles.btnText}>Regenerate</Text>
-            </Pressable>
-          ) : (
-            <View />
-          )}
-          <View style={styles.trailing}>
-            <Pressable
-              style={[styles.button, styles.outline, styles.closeBtn]}
-              onPress={onClose}
-            >
-              <Text style={styles.btnText}>Close</Text>
-            </Pressable>
-            <Pressable style={[styles.button, styles.send]} onPress={onSend}>
-              <Text style={[styles.btnText, styles.sendText]}>
-                Send to 46 students
-              </Text>
-            </Pressable>
+  return (
+    <>
+      <Modal
+        animationType="fade"
+        transparent
+        visible={visible}
+        statusBarTranslucent
+        presentationStyle="overFullScreen"
+        onRequestClose={onClose}
+      >
+        <View style={styles.overlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+          <View style={styles.box}>
+            <View style={styles.header}>
+              <View style={styles.titleBlock}>
+                <Text style={styles.title}>{title}</Text>
+                <Text style={styles.meta}>{meta}</Text>
+              </View>
+              <Pressable style={styles.close} onPress={onClose} hitSlop={8}>
+                <SvgLoader
+                  svgFilePath="timelinePopupClose"
+                  width={16}
+                  height={16}
+                  color="#6F6C66"
+                />
+              </Pressable>
+            </View>
+
+            <View style={styles.page} />
+            <View style={styles.divider} />
+
+            <View style={styles.actions}>
+              {showRegenerate ? (
+                <Pressable
+                  style={[styles.button, styles.outline, styles.regen]}
+                  onPress={() => setShowRegen(true)}
+                >
+                  <SvgLoader
+                    svgFilePath="notificationIconSparkle"
+                    width={14}
+                    height={14}
+                    color="#21C17C"
+                  />
+                  <Text style={styles.btnText}>Regenerate</Text>
+                </Pressable>
+              ) : (
+                <View />
+              )}
+              <View style={styles.trailing}>
+                <Pressable
+                  style={[styles.button, styles.outline, styles.closeBtn]}
+                  onPress={onClose}
+                >
+                  <Text style={styles.btnText}>Close</Text>
+                </Pressable>
+                <Pressable style={[styles.button, styles.send]} onPress={onSend}>
+                  <Text style={[styles.btnText, styles.sendText]}>
+                    Send to 46 students
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
           </View>
         </View>
-      </View>
-    </View>
-  </Modal>
-);
+      </Modal>
+
+      <DocumentRegenerateModal
+        show={showRegen && visible}
+        subtitle={`${kindLabel} · regenerate`}
+        onCancel={() => setShowRegen(false)}
+        onRegenerate={(note) => {
+          setShowRegen(false);
+          onRegenerate?.(note);
+        }}
+      />
+    </>
+  );
+};
 
 export default DocumentCheckModal;
 
