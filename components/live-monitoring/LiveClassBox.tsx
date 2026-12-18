@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import AddActivityPopup, {
@@ -211,139 +211,145 @@ const LiveClassBox = ({
         <Text style={styles.headerMeta}>{LIVE_CLASS_HEADER.meta}</Text>
       </View>
 
-      {rows.map((row, index) => {
-        const tone = row.tone ?? 'light';
-        const selected = selectedTitle === row.title;
-        const attendanceSentRow = row.title === LIVE_ATTENDANCE.title && attendanceSent;
-        const attendanceOpen = attendanceSentRow && selected;
-        const quizRow = row.title === LIVE_QUIZ.title;
-        const quizLive = quizRow && quizSent && !quizOver;
-        const quizEndedRow = quizRow && quizOver;
-        const notebookRow = row.title === LIVE_NOTEBOOK.title && notebookSent;
-        const notebookDone = notebookRow && notebookFinished;
-        const notebookChecking = notebookRow && !notebookFinished;
-        return (
-          <View
-            key={`${row.title}-${index}`}
-            style={[styles.card, selected && styles.cardSelected]}
-          >
-            <Pressable
-              style={styles.rowMain}
-              onPress={() => onSelect(row.title)}
+      <ScrollView
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {rows.map((row, index) => {
+          const tone = row.tone ?? 'light';
+          const selected = selectedTitle === row.title;
+          const attendanceSentRow = row.title === LIVE_ATTENDANCE.title && attendanceSent;
+          const attendanceOpen = attendanceSentRow && selected;
+          const quizRow = row.title === LIVE_QUIZ.title;
+          const quizLive = quizRow && quizSent && !quizOver;
+          const quizEndedRow = quizRow && quizOver;
+          const notebookRow = row.title === LIVE_NOTEBOOK.title && notebookSent;
+          const notebookDone = notebookRow && notebookFinished;
+          const notebookChecking = notebookRow && !notebookFinished;
+          return (
+            <View
+              key={`${row.title}-${index}`}
+              style={[styles.card, selected && styles.cardSelected]}
             >
-              <View
-                style={[
-                  styles.iconBox,
-                  tone === 'dark' && styles.iconBoxDark,
-                  tone === 'outline' && styles.iconBoxOutline,
-                ]}
+              <Pressable
+                style={styles.rowMain}
+                onPress={() => onSelect(row.title)}
               >
-                <SvgLoader
-                  svgFilePath={row.icon}
-                  width={20}
-                  height={20}
-                  color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
-                />
-              </View>
-
-              <View style={styles.rowTextCol}>
-                <Text style={styles.rowTitle}>{row.title}</Text>
-                {attendanceOpen ? (
-                  <View style={styles.presentRow}>
-                    <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.openMeta}</Text>
-                    <View style={styles.track}>
-                      <View style={[styles.fill, { width: liveAttendanceFill }]} />
-                    </View>
-                  </View>
-                ) : quizEndedRow ? (
-                  <Text style={styles.rowMeta}>{LIVE_QUIZ.endedMeta}</Text>
-                ) : quizLive ? (
-                  <>
-                    <Text style={styles.rowMeta}>{LIVE_QUIZ.meta}</Text>
-                    <View style={styles.presentRow}>
-                      <Text style={styles.headerMeta}>{LIVE_QUIZ.doneLabel}</Text>
-                      <View style={[styles.track, styles.quizTrack]}>
-                        <View style={[styles.fill, { width: liveQuizFill }]} />
-                      </View>
-                      <Text style={styles.headerMeta}>{LIVE_QUIZ.timeLeft}</Text>
-                    </View>
-                  </>
-                ) : notebookDone ? (
-                  <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.doneMeta}</Text>
-                ) : notebookChecking ? (
-                  <>
-                    <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.kind}</Text>
-                    <View style={styles.presentRow}>
-                      <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.submittedLabel}</Text>
-                      <View style={[styles.track, styles.quizTrack]}>
-                        <View style={[styles.fill, { width: liveNotebookFill }]} />
-                      </View>
-                      <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.closes}</Text>
-                    </View>
-                  </>
-                ) : attendanceSentRow ? (
-                  <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.countedMeta}</Text>
-                ) : (
-                  <Text style={styles.rowMeta}>{row.meta}</Text>
-                )}
-              </View>
-            </Pressable>
-
-            {row.action === 'sections' ? (
-              <Pressable style={styles.sections} onPress={() => onSelect(row.title)}>
-                <Text style={styles.rowMeta}>{row.trailing}</Text>
-                <SvgLoader
-                  svgFilePath="rightChevron"
-                  width={16}
-                  height={16}
-                  color="#6F6C66"
-                />
-              </Pressable>
-            ) : attendanceOpen ? (
-              <StatusPill label={LIVE_ATTENDANCE.openLabel} onPress={onOpenAttendance} />
-            ) : quizEndedRow ? (
-              <ResultsButton label={LIVE_QUIZ.resultsLabel} />
-            ) : quizLive ? (
-              <StatusPill label={LIVE_QUIZ.liveLabel} />
-            ) : notebookDone ? (
-              <ResultsButton label={LIVE_NOTEBOOK.resultsLabel} />
-            ) : notebookChecking ? (
-              <StatusPill label={LIVE_NOTEBOOK.statusLabel} wide />
-            ) : attendanceSentRow ? (
-              <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
-            ) : row.sent ? (
-              <SentStatus />
-            ) : row.showCheck ? (
-              <View style={styles.docActions}>
-                <Pressable
-                  style={[styles.rowButton, styles.checkButton]}
-                  onPress={() => setCheckDoc(row)}
+                <View
+                  style={[
+                    styles.iconBox,
+                    tone === 'dark' && styles.iconBoxDark,
+                    tone === 'outline' && styles.iconBoxOutline,
+                  ]}
                 >
-                  <Text style={styles.countText}>Check</Text>
+                  <SvgLoader
+                    svgFilePath={row.icon}
+                    width={20}
+                    height={20}
+                    color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
+                  />
+                </View>
+
+                <View style={styles.rowTextCol}>
+                  <Text style={styles.rowTitle}>{row.title}</Text>
+                  {attendanceOpen ? (
+                    <View style={styles.presentRow}>
+                      <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.openMeta}</Text>
+                      <View style={styles.track}>
+                        <View style={[styles.fill, { width: liveAttendanceFill }]} />
+                      </View>
+                    </View>
+                  ) : quizEndedRow ? (
+                    <Text style={styles.rowMeta}>{LIVE_QUIZ.endedMeta}</Text>
+                  ) : quizLive ? (
+                    <>
+                      <Text style={styles.rowMeta}>{LIVE_QUIZ.meta}</Text>
+                      <View style={styles.presentRow}>
+                        <Text style={styles.headerMeta}>{LIVE_QUIZ.doneLabel}</Text>
+                        <View style={[styles.track, styles.quizTrack]}>
+                          <View style={[styles.fill, { width: liveQuizFill }]} />
+                        </View>
+                        <Text style={styles.headerMeta}>{LIVE_QUIZ.timeLeft}</Text>
+                      </View>
+                    </>
+                  ) : notebookDone ? (
+                    <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.doneMeta}</Text>
+                  ) : notebookChecking ? (
+                    <>
+                      <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.kind}</Text>
+                      <View style={styles.presentRow}>
+                        <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.submittedLabel}</Text>
+                        <View style={[styles.track, styles.quizTrack]}>
+                          <View style={[styles.fill, { width: liveNotebookFill }]} />
+                        </View>
+                        <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.closes}</Text>
+                      </View>
+                    </>
+                  ) : attendanceSentRow ? (
+                    <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.countedMeta}</Text>
+                  ) : (
+                    <Text style={styles.rowMeta}>{row.meta}</Text>
+                  )}
+                </View>
+              </Pressable>
+
+              {row.action === 'sections' ? (
+                <Pressable style={styles.sections} onPress={() => onSelect(row.title)}>
+                  <Text style={styles.rowMeta}>{row.trailing}</Text>
+                  <SvgLoader
+                    svgFilePath="rightChevron"
+                    width={16}
+                    height={16}
+                    color="#6F6C66"
+                  />
                 </Pressable>
+              ) : attendanceOpen ? (
+                <StatusPill label={LIVE_ATTENDANCE.openLabel} onPress={onOpenAttendance} />
+              ) : quizEndedRow ? (
+                <ResultsButton label={LIVE_QUIZ.resultsLabel} />
+              ) : quizLive ? (
+                <StatusPill label={LIVE_QUIZ.liveLabel} />
+              ) : notebookDone ? (
+                <ResultsButton label={LIVE_NOTEBOOK.resultsLabel} />
+              ) : notebookChecking ? (
+                <StatusPill label={LIVE_NOTEBOOK.statusLabel} wide />
+              ) : attendanceSentRow ? (
+                <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
+              ) : row.sent ? (
+                <SentStatus />
+              ) : row.showCheck ? (
+                <View style={styles.docActions}>
+                  <Pressable
+                    style={[styles.rowButton, styles.checkButton]}
+                    onPress={() => setCheckDoc(row)}
+                  >
+                    <Text style={styles.countText}>Check</Text>
+                  </Pressable>
+                  <Pressable
+                    style={styles.rowButton}
+                    onPress={() => sendDocument(row)}
+                  >
+                    <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
+                  </Pressable>
+                </View>
+              ) : (
                 <Pressable
                   style={styles.rowButton}
-                  onPress={() => sendDocument(row)}
+                  onPress={() => {
+                    if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
+                    else if (row.title === LIVE_QUIZ.title) onQuizSent();
+                    else if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
+                    else if (row.icon === 'sheet') sendDocument(row);
+                  }}
                 >
                   <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
                 </Pressable>
-              </View>
-            ) : (
-              <Pressable
-                style={styles.rowButton}
-                onPress={() => {
-                  if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
-                  else if (row.title === LIVE_QUIZ.title) onQuizSent();
-                  else if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
-                  else if (row.icon === 'sheet') sendDocument(row);
-                }}
-              >
-                <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
-              </Pressable>
-            )}
-          </View>
-        );
-      })}
+              )}
+            </View>
+          );
+        })}
+      </ScrollView>
 
       <Pressable ref={addRowRef} style={styles.dashedBox} onPress={openAddPopup}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
@@ -444,6 +450,12 @@ const styles = StyleSheet.create({
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
+  },
+  list: {
+    maxHeight: 378,
+  },
+  listContent: {
+    gap: 6,
   },
   card: {
     borderWidth: 1,

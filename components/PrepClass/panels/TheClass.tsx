@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import AddActivityPopup, {
@@ -129,64 +129,70 @@ const TheClass = () => {
         </Text>
       </View>
 
-      {rows.map((row, index) => {
-        const tone = row.tone ?? 'light';
-        return (
-          <Pressable
-            key={`${row.title}-${index}`}
-            style={({ pressed }) => [
-              styles.card,
-              { height: row.height ?? 90 },
-              pressed && styles.cardPressed,
-            ]}
-            onPress={() => {
-              if (row.icon === 'questionMark') navigation.navigate('quiz-view');
-            }}
-          >
-            <View
-              style={[
-                styles.iconBox,
-                tone === 'dark' && styles.iconBoxDark,
-                tone === 'outline' && styles.iconBoxOutline,
+      <ScrollView
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {rows.map((row, index) => {
+          const tone = row.tone ?? 'light';
+          return (
+            <Pressable
+              key={`${row.title}-${index}`}
+              style={({ pressed }) => [
+                styles.card,
+                { height: row.height ?? 90 },
+                pressed && styles.cardPressed,
               ]}
+              onPress={() => {
+                if (row.icon === 'questionMark') navigation.navigate('quiz-view');
+              }}
             >
-              <SvgLoader
-                svgFilePath={row.icon}
-                width={20}
-                height={20}
-                color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
-              />
-            </View>
+              <View
+                style={[
+                  styles.iconBox,
+                  tone === 'dark' && styles.iconBoxDark,
+                  tone === 'outline' && styles.iconBoxOutline,
+                ]}
+              >
+                <SvgLoader
+                  svgFilePath={row.icon}
+                  width={20}
+                  height={20}
+                  color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
+                />
+              </View>
 
-            <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>{row.title}</Text>
-              <Text style={styles.rowMeta} numberOfLines={1}>
-                {row.meta}
-              </Text>
-              {row.hint ? (
-                <View style={styles.rowHintBox}>
-                  <SvgLoader
-                    svgFilePath="notificationIconSparkle"
-                    width={12}
-                    height={12}
-                    color="#21C17C"
-                  />
-                  <Text style={styles.rowHint}>{row.hint}</Text>
-                </View>
-              ) : null}
-            </View>
+              <View style={styles.rowTextCol}>
+                <Text style={styles.rowTitle}>{row.title}</Text>
+                <Text style={styles.rowMeta} numberOfLines={1}>
+                  {row.meta}
+                </Text>
+                {row.hint ? (
+                  <View style={styles.rowHintBox}>
+                    <SvgLoader
+                      svgFilePath="notificationIconSparkle"
+                      width={12}
+                      height={12}
+                      color="#21C17C"
+                    />
+                    <Text style={styles.rowHint}>{row.hint}</Text>
+                  </View>
+                ) : null}
+              </View>
 
-            <View style={styles.menuButton}>
-              <SvgLoader
-                svgFilePath="dottedMenu"
-                width={20}
-                height={20}
-                color="#1F1E1C"
-              />
-            </View>
-          </Pressable>
-        );
-      })}
+              <View style={styles.menuButton}>
+                <SvgLoader
+                  svgFilePath="dottedMenu"
+                  width={20}
+                  height={20}
+                  color="#1F1E1C"
+                />
+              </View>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
       <Pressable ref={addRowRef} style={styles.dashedBox} onPress={openAddPopup}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
         <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
@@ -268,6 +274,12 @@ const styles = StyleSheet.create({
   },
   metaRegular: {
     fontFamily: 'Inter_400Regular',
+  },
+  list: {
+    maxHeight: 378,
+  },
+  listContent: {
+    gap: 6,
   },
   card: {
     borderWidth: 1,
