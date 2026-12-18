@@ -12,7 +12,8 @@ import AddNotebookCheckModal, {
   type NewNotebookCheckSettings,
 } from '@/components/PrepClass/AddNotebookCheckModal';
 import AddDocumentModal, {
-  type DocumentSource,
+  DOCUMENT_KIND_LABELS,
+  type GenerateDocumentSettings,
 } from '@/components/PrepClass/AddDocumentModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
@@ -138,28 +139,36 @@ const LiveClassBox = ({
     showToast('Notebook Check added. Send it when you’re ready.');
   };
 
-  const onSelectDocument = (source: DocumentSource) => {
-    const title =
-      source === 'upload' ? 'Uploaded document.pdf' : 'Lecture notes.pdf';
-    const meta =
-      source === 'upload'
-        ? 'Uploaded · PDF · 1 page'
-        : 'Generated · Lecture notes · 1 page';
+  const onUploadDocument = () => {
     setRows((prev) => [
       ...prev,
       {
-        title,
-        meta,
+        title: 'Uploaded document.pdf',
+        meta: 'Uploaded · PDF · 1 page',
         icon: 'sheet',
         tone: 'outline',
         action: 'send',
       },
     ]);
-    showToast(
-      source === 'upload'
-        ? 'Document uploaded. Send it when you’re ready.'
-        : 'Document generating. It’ll appear in The class list.',
-    );
+    showToast('Document uploaded. Send it when you’re ready.');
+  };
+
+  const onGenerateDocument = (settings: GenerateDocumentSettings) => {
+    const label = DOCUMENT_KIND_LABELS[settings.kind];
+    showToast('SuperSlate is writing it. Keep teaching.', 4000);
+    setTimeout(() => {
+      setRows((prev) => [
+        ...prev,
+        {
+          title: `${label}.pdf`,
+          meta: `Generated · ${label} · 1 page`,
+          icon: 'sheet',
+          tone: 'outline',
+          action: 'send',
+        },
+      ]);
+      showToast(`${label} is ready. Check it, or send it as it is.`);
+    }, 4000);
   };
 
   return (
@@ -309,7 +318,8 @@ const LiveClassBox = ({
       <AddDocumentModal
         show={showDocumentModal}
         onCancel={() => setShowDocumentModal(false)}
-        onSelect={onSelectDocument}
+        onUpload={onUploadDocument}
+        onGenerate={onGenerateDocument}
       />
 
       <Toast message={toastMessage} />
