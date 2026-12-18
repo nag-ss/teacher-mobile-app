@@ -3,7 +3,16 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import AddActivityPopup, {
   type AddActivityAnchor,
+  type AddActivityOption,
 } from '@/components/AddActivityPopup';
+import AddQuizModal, {
+  type NewQuizSettings,
+} from '@/components/PrepClass/AddQuizModal';
+import AddNotebookCheckModal, {
+  type NewNotebookCheckSettings,
+} from '@/components/PrepClass/AddNotebookCheckModal';
+import Toast from '@/components/Toast/Toast';
+import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
   LIVE_ATTENDANCE,
   LIVE_CLASS_ADD_ROW,
@@ -14,6 +23,7 @@ import {
   liveAttendanceFill,
   liveNotebookFill,
   liveQuizFill,
+  type LiveClassRowDemo,
 } from '@/demoData/liveMonitoringDemoData';
 
 type LiveClassBoxProps = {
@@ -66,12 +76,58 @@ const LiveClassBox = ({
   quizOver,
 }: LiveClassBoxProps) => {
   const addRowRef = useRef<View>(null);
+  const [rows, setRows] = useState<LiveClassRowDemo[]>(LIVE_CLASS_ROWS);
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
+  const [showAddQuizModal, setShowAddQuizModal] = useState(false);
+  const [showNotebookModal, setShowNotebookModal] = useState(false);
+  const { toastMessage, showToast } = useToastMessage();
 
   const openAddPopup = () => {
     addRowRef.current?.measureInWindow((x, y, _width, height) => {
       setAddAnchor({ x, y, height });
     });
+  };
+
+  const onSelectActivity = (option: AddActivityOption) => {
+    if (option === 'quiz') {
+      setTimeout(() => setShowAddQuizModal(true), 100);
+      return;
+    }
+    if (option === 'notebook') {
+      setTimeout(() => setShowNotebookModal(true), 100);
+    }
+  };
+
+  const onCreateQuiz = (settings: NewQuizSettings) => {
+    const quizCount = rows.filter((row) => row.icon === 'questionMark').length;
+    const title = `Quiz ${quizCount + 1}`;
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min · ${settings.totalMarks} marks`,
+        icon: 'questionMark',
+        tone: 'dark',
+        action: 'send',
+      },
+    ]);
+    showToast(`${title} sent to 46 students.`);
+  };
+
+  const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
+    const title = settings.title || 'Notebook Check';
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta: settings.instruction
+          ? `Notebook Check · ${settings.instruction}`
+          : 'Notebook Check',
+        icon: 'notebook',
+        action: 'send',
+      },
+    ]);
+    showToast(`${title} sent to 46 students.`);
   };
 
   return (
@@ -81,7 +137,7 @@ const LiveClassBox = ({
         <Text style={styles.headerMeta}>{LIVE_CLASS_HEADER.meta}</Text>
       </View>
 
-      {LIVE_CLASS_ROWS.map((row) => {
+      {rows.map((row) => {
         const tone = row.tone ?? 'light';
         const selected = selectedTitle === row.title;
         const attendanceSentRow = row.title === LIVE_ATTENDANCE.title && attendanceSent;
@@ -203,8 +259,22 @@ const LiveClassBox = ({
         show={addAnchor != null}
         anchor={addAnchor}
         onClose={() => setAddAnchor(null)}
-        onSelect={() => {}}
+        onSelect={onSelectActivity}
       />
+
+      <AddQuizModal
+        show={showAddQuizModal}
+        onCancel={() => setShowAddQuizModal(false)}
+        onCreate={onCreateQuiz}
+      />
+
+      <AddNotebookCheckModal
+        show={showNotebookModal}
+        onCancel={() => setShowNotebookModal(false)}
+        onCreate={onCreateNotebook}
+      />
+
+      <Toast message={toastMessage} />
     </View>
   );
 };

@@ -2,28 +2,66 @@ import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 
-interface AddQuizModalProps {
+export type QuizDifficulty = 'Easy' | 'Moderate' | 'Hard';
+
+export type NewQuizSettings = {
+  objective: number;
+  subjective: number;
+  difficulty: QuizDifficulty;
+  timeMin: number;
+  totalMarks: number;
+};
+
+type AddQuizModalProps = {
   show: boolean;
   onCancel?: () => void;
-}
+  onCreate?: (settings: NewQuizSettings) => void;
+};
 
-type Difficulty = 'Easy' | 'Moderate' | 'Hard';
+const DIFFICULTIES: QuizDifficulty[] = ['Easy', 'Moderate', 'Hard'];
 
-const DIFFICULTIES: Difficulty[] = ['Easy', 'Moderate', 'Hard'];
+const DEFAULTS: NewQuizSettings = {
+  objective: 1,
+  subjective: 0,
+  difficulty: 'Easy',
+  timeMin: 2,
+  totalMarks: 5,
+};
 
-const Stepper = ({ value }: { value: string }) => (
+const Stepper = ({
+  value,
+  onDecrement,
+  onIncrement,
+}: {
+  value: string;
+  onDecrement: () => void;
+  onIncrement: () => void;
+}) => (
   <View style={styles.stepper}>
-    <Text style={styles.stepperBtn}>−</Text>
+    <Pressable onPress={onDecrement} hitSlop={8} style={styles.stepperHit}>
+      <Text style={styles.stepperBtn}>−</Text>
+    </Pressable>
     <Text style={styles.stepperValue}>{value}</Text>
-    <Text style={styles.stepperBtn}>+</Text>
+    <Pressable onPress={onIncrement} hitSlop={8} style={styles.stepperHit}>
+      <Text style={styles.stepperBtn}>+</Text>
+    </Pressable>
   </View>
 );
 
-const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => {
-  const [difficulty, setDifficulty] = useState<Difficulty>('Easy');
+const AddQuizModal = ({ show, onCancel, onCreate }: AddQuizModalProps) => {
+  const [objective, setObjective] = useState(DEFAULTS.objective);
+  const [subjective, setSubjective] = useState(DEFAULTS.subjective);
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>(DEFAULTS.difficulty);
+  const [timeMin, setTimeMin] = useState(DEFAULTS.timeMin);
+  const [totalMarks, setTotalMarks] = useState(DEFAULTS.totalMarks);
 
   useEffect(() => {
-    if (show) setDifficulty('Easy');
+    if (!show) return;
+    setObjective(DEFAULTS.objective);
+    setSubjective(DEFAULTS.subjective);
+    setDifficulty(DEFAULTS.difficulty);
+    setTimeMin(DEFAULTS.timeMin);
+    setTotalMarks(DEFAULTS.totalMarks);
   }, [show]);
 
   return (
@@ -54,13 +92,21 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => {
 
             <View style={styles.row}>
               <Text style={styles.rowLabel}>Objective questions</Text>
-              <Stepper value="1" />
+              <Stepper
+                value={String(objective)}
+                onDecrement={() => setObjective((n) => Math.max(0, n - 1))}
+                onIncrement={() => setObjective((n) => Math.min(20, n + 1))}
+              />
             </View>
             <View style={styles.divider} />
 
             <View style={styles.row}>
               <Text style={styles.rowLabel}>Subjective questions</Text>
-              <Stepper value="0" />
+              <Stepper
+                value={String(subjective)}
+                onDecrement={() => setSubjective((n) => Math.max(0, n - 1))}
+                onIncrement={() => setSubjective((n) => Math.min(20, n + 1))}
+              />
             </View>
             <View style={styles.divider} />
 
@@ -72,10 +118,7 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => {
                   return (
                     <Pressable
                       key={option}
-                      style={[
-                        styles.difficultyChip,
-                        on && styles.difficultyChipOn,
-                      ]}
+                      style={[styles.difficultyChip, on && styles.difficultyChipOn]}
                       onPress={() => setDifficulty(option)}
                     >
                       <Text
@@ -95,26 +138,21 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => {
 
             <View style={styles.row}>
               <Text style={styles.rowLabel}>Time</Text>
-              <Stepper value="2 min" />
+              <Stepper
+                value={`${timeMin} min`}
+                onDecrement={() => setTimeMin((n) => Math.max(1, n - 1))}
+                onIncrement={() => setTimeMin((n) => Math.min(30, n + 1))}
+              />
             </View>
             <View style={styles.divider} />
 
             <View style={styles.row}>
               <Text style={styles.rowLabel}>Total marks</Text>
-              <Stepper value="5" />
-            </View>
-            <View style={styles.divider} />
-
-            <View style={styles.hints}>
-              <Text style={styles.hintText}>
-                In steps of 5 · SuperSlate shares them across the questions.
-              </Text>
-              <Text style={styles.hintText}>
-                Time comes out of teaching:{' '}
-                <Text style={styles.hintBold}>
-                  Teaching 38 · Quiz 10 · Quiz 2
-                </Text>
-              </Text>
+              <Stepper
+                value={String(totalMarks)}
+                onDecrement={() => setTotalMarks((n) => Math.max(5, n - 5))}
+                onIncrement={() => setTotalMarks((n) => Math.min(100, n + 5))}
+              />
             </View>
           </View>
 
@@ -129,7 +167,16 @@ const AddQuizModal = ({ show, onCancel }: AddQuizModalProps) => {
               </Pressable>
               <Pressable
                 style={[styles.button, styles.buttonCreate]}
-                onPress={onCancel}
+                onPress={() => {
+                  onCreate?.({
+                    objective,
+                    subjective,
+                    difficulty,
+                    timeMin,
+                    totalMarks,
+                  });
+                  onCancel?.();
+                }}
               >
                 <Text style={[styles.buttonText, styles.buttonCreateText]}>
                   Create quiz
@@ -154,7 +201,6 @@ const styles = StyleSheet.create({
   },
   box: {
     width: 640,
-    height: 616,
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     overflow: 'hidden',
@@ -219,6 +265,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 12,
   },
+  stepperHit: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   stepperBtn: {
     fontSize: 18,
     lineHeight: 22,
@@ -260,25 +312,8 @@ const styles = StyleSheet.create({
   difficultyChipTextOn: {
     color: '#FFFFFF',
   },
-  hints: {
-    marginTop: 24,
-    marginBottom: 24,
-    gap: 4,
-  },
-  hintText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
-  },
-  hintBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#1F1E1C',
-    fontFamily: 'Inter_700Bold',
-  },
   footer: {
-    marginTop: 'auto',
+    marginTop: 8,
   },
   footerActions: {
     flexDirection: 'row',

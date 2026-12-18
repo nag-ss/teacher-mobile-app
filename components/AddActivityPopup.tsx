@@ -60,8 +60,8 @@ const AddActivityPopup = ({
               key={option.id}
               style={styles.row}
               onPress={() => {
-                onSelect(option.id);
                 onClose();
+                onSelect(option.id);
               }}
             >
               <SvgLoader

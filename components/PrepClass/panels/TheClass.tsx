@@ -6,7 +6,14 @@ import AddActivityPopup, {
   type AddActivityAnchor,
   type AddActivityOption,
 } from '@/components/AddActivityPopup';
-import AddQuizModal from '@/components/PrepClass/AddQuizModal';
+import AddQuizModal, {
+  type NewQuizSettings,
+} from '@/components/PrepClass/AddQuizModal';
+import AddNotebookCheckModal, {
+  type NewNotebookCheckSettings,
+} from '@/components/PrepClass/AddNotebookCheckModal';
+import Toast from '@/components/Toast/Toast';
+import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
   PREP_CLASS_ADD_ROW,
   PREP_CLASS_HEADER,
@@ -16,8 +23,11 @@ import {
 const TheClass = () => {
   const navigation = useNavigation<any>();
   const addRowRef = useRef<View>(null);
+  const [rows, setRows] = useState(PREP_CLASS_ROWS);
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
+  const [showNotebookModal, setShowNotebookModal] = useState(false);
+  const { toastMessage, showToast } = useToastMessage();
 
   const openAddPopup = () => {
     addRowRef.current?.measureInWindow((x, y, _width, height) => {
@@ -26,7 +36,42 @@ const TheClass = () => {
   };
 
   const onSelectActivity = (option: AddActivityOption) => {
-    if (option === 'quiz') setShowAddQuizModal(true);
+    if (option === 'quiz') {
+      setTimeout(() => setShowAddQuizModal(true), 100);
+      return;
+    }
+    if (option === 'notebook') {
+      setTimeout(() => setShowNotebookModal(true), 100);
+    }
+  };
+
+  const onCreateQuiz = (settings: NewQuizSettings) => {
+    const quizCount = rows.filter((row) => row.icon === 'questionMark').length;
+    const quizNumber = quizCount + 1;
+    const title = quizCount === 0 ? 'Quiz' : `Quiz ${quizNumber}`;
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min`,
+        icon: 'questionMark' as const,
+        tone: 'dark' as const,
+      },
+    ]);
+    showToast(`${title} sent to 46 students.`);
+  };
+
+  const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
+    const title = settings.title || 'Notebook Check';
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta: settings.instruction || 'Notebook Check',
+        icon: 'notebook' as const,
+      },
+    ]);
+    showToast(`${title} sent to 46 students.`);
   };
 
   return (
@@ -41,18 +86,18 @@ const TheClass = () => {
         </Text>
       </View>
 
-      {PREP_CLASS_ROWS.map((row) => {
+      {rows.map((row, index) => {
         const tone = row.tone ?? 'light';
         return (
           <Pressable
-            key={row.title}
+            key={`${row.title}-${index}`}
             style={({ pressed }) => [
               styles.card,
               { height: row.height ?? 90 },
               pressed && styles.cardPressed,
             ]}
             onPress={() => {
-              if (row.title === 'Quiz') navigation.navigate('quiz-view');
+              if (row.icon === 'questionMark') navigation.navigate('quiz-view');
             }}
           >
             <View
@@ -115,7 +160,17 @@ const TheClass = () => {
       <AddQuizModal
         show={showAddQuizModal}
         onCancel={() => setShowAddQuizModal(false)}
+        onCreate={onCreateQuiz}
       />
+
+      <AddNotebookCheckModal
+        show={showNotebookModal}
+        subtitle="Splitting · signs"
+        onCancel={() => setShowNotebookModal(false)}
+        onCreate={onCreateNotebook}
+      />
+
+      <Toast message={toastMessage} />
     </View>
   );
 };
