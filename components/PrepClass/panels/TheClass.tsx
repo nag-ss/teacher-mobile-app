@@ -12,6 +12,9 @@ import AddQuizModal, {
 import AddNotebookCheckModal, {
   type NewNotebookCheckSettings,
 } from '@/components/PrepClass/AddNotebookCheckModal';
+import AddDocumentModal, {
+  type DocumentSource,
+} from '@/components/PrepClass/AddDocumentModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -27,6 +30,7 @@ const TheClass = () => {
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
   const [showNotebookModal, setShowNotebookModal] = useState(false);
+  const [showDocumentModal, setShowDocumentModal] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
 
   const openAddPopup = () => {
@@ -42,6 +46,10 @@ const TheClass = () => {
     }
     if (option === 'notebook') {
       setTimeout(() => setShowNotebookModal(true), 100);
+      return;
+    }
+    if (option === 'document') {
+      setTimeout(() => setShowDocumentModal(true), 100);
     }
   };
 
@@ -72,6 +80,30 @@ const TheClass = () => {
       },
     ]);
     showToast(`${title} sent to 46 students.`);
+  };
+
+  const onSelectDocument = (source: DocumentSource) => {
+    const title =
+      source === 'upload' ? 'Uploaded document.pdf' : 'Lecture notes.pdf';
+    const meta =
+      source === 'upload'
+        ? 'Uploaded · PDF · 1 page'
+        : 'Generated · Lecture notes · 1 page';
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta,
+        icon: 'sheet' as const,
+        tone: 'outline' as const,
+        height: 74,
+      },
+    ]);
+    showToast(
+      source === 'upload'
+        ? 'Document uploaded. Send it when you’re ready.'
+        : 'Document generating. It’ll appear in The class list.',
+    );
   };
 
   return (
@@ -168,6 +200,13 @@ const TheClass = () => {
         subtitle="Splitting · signs"
         onCancel={() => setShowNotebookModal(false)}
         onCreate={onCreateNotebook}
+      />
+
+      <AddDocumentModal
+        show={showDocumentModal}
+        subtitle="Splitting · signs"
+        onCancel={() => setShowDocumentModal(false)}
+        onSelect={onSelectDocument}
       />
 
       <Toast message={toastMessage} />

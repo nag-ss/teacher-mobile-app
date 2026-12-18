@@ -11,6 +11,9 @@ import AddQuizModal, {
 import AddNotebookCheckModal, {
   type NewNotebookCheckSettings,
 } from '@/components/PrepClass/AddNotebookCheckModal';
+import AddDocumentModal, {
+  type DocumentSource,
+} from '@/components/PrepClass/AddDocumentModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -80,6 +83,7 @@ const LiveClassBox = ({
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
   const [showNotebookModal, setShowNotebookModal] = useState(false);
+  const [showDocumentModal, setShowDocumentModal] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
 
   const openAddPopup = () => {
@@ -95,6 +99,10 @@ const LiveClassBox = ({
     }
     if (option === 'notebook') {
       setTimeout(() => setShowNotebookModal(true), 100);
+      return;
+    }
+    if (option === 'document') {
+      setTimeout(() => setShowDocumentModal(true), 100);
     }
   };
 
@@ -128,6 +136,30 @@ const LiveClassBox = ({
       },
     ]);
     showToast('Notebook Check added. Send it when you’re ready.');
+  };
+
+  const onSelectDocument = (source: DocumentSource) => {
+    const title =
+      source === 'upload' ? 'Uploaded document.pdf' : 'Lecture notes.pdf';
+    const meta =
+      source === 'upload'
+        ? 'Uploaded · PDF · 1 page'
+        : 'Generated · Lecture notes · 1 page';
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta,
+        icon: 'sheet',
+        tone: 'outline',
+        action: 'send',
+      },
+    ]);
+    showToast(
+      source === 'upload'
+        ? 'Document uploaded. Send it when you’re ready.'
+        : 'Document generating. It’ll appear in The class list.',
+    );
   };
 
   return (
@@ -272,6 +304,12 @@ const LiveClassBox = ({
         show={showNotebookModal}
         onCancel={() => setShowNotebookModal(false)}
         onCreate={onCreateNotebook}
+      />
+
+      <AddDocumentModal
+        show={showDocumentModal}
+        onCancel={() => setShowDocumentModal(false)}
+        onSelect={onSelectDocument}
       />
 
       <Toast message={toastMessage} />
