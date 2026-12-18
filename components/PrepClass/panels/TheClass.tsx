@@ -90,7 +90,7 @@ const TheClass = () => {
       ...prev,
       {
         title: fileName,
-        meta: 'Uploaded · PDF · 1 page',
+        meta: 'Uploaded · 1 page',
         icon: 'sheet' as const,
         tone: 'outline' as const,
         height: 74,

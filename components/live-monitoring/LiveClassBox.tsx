@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import AddActivityPopup, {
   type AddActivityAnchor,
@@ -46,11 +47,24 @@ type LiveClassBoxProps = {
   quizOver: boolean;
 };
 
+const CHECK_XML = `
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="#6F6C66" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`;
+
 const ResultsButton = ({ label }: { label: string }) => (
   <Pressable style={styles.resultsButton}>
     <SvgLoader svgFilePath="rightChevron" width={16} height={16} color="#1F1E1C" />
     <Text style={styles.countText}>{label}</Text>
   </Pressable>
+);
+
+const SentStatus = () => (
+  <View style={styles.sentStatus}>
+    <SvgXml xml={CHECK_XML} width={14} height={14} />
+    <Text style={styles.headerMeta}>Sent 8:59 · 46 tablets</Text>
+  </View>
 );
 
 const StatusPill = ({
@@ -147,8 +161,9 @@ const LiveClassBox = ({
     setRows((prev) => [
       ...prev,
       {
+        id: `upload-${Date.now()}`,
         title: fileName,
-        meta: 'Uploaded · PDF · 1 page',
+        meta: 'Uploaded · 1 page',
         icon: 'sheet',
         tone: 'outline',
         action: 'send',
@@ -158,6 +173,17 @@ const LiveClassBox = ({
     showToast('Document uploaded. Send it when you’re ready.');
   };
 
+  const sendDocument = (row: LiveClassRowDemo) => {
+    setRows((prev) =>
+      prev.map((item) =>
+        (row.id ? item.id === row.id : item.title === row.title)
+          ? { ...item, sent: true }
+          : item,
+      ),
+    );
+    showToast(`${row.title.replace(/\.pdf$/i, '')} sent to 46 students.`);
+  };
+
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
     const label = DOCUMENT_KIND_LABELS[settings.kind];
     showToast('SuperSlate is writing it. Keep teaching.', 4000);
@@ -165,6 +191,7 @@ const LiveClassBox = ({
       setRows((prev) => [
         ...prev,
         {
+          id: `gen-${Date.now()}`,
           title: `${label}.pdf`,
           meta: `Generated · ${label} · 1 page`,
           icon: 'sheet',
@@ -196,70 +223,74 @@ const LiveClassBox = ({
         const notebookDone = notebookRow && notebookFinished;
         const notebookChecking = notebookRow && !notebookFinished;
         return (
-          <Pressable
+          <View
             key={`${row.title}-${index}`}
-            onPress={() => onSelect(row.title)}
             style={[styles.card, selected && styles.cardSelected]}
           >
-            <View
-              style={[
-                styles.iconBox,
-                tone === 'dark' && styles.iconBoxDark,
-                tone === 'outline' && styles.iconBoxOutline,
-              ]}
+            <Pressable
+              style={styles.rowMain}
+              onPress={() => onSelect(row.title)}
             >
-              <SvgLoader
-                svgFilePath={row.icon}
-                width={20}
-                height={20}
-                color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
-              />
-            </View>
+              <View
+                style={[
+                  styles.iconBox,
+                  tone === 'dark' && styles.iconBoxDark,
+                  tone === 'outline' && styles.iconBoxOutline,
+                ]}
+              >
+                <SvgLoader
+                  svgFilePath={row.icon}
+                  width={20}
+                  height={20}
+                  color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
+                />
+              </View>
 
-            <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>{row.title}</Text>
-              {attendanceOpen ? (
-                <View style={styles.presentRow}>
-                  <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.openMeta}</Text>
-                  <View style={styles.track}>
-                    <View style={[styles.fill, { width: liveAttendanceFill }]} />
-                  </View>
-                </View>
-              ) : quizEndedRow ? (
-                <Text style={styles.rowMeta}>{LIVE_QUIZ.endedMeta}</Text>
-              ) : quizLive ? (
-                <>
-                  <Text style={styles.rowMeta}>{LIVE_QUIZ.meta}</Text>
+              <View style={styles.rowTextCol}>
+                <Text style={styles.rowTitle}>{row.title}</Text>
+                {attendanceOpen ? (
                   <View style={styles.presentRow}>
-                    <Text style={styles.headerMeta}>{LIVE_QUIZ.doneLabel}</Text>
-                    <View style={[styles.track, styles.quizTrack]}>
-                      <View style={[styles.fill, { width: liveQuizFill }]} />
+                    <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.openMeta}</Text>
+                    <View style={styles.track}>
+                      <View style={[styles.fill, { width: liveAttendanceFill }]} />
                     </View>
-                    <Text style={styles.headerMeta}>{LIVE_QUIZ.timeLeft}</Text>
                   </View>
-                </>
-              ) : notebookDone ? (
-                <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.doneMeta}</Text>
-              ) : notebookChecking ? (
-                <>
-                  <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.kind}</Text>
-                  <View style={styles.presentRow}>
-                    <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.submittedLabel}</Text>
-                    <View style={[styles.track, styles.quizTrack]}>
-                      <View style={[styles.fill, { width: liveNotebookFill }]} />
+                ) : quizEndedRow ? (
+                  <Text style={styles.rowMeta}>{LIVE_QUIZ.endedMeta}</Text>
+                ) : quizLive ? (
+                  <>
+                    <Text style={styles.rowMeta}>{LIVE_QUIZ.meta}</Text>
+                    <View style={styles.presentRow}>
+                      <Text style={styles.headerMeta}>{LIVE_QUIZ.doneLabel}</Text>
+                      <View style={[styles.track, styles.quizTrack]}>
+                        <View style={[styles.fill, { width: liveQuizFill }]} />
+                      </View>
+                      <Text style={styles.headerMeta}>{LIVE_QUIZ.timeLeft}</Text>
                     </View>
-                    <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.closes}</Text>
-                  </View>
-                </>
-              ) : attendanceSentRow ? (
-                <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.countedMeta}</Text>
-              ) : (
-                <Text style={styles.rowMeta}>{row.meta}</Text>
-              )}
-            </View>
+                  </>
+                ) : notebookDone ? (
+                  <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.doneMeta}</Text>
+                ) : notebookChecking ? (
+                  <>
+                    <Text style={styles.rowMeta}>{LIVE_NOTEBOOK.kind}</Text>
+                    <View style={styles.presentRow}>
+                      <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.submittedLabel}</Text>
+                      <View style={[styles.track, styles.quizTrack]}>
+                        <View style={[styles.fill, { width: liveNotebookFill }]} />
+                      </View>
+                      <Text style={styles.headerMeta}>{LIVE_NOTEBOOK.closes}</Text>
+                    </View>
+                  </>
+                ) : attendanceSentRow ? (
+                  <Text style={styles.rowMeta}>{LIVE_ATTENDANCE.countedMeta}</Text>
+                ) : (
+                  <Text style={styles.rowMeta}>{row.meta}</Text>
+                )}
+              </View>
+            </Pressable>
 
             {row.action === 'sections' ? (
-              <View style={styles.sections}>
+              <Pressable style={styles.sections} onPress={() => onSelect(row.title)}>
                 <Text style={styles.rowMeta}>{row.trailing}</Text>
                 <SvgLoader
                   svgFilePath="rightChevron"
@@ -267,7 +298,7 @@ const LiveClassBox = ({
                   height={16}
                   color="#6F6C66"
                 />
-              </View>
+              </Pressable>
             ) : attendanceOpen ? (
               <StatusPill label={LIVE_ATTENDANCE.openLabel} onPress={onOpenAttendance} />
             ) : quizEndedRow ? (
@@ -280,6 +311,8 @@ const LiveClassBox = ({
               <StatusPill label={LIVE_NOTEBOOK.statusLabel} wide />
             ) : attendanceSentRow ? (
               <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
+            ) : row.sent ? (
+              <SentStatus />
             ) : row.showCheck ? (
               <View style={styles.docActions}>
                 <Pressable
@@ -290,9 +323,7 @@ const LiveClassBox = ({
                 </Pressable>
                 <Pressable
                   style={styles.rowButton}
-                  onPress={() =>
-                    showToast(`${row.title} sent to 46 students.`)
-                  }
+                  onPress={() => sendDocument(row)}
                 >
                   <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
                 </Pressable>
@@ -302,14 +333,15 @@ const LiveClassBox = ({
                 style={styles.rowButton}
                 onPress={() => {
                   if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
-                  if (row.title === LIVE_QUIZ.title) onQuizSent();
-                  if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
+                  else if (row.title === LIVE_QUIZ.title) onQuizSent();
+                  else if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
+                  else if (row.icon === 'sheet') sendDocument(row);
                 }}
               >
                 <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
               </Pressable>
             )}
-          </Pressable>
+          </View>
         );
       })}
 
@@ -354,7 +386,11 @@ const LiveClassBox = ({
       <DocumentCheckModal
         visible={checkDoc != null}
         title={checkDoc?.title ?? ''}
-        meta={`${checkDoc?.meta ?? ''} · not sent`}
+        meta={
+          checkDoc?.meta.startsWith('Generated')
+            ? 'Generated · 1 page · not sent'
+            : 'Uploaded · 1 page · not sent'
+        }
         showRegenerate={!!checkDoc?.meta.startsWith('Generated')}
         onClose={() => setCheckDoc(null)}
         onRegenerate={() => {
@@ -367,7 +403,7 @@ const LiveClassBox = ({
           }, 4000);
         }}
         onSend={() => {
-          if (checkDoc) showToast(`${checkDoc.title} sent to 46 students.`);
+          if (checkDoc) sendDocument(checkDoc);
           setCheckDoc(null);
         }}
       />
@@ -423,6 +459,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#F6F5F1',
     borderWidth: 2,
     borderColor: '#1F1E1C',
+  },
+  rowMain: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   dashedBox: {
     height: 48,
@@ -509,6 +552,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  sentStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   checkButton: {
     backgroundColor: '#FFFFFF',

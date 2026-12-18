@@ -3,6 +3,7 @@ import type { PrepClassIconTone, PrepClassRowIcon } from '@/demoData/prepClassDe
 export type LiveClassRowIcon = PrepClassRowIcon | 'sidebarStudent360';
 
 export type LiveClassRowDemo = {
+  id?: string;
   title: string;
   meta: string;
   icon: LiveClassRowIcon;
@@ -10,6 +11,7 @@ export type LiveClassRowDemo = {
   action: 'sections' | 'send';
   trailing?: string;
   showCheck?: boolean;
+  sent?: boolean;
 };
 
 export const LIVE_CLASS_HEADER = {

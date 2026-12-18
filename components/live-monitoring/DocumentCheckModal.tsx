@@ -74,9 +74,7 @@ const DocumentCheckModal = ({
                   />
                   <Text style={styles.btnText}>Regenerate</Text>
                 </Pressable>
-              ) : (
-                <View />
-              )}
+              ) : null}
               <View style={styles.trailing}>
                 <Pressable
                   style={[styles.button, styles.outline, styles.closeBtn]}
@@ -171,11 +169,12 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginTop: 16,
     marginBottom: 16,
+    gap: 8,
   },
   trailing: {
+    marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
