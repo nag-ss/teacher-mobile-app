@@ -127,7 +127,7 @@ const LiveClassBox = ({
         action: 'send',
       },
     ]);
-    showToast(`${title} sent to 46 students.`);
+    showToast('Notebook Check added. Send it when you’re ready.');
   };
 
   return (
