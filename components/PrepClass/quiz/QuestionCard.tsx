@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
 import SvgLoader from '@/utils/SvgLoader';
-import EditQuestionModal from '@/components/PrepClass/EditQuestionModal';
-import EditAnswerModal from '@/components/PrepClass/EditAnswerModal';
-import DeleteQuestionModal from '@/components/PrepClass/DeleteQuestionModal';
+import EditQuestionModal from '@/components/PrepClass/quiz/modals/EditQuestionModal';
+import EditAnswerModal from '@/components/PrepClass/quiz/modals/EditAnswerModal';
+import DeleteQuestionModal from '@/components/PrepClass/quiz/modals/DeleteQuestionModal';
 import {
   QUIZ_VIEW_QUESTIONS,
   QuizViewQuestionDemo,

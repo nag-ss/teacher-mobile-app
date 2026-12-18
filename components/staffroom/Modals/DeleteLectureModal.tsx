@@ -35,47 +35,44 @@ const DeleteLectureModal = ({
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.modal}>
-          <View style={styles.header}>
-            <View style={styles.headerInner}>
-              <Text style={styles.title} numberOfLines={2}>
-                {`Delete “${lectureTitle}”?`}
-              </Text>
-              <Text style={styles.subtitle}>{subtitle}</Text>
+          <View style={styles.content}>
+            <View style={styles.header}>
+              <View style={styles.headerInner}>
+                <Text style={styles.title} numberOfLines={2}>
+                  {`Delete “${lectureTitle}”?`}
+                </Text>
+                <Text style={styles.subtitle}>{subtitle}</Text>
+              </View>
+              <Pressable style={styles.close} onPress={onClose} hitSlop={8}>
+                <SvgLoader
+                  svgFilePath="timelinePopupClose"
+                  width={14}
+                  height={14}
+                  color="#1F1E1C"
+                />
+              </Pressable>
             </View>
-            <Pressable style={styles.close} onPress={onClose} hitSlop={8}>
-              <SvgLoader
-                svgFilePath="timelinePopupClose"
-                width={14}
-                height={14}
-                color="#1F1E1C"
-              />
-            </Pressable>
-          </View>
-          <View style={styles.body}>
-            <View style={styles.messageBox}>
-              <Text style={styles.messageText}>{message}</Text>
-            </View>
-          </View>
-
-          <View style={styles.dividerSlot}>
-            <View style={styles.divider} />
+            <Text style={styles.messageText}>{message}</Text>
           </View>
 
           <View style={styles.footer}>
-            <Pressable
-              style={[styles.button, styles.buttonSecondary]}
-              onPress={onClose}
-            >
-              <Text style={styles.buttonText}>Cancel</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.button, styles.buttonDanger]}
-              onPress={onConfirm}
-            >
-              <Text style={[styles.buttonText, styles.buttonPrimaryText]}>
-                Delete
-              </Text>
-            </Pressable>
+            <View style={styles.divider} />
+            <View style={styles.footerActions}>
+              <Pressable
+                style={[styles.button, styles.buttonSecondary]}
+                onPress={onClose}
+              >
+                <Text style={styles.buttonText}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.button, styles.buttonDanger]}
+                onPress={onConfirm}
+              >
+                <Text style={[styles.buttonText, styles.buttonPrimaryText]}>
+                  Delete
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </View>
@@ -92,25 +89,27 @@ const styles = StyleSheet.create({
   },
   modal: {
     width: MODAL_WIDTH,
-    minHeight: MODAL_HEIGHT,
+    height: MODAL_HEIGHT,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     overflow: 'hidden',
-    padding: 20,
+  },
+  content: {
+    flex: 1,
+    padding: 24,
+    paddingBottom: 0,
   },
   header: {
-    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 8,
-    paddingBottom: 8,
+    marginBottom: 16,
   },
   headerInner: {
     flex: 1,
     minWidth: 0,
-    justifyContent: 'center',
     gap: 4,
+    paddingRight: 8,
   },
   close: {
     width: 28,
@@ -132,13 +131,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  body: {
-    paddingTop: 8,
-  },
-  messageBox: {
-    minHeight: 20,
-    justifyContent: 'center',
-  },
   messageText: {
     fontSize: 14,
     lineHeight: 20,
@@ -146,21 +138,20 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  dividerSlot: {
-    minHeight: 24,
-    justifyContent: 'flex-end',
+  footer: {
+    marginTop: 'auto',
   },
   divider: {
     height: 1,
-    marginHorizontal: -20,
     backgroundColor: '#D9D7D0',
   },
-  footer: {
+  footerActions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
-    paddingTop: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 16,
   },
   button: {
     width: 82,

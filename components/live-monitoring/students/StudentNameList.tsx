@@ -3,8 +3,8 @@ import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import { LIVE_NOTEBOOK_STUDENTS, LIVE_QUIZ_STUDENTS, LIVE_STUDENTS } from '@/demoData/liveMonitoringDemoData';
-import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
-import NotebookCheckPanel from '@/components/live-monitoring/NotebookCheckPanel';
+import StudentDetailPanel from '@/components/live-monitoring/students/StudentDetailPanel';
+import NotebookCheckPanel from '@/components/live-monitoring/students/NotebookCheckPanel';
 
 const COLUMNS = 6;
 const GAP = 6;

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import LiveMonitorHeader from '@/components/live-monitoring/LiveMonitorHeader';
-import LiveClassBox from '@/components/live-monitoring/LiveClassBox';
-import LiveDetailBox from '@/components/live-monitoring/LiveDetailBox';
-import ClassEndingSoonModal from '@/components/live-monitoring/ClassEndingSoonModal';
-import EndQuizModal from '@/components/live-monitoring/EndQuizModal';
-import StudentNameList from '@/components/live-monitoring/StudentNameList';
+import LiveMonitorHeader from '@/components/live-monitoring/layout/LiveMonitorHeader';
+import LiveClassBox from '@/components/live-monitoring/layout/LiveClassBox';
+import LiveDetailBox from '@/components/live-monitoring/layout/LiveDetailBox';
+import ClassEndingSoonModal from '@/components/live-monitoring/modals/ClassEndingSoonModal';
+import EndQuizModal from '@/components/live-monitoring/modals/EndQuizModal';
+import StudentNameList from '@/components/live-monitoring/students/StudentNameList';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {

@@ -8,16 +8,16 @@ import AddActivityPopup, {
 } from '@/components/AddActivityPopup';
 import AddQuizModal, {
   type NewQuizSettings,
-} from '@/components/PrepClass/AddQuizModal';
+} from '@/components/class-activities/modals/AddQuizModal';
 import AddNotebookCheckModal, {
   type NewNotebookCheckSettings,
-} from '@/components/PrepClass/AddNotebookCheckModal';
+} from '@/components/class-activities/modals/AddNotebookCheckModal';
 import AddDocumentModal, {
   DOCUMENT_KIND_LABELS,
   type GenerateDocumentSettings,
-} from '@/components/PrepClass/AddDocumentModal';
-import UploadPdfPanel from '@/components/PrepClass/UploadPdfPanel';
-import DocumentCheckModal from '@/components/live-monitoring/DocumentCheckModal';
+} from '@/components/class-activities/modals/AddDocumentModal';
+import UploadPdfPanel from '@/components/class-activities/panels/UploadPdfPanel';
+import DocumentCheckModal from '@/components/live-monitoring/modals/DocumentCheckModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -131,6 +131,7 @@ const LiveClassBox = ({
     setRows((prev) => [
       ...prev,
       {
+        id: `quiz-${Date.now()}`,
         title,
         meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min · ${settings.totalMarks} marks`,
         icon: 'questionMark',
@@ -138,7 +139,7 @@ const LiveClassBox = ({
         action: 'send',
       },
     ]);
-    showToast(`${title} sent to 46 students.`);
+    showToast(`${title} added. Send it when you’re ready.`);
   };
 
   const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
@@ -146,6 +147,7 @@ const LiveClassBox = ({
     setRows((prev) => [
       ...prev,
       {
+        id: `notebook-${Date.now()}`,
         title,
         meta: settings.instruction
           ? `Notebook Check · ${settings.instruction}`
@@ -173,7 +175,7 @@ const LiveClassBox = ({
     showToast('Document uploaded. Send it when you’re ready.');
   };
 
-  const sendDocument = (row: LiveClassRowDemo) => {
+  const markRowSent = (row: LiveClassRowDemo, toastLabel?: string) => {
     setRows((prev) =>
       prev.map((item) =>
         (row.id ? item.id === row.id : item.title === row.title)
@@ -181,7 +183,13 @@ const LiveClassBox = ({
           : item,
       ),
     );
-    showToast(`${row.title.replace(/\.pdf$/i, '')} sent to 46 students.`);
+    showToast(
+      `${toastLabel ?? row.title.replace(/\.pdf$/i, '')} sent to 46 students.`,
+    );
+  };
+
+  const sendDocument = (row: LiveClassRowDemo) => {
+    markRowSent(row);
   };
 
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
@@ -340,7 +348,13 @@ const LiveClassBox = ({
                     if (row.title === LIVE_ATTENDANCE.title) onAttendanceSent();
                     else if (row.title === LIVE_QUIZ.title) onQuizSent();
                     else if (row.title === LIVE_NOTEBOOK.title) onNotebookSent();
-                    else if (row.icon === 'sheet') sendDocument(row);
+                    else if (
+                      row.icon === 'sheet' ||
+                      row.icon === 'questionMark' ||
+                      row.icon === 'notebook'
+                    ) {
+                      markRowSent(row);
+                    }
                   }}
                 >
                   <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>

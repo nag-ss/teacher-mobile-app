@@ -3,8 +3,8 @@ import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
-import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
-import QuestionCard from '@/components/PrepClass/QuestionCard';
+import QuizSettingsModal from '@/components/PrepClass/quiz/modals/QuizSettingsModal';
+import QuestionCard from '@/components/PrepClass/quiz/QuestionCard';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {

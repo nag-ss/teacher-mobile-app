@@ -16,7 +16,7 @@ import Feedback from '../feedback';
 import LiveMonitoring from '../live-monitoring';
 import Calendar from '../calendar';
 import PrepClass from '@/components/PrepClass/PrepClass';
-import QuizView from '@/components/PrepClass/QuizView';
+import QuizView from '@/components/PrepClass/quiz/QuizView';
 import { PaperProvider } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 

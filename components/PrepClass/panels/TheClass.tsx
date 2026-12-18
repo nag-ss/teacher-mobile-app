@@ -8,15 +8,15 @@ import AddActivityPopup, {
 } from '@/components/AddActivityPopup';
 import AddQuizModal, {
   type NewQuizSettings,
-} from '@/components/PrepClass/AddQuizModal';
+} from '@/components/class-activities/modals/AddQuizModal';
 import AddNotebookCheckModal, {
   type NewNotebookCheckSettings,
-} from '@/components/PrepClass/AddNotebookCheckModal';
+} from '@/components/class-activities/modals/AddNotebookCheckModal';
 import AddDocumentModal, {
   DOCUMENT_KIND_LABELS,
   type GenerateDocumentSettings,
-} from '@/components/PrepClass/AddDocumentModal';
-import UploadPdfPanel from '@/components/PrepClass/UploadPdfPanel';
+} from '@/components/class-activities/modals/AddDocumentModal';
+import UploadPdfPanel from '@/components/class-activities/panels/UploadPdfPanel';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {

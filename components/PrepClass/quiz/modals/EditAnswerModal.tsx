@@ -15,9 +15,9 @@ import SvgLoader from '@/utils/SvgLoader';
 import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
-import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
+import DiscardWrittenModal from '@/components/PrepClass/quiz/modals/DiscardWrittenModal';
 
-const eraserIcon = require('../../assets/beta_images/eraser.png');
+const eraserIcon = require('@/assets/beta_images/eraser.png');
 
 type EditAnswerModalProps = {
   show: boolean;

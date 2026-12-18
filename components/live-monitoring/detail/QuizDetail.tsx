@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import { QuizResultBars } from '@/components/live-monitoring/LiveResultGraphs';
-import StudentDetailPanel from '@/components/live-monitoring/StudentDetailPanel';
+import { QuizResultBars } from '@/components/live-monitoring/layout/LiveResultGraphs';
+import StudentDetailPanel from '@/components/live-monitoring/students/StudentDetailPanel';
 import { LIVE_QUIZ_DETAIL, LIVE_QUIZ_RESULTS, liveQuizDetailFill } from '@/demoData/liveMonitoringDemoData';
 import { DetailHeader, ResultGroup, SeeAllButton, styles } from '@/components/live-monitoring/detail/shared';
 

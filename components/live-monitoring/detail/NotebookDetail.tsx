@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { ScoreCurve } from '@/components/live-monitoring/LiveResultGraphs';
-import NotebookCheckPanel from '@/components/live-monitoring/NotebookCheckPanel';
+import { ScoreCurve } from '@/components/live-monitoring/layout/LiveResultGraphs';
+import NotebookCheckPanel from '@/components/live-monitoring/students/NotebookCheckPanel';
 import {
   LIVE_NOTEBOOK_DETAIL,
   LIVE_NOTEBOOK_RESULTS,

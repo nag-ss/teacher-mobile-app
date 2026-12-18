@@ -15,10 +15,10 @@ import SvgLoader from '@/utils/SvgLoader';
 import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
-import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
+import DiscardWrittenModal from '@/components/PrepClass/quiz/modals/DiscardWrittenModal';
 import { QUIZ_EDIT_QUESTION_CONTEXT } from '@/demoData/quizViewDemoData';
 
-const eraserIcon = require('../../assets/beta_images/eraser.png');
+const eraserIcon = require('@/assets/beta_images/eraser.png');
 
 type EditQuestionModalProps = {
   show: boolean;

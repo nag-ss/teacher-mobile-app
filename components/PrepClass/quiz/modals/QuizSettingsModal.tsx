@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import DifficultyChangeModal from '@/components/PrepClass/DifficultyChangeModal';
+import DifficultyChangeModal from '@/components/PrepClass/quiz/modals/DifficultyChangeModal';
 
 interface QuizSettingsModalProps {
   show: boolean;

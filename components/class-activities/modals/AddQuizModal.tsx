@@ -163,7 +163,9 @@ const AddQuizModal = ({ show, onCancel, onCreate }: AddQuizModalProps) => {
                 style={[styles.button, styles.buttonCancel]}
                 onPress={onCancel}
               >
-                <Text style={styles.buttonText}>Cancel</Text>
+                <Text style={styles.buttonText} numberOfLines={1}>
+                  Cancel
+                </Text>
               </Pressable>
               <Pressable
                 style={[styles.button, styles.buttonCreate]}
@@ -178,7 +180,10 @@ const AddQuizModal = ({ show, onCancel, onCreate }: AddQuizModalProps) => {
                   onCancel?.();
                 }}
               >
-                <Text style={[styles.buttonText, styles.buttonCreateText]}>
+                <Text
+                  style={[styles.buttonText, styles.buttonCreateText]}
+                  numberOfLines={1}
+                >
                   Create quiz
                 </Text>
               </Pressable>
@@ -328,15 +333,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 16,
+    flexShrink: 0,
   },
   buttonCancel: {
-    width: 82,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#D9D7D0',
   },
   buttonCreate: {
-    width: 112,
     backgroundColor: '#1F1E1C',
   },
   buttonText: {
