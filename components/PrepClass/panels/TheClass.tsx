@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
+import AddActivityPopup, {
+  type AddActivityAnchor,
+  type AddActivityOption,
+} from '@/components/AddActivityPopup';
 import AddQuizModal from '@/components/PrepClass/AddQuizModal';
 import {
   PREP_CLASS_ADD_ROW,
@@ -11,7 +15,19 @@ import {
 
 const TheClass = () => {
   const navigation = useNavigation<any>();
+  const addRowRef = useRef<View>(null);
+  const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
+
+  const openAddPopup = () => {
+    addRowRef.current?.measureInWindow((x, y, _width, height) => {
+      setAddAnchor({ x, y, height });
+    });
+  };
+
+  const onSelectActivity = (option: AddActivityOption) => {
+    if (option === 'quiz') setShowAddQuizModal(true);
+  };
 
   return (
     <View style={styles.panel}>
@@ -83,14 +99,18 @@ const TheClass = () => {
           </Pressable>
         );
       })}
-      <Pressable
-        style={styles.dashedBox}
-        onPress={() => setShowAddQuizModal(true)}
-      >
+      <Pressable ref={addRowRef} style={styles.dashedBox} onPress={openAddPopup}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
         <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
         <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
       </Pressable>
+
+      <AddActivityPopup
+        show={addAnchor != null}
+        anchor={addAnchor}
+        onClose={() => setAddAnchor(null)}
+        onSelect={onSelectActivity}
+      />
 
       <AddQuizModal
         show={showAddQuizModal}

@@ -1,5 +1,9 @@
+import { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import AddActivityPopup, {
+  type AddActivityAnchor,
+} from '@/components/AddActivityPopup';
 import {
   LIVE_ATTENDANCE,
   LIVE_CLASS_ADD_ROW,
@@ -61,6 +65,15 @@ const LiveClassBox = ({
   onNotebookSent,
   quizOver,
 }: LiveClassBoxProps) => {
+  const addRowRef = useRef<View>(null);
+  const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
+
+  const openAddPopup = () => {
+    addRowRef.current?.measureInWindow((x, y, _width, height) => {
+      setAddAnchor({ x, y, height });
+    });
+  };
+
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
@@ -180,11 +193,18 @@ const LiveClassBox = ({
         );
       })}
 
-      <View style={styles.dashedBox}>
+      <Pressable ref={addRowRef} style={styles.dashedBox} onPress={openAddPopup}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
         <Text style={styles.addTitle}>{LIVE_CLASS_ADD_ROW.title}</Text>
         <Text style={styles.headerMeta}>{LIVE_CLASS_ADD_ROW.hint}</Text>
-      </View>
+      </Pressable>
+
+      <AddActivityPopup
+        show={addAnchor != null}
+        anchor={addAnchor}
+        onClose={() => setAddAnchor(null)}
+        onSelect={() => {}}
+      />
     </View>
   );
 };
