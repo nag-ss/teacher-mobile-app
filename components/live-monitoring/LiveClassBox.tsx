@@ -15,6 +15,7 @@ import AddDocumentModal, {
   DOCUMENT_KIND_LABELS,
   type GenerateDocumentSettings,
 } from '@/components/PrepClass/AddDocumentModal';
+import UploadPdfPanel from '@/components/PrepClass/UploadPdfPanel';
 import DocumentCheckModal from '@/components/live-monitoring/DocumentCheckModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
@@ -86,6 +87,7 @@ const LiveClassBox = ({
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
   const [showNotebookModal, setShowNotebookModal] = useState(false);
   const [showDocumentModal, setShowDocumentModal] = useState(false);
+  const [showUploadPanel, setShowUploadPanel] = useState(false);
   const [checkDoc, setCheckDoc] = useState<LiveClassRowDemo | null>(null);
   const { toastMessage, showToast } = useToastMessage();
 
@@ -141,11 +143,11 @@ const LiveClassBox = ({
     showToast('Notebook Check added. Send it when you’re ready.');
   };
 
-  const onUploadDocument = () => {
+  const onPickUploadedPdf = (fileName: string) => {
     setRows((prev) => [
       ...prev,
       {
-        title: 'Uploaded document.pdf',
+        title: fileName,
         meta: 'Uploaded · PDF · 1 page',
         icon: 'sheet',
         tone: 'outline',
@@ -182,7 +184,7 @@ const LiveClassBox = ({
         <Text style={styles.headerMeta}>{LIVE_CLASS_HEADER.meta}</Text>
       </View>
 
-      {rows.map((row) => {
+      {rows.map((row, index) => {
         const tone = row.tone ?? 'light';
         const selected = selectedTitle === row.title;
         const attendanceSentRow = row.title === LIVE_ATTENDANCE.title && attendanceSent;
@@ -195,7 +197,7 @@ const LiveClassBox = ({
         const notebookChecking = notebookRow && !notebookFinished;
         return (
           <Pressable
-            key={row.title}
+            key={`${row.title}-${index}`}
             onPress={() => onSelect(row.title)}
             style={[styles.card, selected && styles.cardSelected]}
           >
@@ -339,8 +341,14 @@ const LiveClassBox = ({
       <AddDocumentModal
         show={showDocumentModal}
         onCancel={() => setShowDocumentModal(false)}
-        onUpload={onUploadDocument}
+        onUpload={() => setShowUploadPanel(true)}
         onGenerate={onGenerateDocument}
+      />
+
+      <UploadPdfPanel
+        visible={showUploadPanel}
+        onClose={() => setShowUploadPanel(false)}
+        onSelect={onPickUploadedPdf}
       />
 
       <DocumentCheckModal

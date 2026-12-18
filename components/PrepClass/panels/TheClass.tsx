@@ -16,6 +16,7 @@ import AddDocumentModal, {
   DOCUMENT_KIND_LABELS,
   type GenerateDocumentSettings,
 } from '@/components/PrepClass/AddDocumentModal';
+import UploadPdfPanel from '@/components/PrepClass/UploadPdfPanel';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
@@ -32,6 +33,7 @@ const TheClass = () => {
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
   const [showNotebookModal, setShowNotebookModal] = useState(false);
   const [showDocumentModal, setShowDocumentModal] = useState(false);
+  const [showUploadPanel, setShowUploadPanel] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
 
   const openAddPopup = () => {
@@ -83,11 +85,11 @@ const TheClass = () => {
     showToast(`${title} sent to 46 students.`);
   };
 
-  const onUploadDocument = () => {
+  const onPickUploadedPdf = (fileName: string) => {
     setRows((prev) => [
       ...prev,
       {
-        title: 'Uploaded document.pdf',
+        title: fileName,
         meta: 'Uploaded · PDF · 1 page',
         icon: 'sheet' as const,
         tone: 'outline' as const,
@@ -215,8 +217,14 @@ const TheClass = () => {
         show={showDocumentModal}
         subtitle="Splitting · signs"
         onCancel={() => setShowDocumentModal(false)}
-        onUpload={onUploadDocument}
+        onUpload={() => setShowUploadPanel(true)}
         onGenerate={onGenerateDocument}
+      />
+
+      <UploadPdfPanel
+        visible={showUploadPanel}
+        onClose={() => setShowUploadPanel(false)}
+        onSelect={onPickUploadedPdf}
       />
 
       <Toast message={toastMessage} />
