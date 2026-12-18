@@ -148,6 +148,7 @@ const LiveClassBox = ({
         icon: 'sheet',
         tone: 'outline',
         action: 'send',
+        showCheck: true,
       },
     ]);
     showToast('Document uploaded. Send it when you’re ready.');
@@ -165,6 +166,7 @@ const LiveClassBox = ({
           icon: 'sheet',
           tone: 'outline',
           action: 'send',
+          showCheck: true,
         },
       ]);
       showToast(`${label} is ready. Check it, or send it as it is.`);
@@ -274,6 +276,15 @@ const LiveClassBox = ({
               <StatusPill label={LIVE_NOTEBOOK.statusLabel} wide />
             ) : attendanceSentRow ? (
               <Text style={styles.countText}>{LIVE_ATTENDANCE.countedLabel}</Text>
+            ) : row.showCheck ? (
+              <View style={styles.docActions}>
+                <Pressable style={[styles.rowButton, styles.checkButton]}>
+                  <Text style={styles.countText}>Check</Text>
+                </Pressable>
+                <Pressable style={styles.rowButton}>
+                  <Text style={styles.rowButtonText}>{LIVE_CLASS_HEADER.send}</Text>
+                </Pressable>
+              </View>
             ) : (
               <Pressable
                 style={styles.rowButton}
@@ -454,6 +465,16 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: '#FFFFFF',
+  },
+  docActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  checkButton: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D9D7D0',
   },
   rowButton: {
     width: 88,

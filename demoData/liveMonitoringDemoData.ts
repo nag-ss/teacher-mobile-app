@@ -9,6 +9,7 @@ export type LiveClassRowDemo = {
   tone?: PrepClassIconTone;
   action: 'sections' | 'send';
   trailing?: string;
+  showCheck?: boolean;
 };
 
 export const LIVE_CLASS_HEADER = {
