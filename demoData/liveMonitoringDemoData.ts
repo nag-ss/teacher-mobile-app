@@ -103,6 +103,19 @@ export const LIVE_CLASS_END = {
   endLabel: 'End class',
 };
 
+export const LIVE_CLASS_REFLECT = {
+  title: 'Reflect on lecture 5',
+  meta: 'VIII-A · Splitting · signs · continues in the Reflection flow',
+  question: 'Did you finish lecture 5?',
+  options: ['Yes', 'Most of it', 'No'] as const,
+  defaultOption: 'Most of it' as const,
+  sections: '5 of 6 sections ticked · Summary not ticked',
+  prefill:
+    'Pre-filled from this class: quiz 61%, 31 of 46 notebooks had every step.',
+  laterLabel: 'Later',
+  continueLabel: 'Continue',
+};
+
 export const LIVE_CLASS_ENDING = {
   title: 'Class time is about to end',
   meta: 'VIII-A · ends 9:10',

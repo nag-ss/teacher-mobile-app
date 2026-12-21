@@ -7,6 +7,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import { getGradeChip } from '@/utils/grade';
 import { LIVE_TIME_LEFT } from '@/demoData/liveMonitoringDemoData';
 import EndClassModal from '@/components/live-monitoring/modals/EndClassModal';
+import ReflectModal from '@/components/live-monitoring/modals/ReflectModal';
 
 const TIME_FMT = 'HH:mm:ss';
 
@@ -44,6 +45,7 @@ const LiveMonitorHeader = ({
   const reduxLiveClass = useSelector((state: any) => state.classes.liveClass);
   const liveClass = route.params?.liveClass || reduxLiveClass;
   const [endClassOpen, setEndClassOpen] = useState(false);
+  const [reflectOpen, setReflectOpen] = useState(false);
   const [endedAt, setEndedAt] = useState('');
 
   const details = liveClass?.class_details?.[0];
@@ -98,7 +100,10 @@ const LiveMonitorHeader = ({
             <View style={styles.endedPill}>
               <Text style={styles.endedText}>Ended {endedAt}</Text>
             </View>
-            <Pressable style={styles.reflectBtn}>
+            <Pressable
+              onPress={() => setReflectOpen(true)}
+              style={styles.reflectBtn}
+            >
               <Text style={styles.reflectText}>Reflect</Text>
             </Pressable>
           </>
@@ -136,6 +141,10 @@ const LiveMonitorHeader = ({
         visible={endClassOpen}
         onCancel={() => setEndClassOpen(false)}
         onConfirm={endClass}
+      />
+      <ReflectModal
+        visible={reflectOpen}
+        onClose={() => setReflectOpen(false)}
       />
     </View>
   );
