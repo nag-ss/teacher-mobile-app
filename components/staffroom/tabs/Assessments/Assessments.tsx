@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import ChapterFilter from '@/components/staffroom/tabs/Assessments/ChapterFilter';
+import ClassAverage from '@/components/staffroom/tabs/Assessments/ClassAverage';
+import AssessmentStudents from '@/components/staffroom/tabs/Assessments/AssessmentStudents';
 import {
   getAssessmentsForClass,
   getAssessmentSummaryForClass,
@@ -26,14 +28,16 @@ type Props = {
 const AssessmentRow = ({
   item,
   showDivider,
+  onOpen,
 }: {
   item: AssessmentDemo;
   showDivider: boolean;
+  onOpen: () => void;
 }) => {
   const isNotebook = item.kind === 'Notebook Check';
 
   return (
-    <View style={styles.row}>
+    <Pressable style={styles.row} onPress={onOpen}>
       <View style={[styles.thumb, isNotebook && styles.thumbNotebook]}>
         <SvgLoader
           svgFilePath={isNotebook ? 'assessmentNotebook' : 'assessmentQuiz'}
@@ -82,11 +86,16 @@ const AssessmentRow = ({
       </View>
 
       {showDivider ? <View style={styles.rowDivider} /> : null}
-    </View>
+    </Pressable>
   );
 };
 
-const Assessments = ({ classId }: Props) => {
+type AssessmentsProps = Props & {
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+};
+
+const Assessments = ({ classId, selectedId, onSelect }: AssessmentsProps) => {
   const [selectedFilter, setSelectedFilter] =
     useState<AssessmentsFilter>('All');
   const [selectedChapterNumber, setSelectedChapterNumber] = useState<
@@ -96,6 +105,7 @@ const Assessments = ({ classId }: Props) => {
   useEffect(() => {
     setSelectedChapterNumber(null);
     setSelectedFilter('All');
+    onSelect(null);
   }, [classId]);
 
   const summary = getAssessmentSummaryForClass(classId);
@@ -112,6 +122,15 @@ const Assessments = ({ classId }: Props) => {
       }),
     [classId, selectedFilter, selectedChapterNumber],
   );
+
+  if (selectedId) {
+    return (
+      <View style={styles.detail}>
+        <ClassAverage />
+        <AssessmentStudents />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -167,6 +186,7 @@ const Assessments = ({ classId }: Props) => {
             <AssessmentRow
               item={item}
               showDivider={index < assessments.length - 1}
+              onOpen={() => onSelect(item.id)}
             />
           )}
         />
@@ -365,6 +385,12 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  detail: {
+    flex: 1,
+    minHeight: 0,
+    flexDirection: 'row',
+    gap: 16,
   },
 });
 

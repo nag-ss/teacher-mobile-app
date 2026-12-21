@@ -23,6 +23,7 @@ type Props = {
   onSelect: (card: StaffRoomCardDemo) => void;
   showConfirmPlan?: boolean;
   onConfirmPlan?: () => void;
+  onBack?: () => void;
 };
 
 const ClassDetailHeader = ({
@@ -30,6 +31,7 @@ const ClassDetailHeader = ({
   onSelect,
   showConfirmPlan = false,
   onConfirmPlan,
+  onBack,
 }: Props) => {
   const navigation = useNavigation<any>();
   const subtitleRef = useRef<Text>(null);
@@ -52,7 +54,10 @@ const ClassDetailHeader = ({
   return (
     <>
       <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => navigation.goBack()}>
+        <Pressable
+          style={styles.backBtn}
+          onPress={onBack ?? (() => navigation.goBack())}
+        >
           <SvgLoader
             svgFilePath="classDetailBackArrow"
             width={22}

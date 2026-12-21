@@ -325,6 +325,28 @@ export const DEMO_ASSESSMENT_SUMMARIES: AssessmentSummaryDemo[] = [
   },
 ];
 
+export const ASSESSMENT_CLASS_AVERAGE = {
+  label: 'CLASS AVERAGE',
+  average: 58,
+  bands: [
+    { label: '7 below 5', flex: 7, color: '#1F1E1C' },
+    { label: '26 between 5 and 7', flex: 26, color: '#CFCBC2' },
+    { label: '15 above 7', flex: 15, color: '#9C988F' },
+  ],
+  insight:
+    'Most lost marks on signs (Q4, Q5): they picked the right numbers with the wrong signs.',
+  section: 'QUESTION BY QUESTION · % RIGHT',
+  questions: [
+    { id: 'Q1', label: 'Q1 · factorise x² – 7x + 10', pct: 72 },
+    { id: 'Q2', label: 'Q2 · area x² – x – 12', pct: 61 },
+    { id: 'Q3', label: 'Q3 · x² + 2x – 15', pct: 44 },
+    { id: 'Q4', label: 'Q4 · signs, both negative', pct: 38 },
+    { id: 'Q5', label: 'Q5 · signs, one negative', pct: 35 },
+    { id: 'Q6', label: 'Q6 · check by expanding', pct: 79 },
+    { id: 'Q7', label: 'Q7 · explain why (subjective)', pct: 52 },
+  ],
+};
+
 export const getAssessmentsForClass = (classId: string): AssessmentDemo[] =>
   DEMO_ASSESSMENTS.filter((item) => item.classId === classId);
 

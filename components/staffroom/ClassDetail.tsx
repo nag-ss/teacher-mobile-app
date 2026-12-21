@@ -27,6 +27,7 @@ type TabName = (typeof TABS)[number];
 const ClassDetail = () => {
   const route = useRoute<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
+  const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const [showConfirmPlan, setShowConfirmPlan] = useState(false);
   const [planFocus, setPlanFocus] = useState<{
     chapterNumber: number;
@@ -52,10 +53,16 @@ const ClassDetail = () => {
     <View style={styles.screen}>
       <ClassDetailHeader
         selected={selectedClass}
+        onBack={
+          assessmentId
+            ? () => setAssessmentId(null)
+            : undefined
+        }
         onSelect={(card) => {
           setSelectedClass(card);
           setShowConfirmPlan(false);
           setPlanFocus(null);
+          setAssessmentId(null);
         }}
         showConfirmPlan={showConfirmPlan}
         onConfirmPlan={() => setShowConfirmPlan(false)}
@@ -68,7 +75,10 @@ const ClassDetail = () => {
             <Pressable
               key={tab}
               style={[styles.tabItem, index === 0 && styles.tabItemFirst]}
-              onPress={() => setActiveTab(tab)}
+              onPress={() => {
+                setActiveTab(tab);
+                setAssessmentId(null);
+              }}
             >
               <View style={styles.tabLabel}>
                 <Text style={[styles.tabText, styles.tabTextActive, styles.tabTextSizer]}>
@@ -111,7 +121,14 @@ const ClassDetail = () => {
             }}
           />,
         )}
-        {pane('Assessments', <Assessments classId={selectedClass.id} />)}
+        {pane(
+          'Assessments',
+          <Assessments
+            classId={selectedClass.id}
+            selectedId={assessmentId}
+            onSelect={setAssessmentId}
+          />,
+        )}
         {pane('Students', <Students />)}
         {pane('Analytics', <Analytics />)}
       </View>
