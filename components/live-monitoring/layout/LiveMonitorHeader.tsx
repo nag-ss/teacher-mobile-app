@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
+import { useRoute } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import moment from 'moment';
 import SvgLoader from '@/utils/SvgLoader';
 import { getGradeChip } from '@/utils/grade';
-import { clearJoinedClass } from '@/store/liveMonitoringSlice';
 import { LIVE_TIME_LEFT } from '@/demoData/liveMonitoringDemoData';
 import EndClassModal from '@/components/live-monitoring/modals/EndClassModal';
 
@@ -41,12 +40,11 @@ const LiveMonitorHeader = ({
   pill?: string;
   subtitle?: string;
 }) => {
-  const navigation = useNavigation<any>();
-  const dispatch = useDispatch<any>();
   const route = useRoute<any>();
   const reduxLiveClass = useSelector((state: any) => state.classes.liveClass);
   const liveClass = route.params?.liveClass || reduxLiveClass;
   const [endClassOpen, setEndClassOpen] = useState(false);
+  const [endedAt, setEndedAt] = useState('');
 
   const details = liveClass?.class_details?.[0];
   const topic = details?.topic || details?.Topic || '';
@@ -64,8 +62,7 @@ const LiveMonitorHeader = ({
 
   const endClass = () => {
     setEndClassOpen(false);
-    dispatch(clearJoinedClass());
-    navigation.navigate('Home');
+    setEndedAt(moment().format('h:mm'));
   };
 
   return (
@@ -96,31 +93,44 @@ const LiveMonitorHeader = ({
       </View>
 
       <View style={styles.actions}>
-        <View style={styles.liveGroup}>
-          <View style={styles.livePill}>
-            <View style={styles.liveDot} />
-            <Text style={styles.liveText}>LIVE</Text>
-          </View>
-          <Text style={styles.timeLeft}>{LIVE_TIME_LEFT}</Text>
-        </View>
+        {endedAt ? (
+          <>
+            <View style={styles.endedPill}>
+              <Text style={styles.endedText}>Ended {endedAt}</Text>
+            </View>
+            <Pressable style={styles.reflectBtn}>
+              <Text style={styles.reflectText}>Reflect</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <View style={styles.liveGroup}>
+              <View style={styles.livePill}>
+                <View style={styles.liveDot} />
+                <Text style={styles.liveText}>LIVE</Text>
+              </View>
+              <Text style={styles.timeLeft}>{LIVE_TIME_LEFT}</Text>
+            </View>
 
-        {showBack ? null : (
-          <Pressable onPress={onStudents} style={styles.studentsBtn}>
-            <SvgLoader
-              svgFilePath="sidebarStudent360"
-              width={18}
-              height={18}
-              color="#1F1E1C"
-            />
-            <Text style={styles.studentsText}>Students</Text>
-          </Pressable>
+            {showBack ? null : (
+              <Pressable onPress={onStudents} style={styles.studentsBtn}>
+                <SvgLoader
+                  svgFilePath="sidebarStudent360"
+                  width={18}
+                  height={18}
+                  color="#1F1E1C"
+                />
+                <Text style={styles.studentsText}>Students</Text>
+              </Pressable>
+            )}
+
+            <Pressable onPress={() => setEndClassOpen(true)} style={styles.endBtn}>
+              <Text style={styles.endText} numberOfLines={1}>
+                End class
+              </Text>
+            </Pressable>
+          </>
         )}
-
-        <Pressable onPress={() => setEndClassOpen(true)} style={styles.endBtn}>
-          <Text style={styles.endText} numberOfLines={1}>
-            End class
-          </Text>
-        </Pressable>
       </View>
       <EndClassModal
         visible={endClassOpen}
@@ -223,6 +233,36 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     color: '#C4513E',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  endedPill: {
+    height: 48,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: '#E8E6E0',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  endedText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#6F6C66',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  reflectBtn: {
+    height: 48,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    backgroundColor: '#1F1E1C',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  reflectText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#FFFFFF',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },

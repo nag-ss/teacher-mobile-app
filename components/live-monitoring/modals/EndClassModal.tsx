@@ -19,8 +19,6 @@ const EndClassModal = ({
     confirmLabel={LIVE_CLASS_END.endLabel}
     onCancel={onCancel}
     onConfirm={onConfirm}
-    width={520}
-    height={248}
     confirmDanger
   />
 );
