@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import moment from 'moment';
@@ -36,6 +36,7 @@ const ClassEndingSoonModal = () => {
     | string
     | undefined;
   const [visible, setVisible] = useState(false);
+  const [picked, setPicked] = useState('');
 
   useEffect(() => {
     let shown = false;
@@ -75,10 +76,14 @@ const ClassEndingSoonModal = () => {
         />
         <View style={styles.options}>
           {LIVE_CLASS_ENDING.options.map((option) => (
-            <View key={option.label} style={styles.option}>
+            <Pressable
+              key={option.label}
+              style={[styles.option, picked === option.label && styles.optionOn]}
+              onPress={() => setPicked(option.label)}
+            >
               <Text style={styles.optionLabel}>{option.label}</Text>
               <Text style={styles.optionUntil}>{option.until}</Text>
-            </View>
+            </Pressable>
           ))}
         </View>
       </View>
@@ -114,6 +119,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
+  },
+  optionOn: {
+    borderWidth: 2,
+    borderColor: modalTokens.ink,
   },
   optionLabel: {
     flexShrink: 1,
