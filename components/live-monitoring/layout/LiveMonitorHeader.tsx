@@ -97,8 +97,8 @@ const LiveMonitorHeader = ({
       <View style={styles.actions}>
         {endedAt ? (
           <>
-            <View style={styles.endedPill}>
-              <Text style={styles.endedText}>Ended {endedAt}</Text>
+            <View style={styles.pill}>
+              <Text style={styles.pillText}>Ended {endedAt}</Text>
             </View>
             <Pressable
               onPress={() => setReflectOpen(true)}
@@ -242,21 +242,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     color: '#C4513E',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-  },
-  endedPill: {
-    height: 48,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: '#E8E6E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  endedText: {
-    fontSize: 14,
-    lineHeight: 18,
-    color: '#6F6C66',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
