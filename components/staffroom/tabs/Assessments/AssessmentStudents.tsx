@@ -1,46 +1,60 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
+import StudentAssessmentModal from '@/components/staffroom/Modals/StudentAssessmentModal';
 import { ASSESSMENT_STUDENTS } from '@/demoData/assessmentsDemoData';
 
-const initialsOf = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0])
-    .join('');
+const AssessmentStudents = ({ classTitle }: { classTitle: string }) => {
+  const [student, setStudent] = useState<
+    (typeof ASSESSMENT_STUDENTS.students)[number] | null
+  >(null);
 
-const AssessmentStudents = () => (
-  <View style={styles.panel}>
-    <View style={styles.header}>
-      <Text style={styles.title}>{ASSESSMENT_STUDENTS.title}</Text>
-      <Text style={styles.sort}>{ASSESSMENT_STUDENTS.sort}</Text>
+  return (
+    <View style={styles.panel}>
+      <View style={styles.header}>
+        <Text style={styles.title}>{ASSESSMENT_STUDENTS.title}</Text>
+        <Text style={styles.sort}>{ASSESSMENT_STUDENTS.sort}</Text>
+      </View>
+      <FlatList
+        style={styles.list}
+        data={ASSESSMENT_STUDENTS.students}
+        keyExtractor={(item) => item.name}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <Pressable style={styles.row} onPress={() => setStudent(item)}>
+            <View style={styles.avatar}>
+              <Text style={styles.initials}>
+                {item.name
+                  .split(' ')
+                  .map((part) => part[0])
+                  .join('')}
+              </Text>
+            </View>
+            <Text style={styles.name} numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Text style={styles.score}>
+              {item.score}/{ASSESSMENT_STUDENTS.max}
+            </Text>
+            <SvgLoader
+              svgFilePath="rightChevron"
+              width={16}
+              height={16}
+              color="#6F6C66"
+            />
+          </Pressable>
+        )}
+      />
+      {student ? (
+        <StudentAssessmentModal
+          student={student}
+          classTitle={classTitle}
+          onClose={() => setStudent(null)}
+        />
+      ) : null}
     </View>
-    <FlatList
-      style={styles.list}
-      data={ASSESSMENT_STUDENTS.students}
-      keyExtractor={(item) => item.name}
-      showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <View style={styles.row}>
-          <View style={styles.avatar}>
-            <Text style={styles.initials}>{initialsOf(item.name)}</Text>
-          </View>
-          <Text style={styles.name} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Text style={styles.score}>
-            {item.score}/{ASSESSMENT_STUDENTS.max}
-          </Text>
-          <SvgLoader
-            svgFilePath="rightChevron"
-            width={16}
-            height={16}
-            color="#6F6C66"
-          />
-        </View>
-      )}
-    />
-  </View>
-);
+  );
+};
 
 export default AssessmentStudents;
 

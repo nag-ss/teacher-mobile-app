@@ -334,7 +334,7 @@ export const ASSESSMENT_CLASS_AVERAGE = {
     { label: '15 above 7', flex: 15, color: '#9C988F' },
   ],
   insight:
-    'Most lost marks on signs (Q4, Q5): they picked the right numbers with the wrong signs.',
+    'Most lost marks on signs (Q4, Q5): they picked right numbers with wrong signs.',
   section: 'QUESTION BY QUESTION · % RIGHT',
   questions: [
     { id: 'Q1', label: 'Q1 · factorise x² – 7x + 10', pct: 72 },
@@ -354,6 +354,8 @@ export const ASSESSMENT_STUDENTS = {
   title: 'Students',
   sort: 'lowest first',
   max: 10,
+  average: 41,
+  trend: '-15 this week',
   students: [
     { name: 'Dev Patel', score: 2 },
     { name: 'Rohan Mehta', score: 3 },

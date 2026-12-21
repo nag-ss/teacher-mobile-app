@@ -64,7 +64,7 @@ const AssessmentDetail = () => {
 
       <View style={styles.body}>
         <ClassAverage />
-        <AssessmentStudents />
+        <AssessmentStudents classTitle={classTitle} />
       </View>
     </View>
   );
