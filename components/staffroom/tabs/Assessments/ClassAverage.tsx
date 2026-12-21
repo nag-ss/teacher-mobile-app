@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { ASSESSMENT_CLASS_AVERAGE } from '@/demoData/assessmentsDemoData';
 
@@ -46,19 +46,23 @@ const ClassAverage = () => (
 
     <Text style={styles.section}>{ASSESSMENT_CLASS_AVERAGE.section}</Text>
 
-    <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-      {ASSESSMENT_CLASS_AVERAGE.questions.map((question) => (
-        <View key={question.id} style={styles.question}>
+    <FlatList
+      style={styles.list}
+      data={ASSESSMENT_CLASS_AVERAGE.questions}
+      keyExtractor={(item) => item.id}
+      showsVerticalScrollIndicator={false}
+      renderItem={({ item }) => (
+        <View style={styles.question}>
           <Text style={styles.questionLabel} numberOfLines={1}>
-            {question.label}
+            {item.label}
           </Text>
           <View style={styles.qBar}>
-            <View style={[styles.qFill, { width: `${question.pct}%` }]} />
+            <View style={[styles.qFill, { width: `${item.pct}%` }]} />
           </View>
-          <Text style={styles.qPct}>{question.pct}%</Text>
+          <Text style={styles.qPct}>{item.pct}%</Text>
         </View>
-      ))}
-    </ScrollView>
+      )}
+    />
   </View>
 );
 
@@ -72,6 +76,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
+    overflow: 'hidden',
   },
   summary: {
     flexDirection: 'row',
@@ -154,6 +159,7 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     minHeight: 0,
+    maxHeight: 44 * 7 + 4,
     paddingTop: 4,
   },
   question: {

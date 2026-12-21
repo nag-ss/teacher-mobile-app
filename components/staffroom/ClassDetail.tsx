@@ -53,11 +53,7 @@ const ClassDetail = () => {
     <View style={styles.screen}>
       <ClassDetailHeader
         selected={selectedClass}
-        onBack={
-          assessmentId
-            ? () => setAssessmentId(null)
-            : undefined
-        }
+        onBack={assessmentId ? () => setAssessmentId(null) : undefined}
         onSelect={(card) => {
           setSelectedClass(card);
           setShowConfirmPlan(false);

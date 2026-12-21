@@ -344,6 +344,28 @@ export const ASSESSMENT_CLASS_AVERAGE = {
     { id: 'Q5', label: 'Q5 · signs, one negative', pct: 35 },
     { id: 'Q6', label: 'Q6 · check by expanding', pct: 79 },
     { id: 'Q7', label: 'Q7 · explain why (subjective)', pct: 52 },
+    { id: 'Q8', label: 'Q8 · split the middle term', pct: 48 },
+    { id: 'Q9', label: 'Q9 · check factors by expanding', pct: 66 },
+    { id: 'Q10', label: 'Q10 · write the factors', pct: 41 },
+  ],
+};
+
+export const ASSESSMENT_STUDENTS = {
+  title: 'Students',
+  sort: 'lowest first',
+  max: 10,
+  students: [
+    { name: 'Dev Patel', score: 2 },
+    { name: 'Rohan Mehta', score: 3 },
+    { name: 'Aisha Khan', score: 3 },
+    { name: 'Sneha Nair', score: 4 },
+    { name: 'Imran Khan', score: 4 },
+    { name: 'Priya Shah', score: 5 },
+    { name: 'Kabir Joshi', score: 6 },
+    { name: 'Meera Iyer', score: 7 },
+    { name: 'Nisha Verma', score: 8 },
+    { name: 'Tara Gupta', score: 9 },
+    { name: 'Aarav Reddy', score: 10 },
   ],
 };
 
