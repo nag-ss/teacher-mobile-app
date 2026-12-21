@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     minHeight: 0,
-    maxHeight: 44 * 7 + 4,
+    maxHeight: 44 * 8 + 4,
     paddingTop: 4,
   },
   question: {

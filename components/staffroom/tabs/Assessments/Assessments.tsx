@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, FlatList } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
 import ChapterFilter from '@/components/staffroom/tabs/Assessments/ChapterFilter';
-import ClassAverage from '@/components/staffroom/tabs/Assessments/ClassAverage';
-import AssessmentStudents from '@/components/staffroom/tabs/Assessments/AssessmentStudents';
 import {
   getAssessmentsForClass,
   getAssessmentSummaryForClass,
@@ -90,12 +89,8 @@ const AssessmentRow = ({
   );
 };
 
-type AssessmentsProps = Props & {
-  selectedId: string | null;
-  onSelect: (id: string | null) => void;
-};
-
-const Assessments = ({ classId, selectedId, onSelect }: AssessmentsProps) => {
+const Assessments = ({ classId }: Props) => {
+  const navigation = useNavigation<any>();
   const [selectedFilter, setSelectedFilter] =
     useState<AssessmentsFilter>('All');
   const [selectedChapterNumber, setSelectedChapterNumber] = useState<
@@ -105,7 +100,6 @@ const Assessments = ({ classId, selectedId, onSelect }: AssessmentsProps) => {
   useEffect(() => {
     setSelectedChapterNumber(null);
     setSelectedFilter('All');
-    onSelect(null);
   }, [classId]);
 
   const summary = getAssessmentSummaryForClass(classId);
@@ -122,15 +116,6 @@ const Assessments = ({ classId, selectedId, onSelect }: AssessmentsProps) => {
       }),
     [classId, selectedFilter, selectedChapterNumber],
   );
-
-  if (selectedId) {
-    return (
-      <View style={styles.detail}>
-        <ClassAverage />
-        <AssessmentStudents />
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
@@ -186,7 +171,11 @@ const Assessments = ({ classId, selectedId, onSelect }: AssessmentsProps) => {
             <AssessmentRow
               item={item}
               showDivider={index < assessments.length - 1}
-              onOpen={() => onSelect(item.id)}
+              onOpen={() =>
+                navigation.navigate('assessment-detail', {
+                  assessmentId: item.id,
+                })
+              }
             />
           )}
         />
@@ -385,12 +374,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  detail: {
-    flex: 1,
-    minHeight: 0,
-    flexDirection: 'row',
-    gap: 16,
   },
 });
 

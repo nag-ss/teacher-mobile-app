@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     minHeight: 0,
-    maxHeight: 56 * 8,
+    maxHeight: 56 * 9,
   },
   row: {
     height: 56,

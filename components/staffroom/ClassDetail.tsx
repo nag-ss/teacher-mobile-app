@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import ClassDetailHeader from '@/components/staffroom/ClassDetailHeader';
@@ -27,7 +27,6 @@ type TabName = (typeof TABS)[number];
 const ClassDetail = () => {
   const route = useRoute<any>();
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
-  const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const [showConfirmPlan, setShowConfirmPlan] = useState(false);
   const [planFocus, setPlanFocus] = useState<{
     chapterNumber: number;
@@ -38,6 +37,15 @@ const ClassDetail = () => {
       DEMO_STAFF_ROOM_CARDS.find((c) => c.id === route.params?.cardId) ||
       DEMO_STAFF_ROOM_CARDS[0],
   );
+
+  useEffect(() => {
+    if (!route.params?.tab) return;
+    setActiveTab(route.params.tab);
+    setPlanFocus({
+      chapterNumber: route.params.chapterNumber,
+      lectureNumber: route.params.lectureNumber,
+    });
+  }, [route.params?.tab, route.params?.chapterNumber, route.params?.lectureNumber]);
 
   const pane = (tab: TabName, child: React.ReactNode) => (
     <View
@@ -53,12 +61,10 @@ const ClassDetail = () => {
     <View style={styles.screen}>
       <ClassDetailHeader
         selected={selectedClass}
-        onBack={assessmentId ? () => setAssessmentId(null) : undefined}
         onSelect={(card) => {
           setSelectedClass(card);
           setShowConfirmPlan(false);
           setPlanFocus(null);
-          setAssessmentId(null);
         }}
         showConfirmPlan={showConfirmPlan}
         onConfirmPlan={() => setShowConfirmPlan(false)}
@@ -71,10 +77,7 @@ const ClassDetail = () => {
             <Pressable
               key={tab}
               style={[styles.tabItem, index === 0 && styles.tabItemFirst]}
-              onPress={() => {
-                setActiveTab(tab);
-                setAssessmentId(null);
-              }}
+              onPress={() => setActiveTab(tab)}
             >
               <View style={styles.tabLabel}>
                 <Text style={[styles.tabText, styles.tabTextActive, styles.tabTextSizer]}>
@@ -117,14 +120,7 @@ const ClassDetail = () => {
             }}
           />,
         )}
-        {pane(
-          'Assessments',
-          <Assessments
-            classId={selectedClass.id}
-            selectedId={assessmentId}
-            onSelect={setAssessmentId}
-          />,
-        )}
+        {pane('Assessments', <Assessments classId={selectedClass.id} />)}
         {pane('Students', <Students />)}
         {pane('Analytics', <Analytics />)}
       </View>
