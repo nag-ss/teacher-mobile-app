@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,6 +7,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import { getGradeChip } from '@/utils/grade';
 import { clearJoinedClass } from '@/store/liveMonitoringSlice';
 import { LIVE_TIME_LEFT } from '@/demoData/liveMonitoringDemoData';
+import EndClassModal from '@/components/live-monitoring/modals/EndClassModal';
 
 const TIME_FMT = 'HH:mm:ss';
 
@@ -45,6 +46,7 @@ const LiveMonitorHeader = ({
   const route = useRoute<any>();
   const reduxLiveClass = useSelector((state: any) => state.classes.liveClass);
   const liveClass = route.params?.liveClass || reduxLiveClass;
+  const [endClassOpen, setEndClassOpen] = useState(false);
 
   const details = liveClass?.class_details?.[0];
   const topic = details?.topic || details?.Topic || '';
@@ -61,6 +63,7 @@ const LiveMonitorHeader = ({
     .join(' · ');
 
   const endClass = () => {
+    setEndClassOpen(false);
     dispatch(clearJoinedClass());
     navigation.navigate('Home');
   };
@@ -113,12 +116,17 @@ const LiveMonitorHeader = ({
           </Pressable>
         )}
 
-        <Pressable onPress={endClass} style={styles.endBtn}>
+        <Pressable onPress={() => setEndClassOpen(true)} style={styles.endBtn}>
           <Text style={styles.endText} numberOfLines={1}>
             End class
           </Text>
         </Pressable>
       </View>
+      <EndClassModal
+        visible={endClassOpen}
+        onCancel={() => setEndClassOpen(false)}
+        onConfirm={endClass}
+      />
     </View>
   );
 };

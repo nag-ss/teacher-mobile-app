@@ -4,6 +4,7 @@ import ModalShell from '@/components/class-activities/ui/ModalShell';
 import ModalHeader from '@/components/class-activities/ui/ModalHeader';
 import ModalFooter from '@/components/class-activities/ui/ModalFooter';
 import {
+  DangerButton,
   OutlineButton,
   PrimaryButton,
 } from '@/components/class-activities/ui/ModalButtons';
@@ -21,6 +22,7 @@ type ConfirmModalProps = {
   width?: number;
   height?: number;
   confirmIcon?: ReactNode;
+  confirmDanger?: boolean;
 };
 
 const ConfirmModal = ({
@@ -35,6 +37,7 @@ const ConfirmModal = ({
   width = 520,
   height = 248,
   confirmIcon,
+  confirmDanger,
 }: ConfirmModalProps) => (
   <ModalShell
     visible={visible}
@@ -60,12 +63,21 @@ const ConfirmModal = ({
         onPress={onCancel}
         style={styles.shortBtn}
       />
-      <PrimaryButton
-        label={confirmLabel}
-        onPress={onConfirm}
-        style={styles.shortBtn}
-        icon={confirmIcon}
-      />
+      {confirmDanger ? (
+        <DangerButton
+          label={confirmLabel}
+          onPress={onConfirm}
+          style={styles.shortBtn}
+          icon={confirmIcon}
+        />
+      ) : (
+        <PrimaryButton
+          label={confirmLabel}
+          onPress={onConfirm}
+          style={styles.shortBtn}
+          icon={confirmIcon}
+        />
+      )}
     </ModalFooter>
   </ModalShell>
 );

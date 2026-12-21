@@ -95,6 +95,14 @@ export const LIVE_EMPTY_DETAIL = {
 
 export const LIVE_TIME_LEFT = '32:10 left';
 
+export const LIVE_CLASS_END = {
+  title: 'End the class now?',
+  meta: '12 minutes early',
+  body: "Nothing is running. You'll go to your reflection.",
+  cancelLabel: 'Cancel',
+  endLabel: 'End class',
+};
+
 export const LIVE_CLASS_ENDING = {
   title: 'Class time is about to end',
   meta: 'VIII-A · ends 9:10',

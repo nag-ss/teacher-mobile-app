@@ -47,6 +47,24 @@ export const PrimaryButton = ({
   </Pressable>
 );
 
+export const DangerButton = ({
+  label,
+  onPress,
+  style,
+  icon,
+  width,
+}: BaseProps) => (
+  <Pressable
+    style={[styles.button, styles.danger, width != null && { minWidth: width }, style]}
+    onPress={onPress}
+  >
+    {icon}
+    <Text style={styles.whiteText} numberOfLines={1}>
+      {label}
+    </Text>
+  </Pressable>
+);
+
 export const DangerOutlineButton = ({
   label,
   onPress,
@@ -80,6 +98,9 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: modalTokens.ink,
+  },
+  danger: {
+    backgroundColor: modalTokens.danger,
   },
   inkText: {
     fontSize: 14,
