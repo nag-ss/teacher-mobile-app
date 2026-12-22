@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import SvgLoader from '@/utils/SvgLoader';
 import { ANALYTICS_CHAPTERS_GAPS } from '@/demoData/analyticsDemoData';
 
 const CHAPTER_BOX_HEIGHT = 80;
 const DOTTED_BOX_HEIGHT = 64;
+const TOPIC_HEIGHT = 56;
+const VISIBLE_TOPICS = 2;
 
 const UntaughtChapter = ({ name }: { name: string }) => {
   const [width, setWidth] = useState(0);
@@ -85,19 +87,28 @@ const ChaptersGapsCard = () => {
 
       <View style={styles.topicsBlock}>
         <Text style={styles.label}>{topicsLabel}</Text>
-        <View>
-          {topics.map((topic) => (
-            <Pressable key={topic.title} style={styles.topic}>
+        <FlatList
+          style={styles.topicsList}
+          data={topics}
+          keyExtractor={(item) => item.title}
+          showsVerticalScrollIndicator={false}
+          getItemLayout={(_data, index) => ({
+            length: TOPIC_HEIGHT,
+            offset: index * TOPIC_HEIGHT,
+            index,
+          })}
+          renderItem={({ item }) => (
+            <Pressable style={styles.topic}>
               <View style={styles.topicDot} />
               <View style={styles.topicText}>
                 <Text style={styles.topicTitle} numberOfLines={1}>
-                  {topic.title}
+                  {item.title}
                 </Text>
                 <Text style={styles.mutedSmall} numberOfLines={1}>
-                  {topic.meta}
+                  {item.meta}
                 </Text>
               </View>
-              <Text style={styles.topicScore}>{topic.score}</Text>
+              <Text style={styles.topicScore}>{item.score}</Text>
               <SvgLoader
                 svgFilePath="rightChevron"
                 width={16}
@@ -105,8 +116,8 @@ const ChaptersGapsCard = () => {
                 color="#8A8880"
               />
             </Pressable>
-          ))}
-        </View>
+          )}
+        />
       </View>
     </View>
   );
@@ -209,8 +220,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 8,
   },
+  topicsList: {
+    maxHeight: TOPIC_HEIGHT * VISIBLE_TOPICS,
+  },
   topic: {
-    height: 56,
+    height: TOPIC_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

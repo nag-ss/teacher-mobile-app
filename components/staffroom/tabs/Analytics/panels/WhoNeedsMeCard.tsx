@@ -1,7 +1,10 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { ANALYTICS_WHO_NEEDS_ME } from '@/demoData/analyticsDemoData';
+
+const ROW_HEIGHT = 64;
+const VISIBLE_ROWS = 5;
 
 const WhoNeedsMeCard = () => {
   const { label, action, count, countLabel, footer, students } =
@@ -28,12 +31,21 @@ const WhoNeedsMeCard = () => {
           <Text style={styles.countLabel}>{countLabel}</Text>
         </View>
 
-        <View>
-          {students.map((student) => {
-            const alert = Number(student.score) < 5;
+        <FlatList
+          style={styles.list}
+          data={students}
+          keyExtractor={(item) => item.name}
+          showsVerticalScrollIndicator={false}
+          getItemLayout={(_data, index) => ({
+            length: ROW_HEIGHT,
+            offset: index * ROW_HEIGHT,
+            index,
+          })}
+          renderItem={({ item }) => {
+            const alert = Number(item.score) < 5;
 
             return (
-              <Pressable key={student.name} style={styles.row}>
+              <Pressable style={styles.row}>
                 <View
                   style={[
                     styles.dot,
@@ -42,10 +54,10 @@ const WhoNeedsMeCard = () => {
                 />
                 <View style={styles.rowText}>
                   <Text style={styles.name} numberOfLines={1}>
-                    {student.name}
+                    {item.name}
                   </Text>
                   <Text style={styles.muted} numberOfLines={1}>
-                    {student.meta}
+                    {item.meta}
                   </Text>
                 </View>
                 <Text
@@ -54,10 +66,10 @@ const WhoNeedsMeCard = () => {
                     { color: alert ? '#D69A1E' : '#B5B2AA' },
                   ]}
                 >
-                  {student.trend === 'down' ? '↓' : '→'}
+                  {item.trend === 'down' ? '↓' : '→'}
                 </Text>
                 <Text style={[styles.score, alert && styles.scoreAlert]}>
-                  {student.score}
+                  {item.score}
                 </Text>
                 <SvgLoader
                   svgFilePath="rightChevron"
@@ -67,8 +79,8 @@ const WhoNeedsMeCard = () => {
                 />
               </Pressable>
             );
-          })}
-        </View>
+          }}
+        />
       </View>
 
       <Text style={styles.muted}>{footer}</Text>
@@ -133,8 +145,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
+  list: {
+    maxHeight: ROW_HEIGHT * VISIBLE_ROWS,
+  },
   row: {
-    height: 64,
+    height: ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

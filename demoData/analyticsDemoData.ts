@@ -34,6 +34,16 @@ export const ANALYTICS_CHAPTERS_GAPS = {
       meta: 'Factorisation · 14 students below 5',
       score: '4.8',
     },
+    {
+      title: 'Like terms with negatives',
+      meta: 'Factorisation · 12 students below 5',
+      score: '4.5',
+    },
+    {
+      title: 'Common factors',
+      meta: 'Factorisation · 11 students below 5',
+      score: '4.9',
+    },
   ],
 };
 
@@ -45,19 +55,11 @@ export const ANALYTICS_WHO_NEEDS_ME = {
   footer: 'Tap a student for Student 360',
   students: [
     { name: 'Divya M.', meta: 'Below 5 all term', score: '3.9', trend: 'steady' },
-    {
-      name: 'Lakshmi C.',
-      meta: 'Dropped 1.8 in 3 lectures',
-      score: '4.6',
-      trend: 'down',
-    },
+    { name: 'Lakshmi C.', meta: 'Dropped 1.8 in 3 lectures', score: '4.6', trend: 'down' },
     { name: 'Riya M.', meta: 'Missed 3 homeworks', score: '5.1', trend: 'steady' },
     { name: 'Yamini L.', meta: 'Below 5 all term', score: '4.4', trend: 'steady' },
-    {
-      name: 'Ishaan G.',
-      meta: 'No practice for 9 days',
-      score: '5.3',
-      trend: 'down',
-    },
+    { name: 'Ishaan G.', meta: 'No practice for 9 days', score: '5.3', trend: 'down' },
+    { name: 'Indu G.', meta: 'Dropped 1.5 in 3 lectures', score: '5.0', trend: 'down' },
+    { name: 'Arjun P.', meta: 'Missed 2 quizzes', score: '4.7', trend: 'steady' },
   ],
 };
