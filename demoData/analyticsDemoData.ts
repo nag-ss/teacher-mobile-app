@@ -13,3 +13,26 @@ export const ANALYTICS_UNDERSTANDING = {
     { label: 'Practice', value: '5.8' },
   ],
 };
+
+export const ANALYTICS_CHAPTERS_GAPS = {
+  label: 'WHAT ARE THEY STRUGGLING WITH · CHAPTERS & GAPS',
+  chapters: [
+    { name: 'Numbers', score: '7.8' },
+    { name: 'Algebraic expressions', score: '7.1' },
+    { name: 'Factorisation', score: '5.4' },
+    { name: 'Linear equations' },
+  ],
+  topicsLabel: 'WEAKEST TOPICS',
+  topics: [
+    {
+      title: 'Signs when splitting',
+      meta: 'Factorisation · 17 students below 5',
+      score: '4.2',
+    },
+    {
+      title: 'Checking by expanding',
+      meta: 'Factorisation · 14 students below 5',
+      score: '4.8',
+    },
+  ],
+};

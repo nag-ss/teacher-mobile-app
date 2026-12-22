@@ -1,12 +1,13 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import UnderstandingCard from '@/components/staffroom/tabs/Analytics/panels/UnderstandingCard';
+import UnderstandingCard from './panels/UnderstandingCard';
+import ChaptersGapsCard from './panels/ChaptersGapsCard';
 
 const Analytics = () => (
   <View style={styles.container}>
     <View style={styles.leftBox}>
       <UnderstandingCard />
-      <View style={styles.leftBottom} />
+      <ChaptersGapsCard />
     </View>
     <View style={styles.rightBox} />
   </View>
@@ -20,16 +21,10 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   leftBox: {
-    flex: 676,
+    flex: 768,
     minWidth: 0,
     minHeight: 0,
     gap: 16,
-  },
-  leftBottom: {
-    flex: 1,
-    minHeight: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
   },
   rightBox: {
     flex: 384,

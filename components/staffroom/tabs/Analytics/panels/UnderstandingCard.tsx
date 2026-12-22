@@ -7,12 +7,12 @@ import { ANALYTICS_UNDERSTANDING } from '@/demoData/analyticsDemoData';
 const CHART_HEIGHT = 92;
 const CHART_PAD_Y = 12;
 
-const getChartPaths = (values: number[], width: number) => {
+const getChartLinePath = (values: number[], width: number) => {
   const min = Math.min(...values) - 0.25;
   const max = Math.max(...values) + 0.25;
   const step = width / (values.length - 1);
 
-  const linePath = values
+  return values
     .map((value, index) => {
       const x = index * step;
       const y =
@@ -21,11 +21,6 @@ const getChartPaths = (values: number[], width: number) => {
       return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
     })
     .join(' ');
-
-  return {
-    linePath,
-    fillPath: `${linePath} L ${width} ${CHART_HEIGHT} L 0 ${CHART_HEIGHT} Z`,
-  };
 };
 
 const UnderstandingChart = ({
@@ -36,18 +31,21 @@ const UnderstandingChart = ({
   lectures: string[];
 }) => {
   const [width, setWidth] = useState(0);
-  const paths = width > 0 ? getChartPaths(values, width) : null;
+  const linePath = width > 0 ? getChartLinePath(values, width) : null;
 
   return (
     <View
       style={styles.chartBlock}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
-      {paths ? (
+      {linePath ? (
         <Svg width={width} height={CHART_HEIGHT}>
-          <Path d={paths.fillPath} fill="#F4F4F4" />
           <Path
-            d={paths.linePath}
+            d={`${linePath} L ${width} ${CHART_HEIGHT} L 0 ${CHART_HEIGHT} Z`}
+            fill="#F4F4F4"
+          />
+          <Path
+            d={linePath}
             stroke="#1F1E1C"
             strokeWidth={1.5}
             fill="none"
@@ -74,40 +72,39 @@ const UnderstandingCard = () => {
 
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{label}</Text>
-        <Pressable style={styles.deepDive}>
-          <Text style={styles.deepDiveText}>Deep dive</Text>
-          <SvgLoader
-            svgFilePath="rightChevron"
-            width={16}
-            height={16}
-            color="#1F1E1C"
-          />
-        </Pressable>
-      </View>
-
-      <View style={styles.body}>
-        <View style={styles.scoreBlock}>
-          <View style={styles.scoreRow}>
-            <Text style={styles.score}>{score}</Text>
-            <Text style={styles.max}>{max}</Text>
-          </View>
-          <Text style={styles.delta}>↓ {delta}</Text>
-          <Text style={styles.meta} numberOfLines={1}>
-            {meta}
-          </Text>
+      <View>
+        <View style={styles.header}>
+          <Text style={styles.title}>{label}</Text>
+          <Pressable style={styles.deepDive}>
+            <Text style={styles.deepDiveText}>Deep dive</Text>
+            <SvgLoader
+              svgFilePath="rightChevron"
+              width={16}
+              height={16}
+              color="#1F1E1C"
+            />
+          </Pressable>
         </View>
 
-        <UnderstandingChart values={trend} lectures={lectures} />
+        <View style={styles.body}>
+          <View style={styles.scoreBlock}>
+            <View style={styles.scoreRow}>
+              <Text style={styles.score}>{score}</Text>
+              <Text style={styles.max}>{max}</Text>
+            </View>
+            <Text style={styles.delta}>↓ {delta}</Text>
+            <Text style={styles.meta} numberOfLines={1}>
+              {meta}
+            </Text>
+          </View>
+
+          <UnderstandingChart values={trend} lectures={lectures} />
+        </View>
       </View>
 
       <View style={styles.metrics}>
-        {metrics.map((metric, index) => (
-          <View
-            key={metric.label}
-            style={[styles.metric, index > 0 && styles.metricNext]}
-          >
+        {metrics.map((metric) => (
+          <View key={metric.label} style={styles.metric}>
             <Text style={styles.smallMuted}>{metric.label}</Text>
             <Text style={styles.metricValue}>{metric.value}</Text>
           </View>
@@ -122,12 +119,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
+    gap: 16,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
   },
   title: {
     flex: 1,
@@ -144,7 +141,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   deepDiveText: {
-    height: 16,
     fontSize: 14,
     lineHeight: 16,
     color: '#1F1E1C',
@@ -154,10 +150,8 @@ const styles = StyleSheet.create({
   body: {
     flexDirection: 'row',
     gap: 24,
-    marginBottom: 16,
   },
   scoreBlock: {
-    flexShrink: 0,
     paddingTop: 8,
     gap: 4,
   },
@@ -218,15 +212,13 @@ const styles = StyleSheet.create({
   metric: {
     flex: 1,
     gap: 4,
-  },
-  metricNext: {
     paddingLeft: 16,
     borderLeftWidth: 1,
     borderLeftColor: '#E4E2DC',
   },
   metricValue: {
     fontSize: 16,
-    lineHeight: 20,
+    lineHeight: 16,
     color: '#1F1E1C',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
