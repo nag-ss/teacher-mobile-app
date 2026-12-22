@@ -6,7 +6,6 @@ import Overview from '@/components/staffroom/tabs/Overview/Overview';
 import Plan from '@/components/staffroom/tabs/Plan/Plan';
 import Documents from '@/components/staffroom/tabs/Documents/Documents';
 import Assessments from '@/components/staffroom/tabs/Assessments/Assessments';
-import Students from '@/components/staffroom/tabs/Students/Students';
 import Analytics from '@/components/staffroom/tabs/Analytics/Analytics';
 import {
   DEMO_STAFF_ROOM_CARDS,
@@ -18,7 +17,6 @@ const TABS = [
   'Plan',
   'Documents',
   'Assessments',
-  'Students',
   'Analytics',
 ] as const;
 
@@ -121,7 +119,6 @@ const ClassDetail = () => {
           />,
         )}
         {pane('Assessments', <Assessments classId={selectedClass.id} />)}
-        {pane('Students', <Students />)}
         {pane('Analytics', <Analytics />)}
       </View>
     </View>
