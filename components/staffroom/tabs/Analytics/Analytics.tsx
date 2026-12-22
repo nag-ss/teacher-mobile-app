@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import UnderstandingCard from './panels/UnderstandingCard';
 import ChaptersGapsCard from './panels/ChaptersGapsCard';
+import WhoNeedsMeCard from './panels/WhoNeedsMeCard';
 
 const Analytics = () => (
   <View style={styles.container}>
@@ -9,7 +10,7 @@ const Analytics = () => (
       <UnderstandingCard />
       <ChaptersGapsCard />
     </View>
-    <View style={styles.rightBox} />
+    <WhoNeedsMeCard />
   </View>
 );
 
@@ -25,13 +26,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 0,
     gap: 16,
-  },
-  rightBox: {
-    flex: 384,
-    minWidth: 0,
-    minHeight: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
   },
 });
 

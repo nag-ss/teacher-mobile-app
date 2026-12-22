@@ -5,6 +5,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import { ANALYTICS_CHAPTERS_GAPS } from '@/demoData/analyticsDemoData';
 
 const CHAPTER_BOX_HEIGHT = 80;
+const DOTTED_BOX_HEIGHT = 64;
 
 const UntaughtChapter = ({ name }: { name: string }) => {
   const [width, setWidth] = useState(0);
@@ -17,15 +18,15 @@ const UntaughtChapter = ({ name }: { name: string }) => {
       {width > 0 ? (
         <Svg
           width={width}
-          height={CHAPTER_BOX_HEIGHT}
+          height={DOTTED_BOX_HEIGHT}
           style={StyleSheet.absoluteFill}
         >
           <Rect
             x={1.5}
             y={1.5}
             width={width - 3}
-            height={CHAPTER_BOX_HEIGHT - 3}
-            rx={10.5}
+            height={DOTTED_BOX_HEIGHT - 3}
+            rx={12}
             stroke="#E4E2DC"
             strokeWidth={1}
             strokeDasharray="5 4"
@@ -84,29 +85,28 @@ const ChaptersGapsCard = () => {
 
       <View style={styles.topicsBlock}>
         <Text style={styles.label}>{topicsLabel}</Text>
-        {topics.map((topic, index) => (
-          <Pressable
-            key={topic.title}
-            style={[styles.topic, index < topics.length - 1 && styles.topicDivider]}
-          >
-            <View style={styles.topicDot} />
-            <View style={styles.topicText}>
-              <Text style={styles.topicTitle} numberOfLines={1}>
-                {topic.title}
-              </Text>
-              <Text style={styles.mutedSmall} numberOfLines={1}>
-                {topic.meta}
-              </Text>
-            </View>
-            <Text style={styles.topicScore}>{topic.score}</Text>
-            <SvgLoader
-              svgFilePath="rightChevron"
-              width={16}
-              height={16}
-              color="#8A8880"
-            />
-          </Pressable>
-        ))}
+        <View>
+          {topics.map((topic) => (
+            <Pressable key={topic.title} style={styles.topic}>
+              <View style={styles.topicDot} />
+              <View style={styles.topicText}>
+                <Text style={styles.topicTitle} numberOfLines={1}>
+                  {topic.title}
+                </Text>
+                <Text style={styles.mutedSmall} numberOfLines={1}>
+                  {topic.meta}
+                </Text>
+              </View>
+              <Text style={styles.topicScore}>{topic.score}</Text>
+              <SvgLoader
+                svgFilePath="rightChevron"
+                width={16}
+                height={16}
+                color="#8A8880"
+              />
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -151,21 +151,24 @@ const styles = StyleSheet.create({
   },
   chapters: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
   },
   chapterBox: {
     flex: 1,
     minWidth: 0,
-    height: CHAPTER_BOX_HEIGHT,
     padding: 12,
     gap: 4,
   },
   chapter: {
+    height: CHAPTER_BOX_HEIGHT,
     backgroundColor: '#F6F5F1',
     borderRadius: 12,
   },
   chapterUntaught: {
+    height: DOTTED_BOX_HEIGHT,
     justifyContent: 'center',
+    borderRadius: 12,
   },
   chapterName: {
     height: 18,
@@ -196,23 +199,21 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   barFill: {
-    height: '100%',
+    height: 4,
     borderRadius: 4,
     backgroundColor: '#9F988E',
   },
   topicsBlock: {
     flex: 1,
     minHeight: 0,
+    justifyContent: 'flex-end',
     gap: 8,
   },
   topic: {
-    minHeight: 56,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 10,
-  },
-  topicDivider: {
     borderBottomWidth: 1,
     borderBottomColor: '#E4E2DC',
   },

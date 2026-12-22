@@ -36,3 +36,28 @@ export const ANALYTICS_CHAPTERS_GAPS = {
     },
   ],
 };
+
+export const ANALYTICS_WHO_NEEDS_ME = {
+  label: 'WHO NEEDS ME',
+  action: 'See all',
+  count: '7',
+  countLabel: 'students need attention',
+  footer: 'Tap a student for Student 360',
+  students: [
+    { name: 'Divya M.', meta: 'Below 5 all term', score: '3.9', trend: 'steady' },
+    {
+      name: 'Lakshmi C.',
+      meta: 'Dropped 1.8 in 3 lectures',
+      score: '4.6',
+      trend: 'down',
+    },
+    { name: 'Riya M.', meta: 'Missed 3 homeworks', score: '5.1', trend: 'steady' },
+    { name: 'Yamini L.', meta: 'Below 5 all term', score: '4.4', trend: 'steady' },
+    {
+      name: 'Ishaan G.',
+      meta: 'No practice for 9 days',
+      score: '5.3',
+      trend: 'down',
+    },
+  ],
+};
