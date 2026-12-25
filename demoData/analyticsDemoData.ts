@@ -59,4 +59,10 @@ export const ANALYTICS_STUDENTS_UNDERSTANDING = {
     { name: 'Aarav R.', score: '3.9' },
     { name: 'Ananya N.', score: '4.1' },
   ],
+  homework: {
+    title: 'Homework · Splitting · signs',
+    meta: 'Lecture 5 · due Tue 8 Dec',
+    done: 12,
+    total: 48,
+  },
 };
