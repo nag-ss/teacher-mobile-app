@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import UnderstandingCard from './panels/UnderstandingCard';
 import ChaptersGapsCard from './panels/ChaptersGapsCard';
-import WhoNeedsMeCard from './panels/WhoNeedsMeCard';
+import StudentsUnderstandingCard from './panels/StudentsUnderstandingCard';
 
 const Analytics = () => (
   <View style={styles.container}>
@@ -10,7 +10,7 @@ const Analytics = () => (
       <UnderstandingCard />
       <ChaptersGapsCard />
     </View>
-    <WhoNeedsMeCard />
+    <StudentsUnderstandingCard />
   </View>
 );
 
