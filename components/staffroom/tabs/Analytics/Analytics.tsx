@@ -16,8 +16,8 @@ const getCurrentLecture = (lectureTitle: string) => {
 };
 
 const getCurrentChapter = (topic: string) =>
-  ANALYTICS_CHAPTERS.chapters.find((chapter) => chapter.name === topic)?.name ??
-  ANALYTICS_CHAPTERS.chapters[0].name;
+  ANALYTICS_CHAPTERS.find((chapter) => chapter.name === topic)?.name ??
+  ANALYTICS_CHAPTERS[0].name;
 
 const Analytics = ({ classId }: Props) => {
   const currentClass =
@@ -52,9 +52,12 @@ const Analytics = ({ classId }: Props) => {
           onSelectChapter={selectChapter}
           onSelectLecture={setSelectedLecture}
         />
-        <WeakestTopicsCard />
+        <WeakestTopicsCard chapterName={selectedChapter} />
       </View>
-      <StudentsUnderstandingCard />
+      <StudentsUnderstandingCard
+        chapterName={selectedChapter}
+        lectureNumber={selectedLecture}
+      />
     </View>
   );
 };

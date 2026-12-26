@@ -1,15 +1,19 @@
 import React from 'react';
 import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import { ANALYTICS_WEAKEST_TOPICS } from '@/demoData/analyticsDemoData';
+import {
+  ANALYTICS_WEAKEST_TOPICS,
+  getWeakestTopics,
+} from '@/demoData/analyticsDemoData';
 
 const TOPIC_HEIGHT = 54;
 const VISIBLE_TOPICS = 2;
 const CARD_PADDING = 16;
 const CARD_HEIGHT = CARD_PADDING * 2 + 16 + 8 + TOPIC_HEIGHT * VISIBLE_TOPICS;
 
-const WeakestTopicsCard = () => {
-  const { label, topics } = ANALYTICS_WEAKEST_TOPICS;
+const WeakestTopicsCard = ({ chapterName }: { chapterName: string }) => {
+  const { label } = ANALYTICS_WEAKEST_TOPICS;
+  const topics = getWeakestTopics(chapterName);
 
   return (
     <View style={styles.card}>

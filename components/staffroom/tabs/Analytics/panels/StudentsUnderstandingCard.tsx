@@ -8,7 +8,10 @@ import {
   type TextStyle,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import { ANALYTICS_STUDENTS_UNDERSTANDING } from '@/demoData/analyticsDemoData';
+import {
+  ANALYTICS_STUDENTS_UNDERSTANDING,
+  getStudentsUnderstanding,
+} from '@/demoData/analyticsDemoData';
 
 const ChevronAction = ({
   label,
@@ -28,26 +31,39 @@ const ChevronAction = ({
   </Pressable>
 );
 
-const StudentsUnderstandingCard = () => {
-  const { label, top, bottom, homework } = ANALYTICS_STUDENTS_UNDERSTANDING;
+const StudentsUnderstandingCard = ({
+  chapterName,
+  lectureNumber,
+}: {
+  chapterName: string;
+  lectureNumber: number | null;
+}) => {
+  const { label, homework } = ANALYTICS_STUDENTS_UNDERSTANDING;
+  const { top, bottom } = getStudentsUnderstanding(chapterName, lectureNumber);
   const homeworkProgress =
     `${(homework.done / homework.total) * 100}%` as `${number}%`;
 
   const renderStudents = (students: typeof top, scoreColor: string) =>
-    students.map((student) => (
-      <Pressable key={student.name} style={styles.row}>
-        <Text style={styles.name} numberOfLines={1}>
-          {student.name}
-        </Text>
-        <Text style={[styles.score, { color: scoreColor }]}>{student.score}</Text>
-        <SvgLoader
-          svgFilePath="rightChevron"
-          width={16}
-          height={16}
-          color="#B5B2AA"
-        />
-      </Pressable>
-    ));
+    Array.from({ length: 3 }, (_, index) => {
+      const student = students[index];
+
+      return (
+        <Pressable key={index} style={styles.row}>
+          <Text style={styles.name} numberOfLines={1}>
+            {student?.name ?? '—'}
+          </Text>
+          <Text style={[styles.score, { color: scoreColor }]}>
+            {student?.score ?? '—'}
+          </Text>
+          <SvgLoader
+            svgFilePath="rightChevron"
+            width={16}
+            height={16}
+            color="#B5B2AA"
+          />
+        </Pressable>
+      );
+    });
 
   return (
     <View style={styles.card}>
@@ -154,6 +170,7 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     minWidth: 0,
+    height: 20,
     fontSize: 14,
     lineHeight: 20,
     color: '#1F1E1C',
@@ -161,10 +178,13 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   score: {
+    width: 28,
+    height: 20,
     fontSize: 14,
     lineHeight: 20,
     fontFamily: 'Inter_700Bold',
     includeFontPadding: false,
+    textAlign: 'right',
   },
   homework: {
     marginTop: 'auto',

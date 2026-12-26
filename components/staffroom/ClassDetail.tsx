@@ -66,7 +66,6 @@ const ClassDetail = () => {
         }}
         showConfirmPlan={showConfirmPlan}
         onConfirmPlan={() => setShowConfirmPlan(false)}
-        showPeriodToggle={activeTab === 'Analytics'}
       />
 
       <View style={styles.tabBar}>

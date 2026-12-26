@@ -5,6 +5,7 @@ import SvgLoader from '@/utils/SvgLoader';
 import {
   ANALYTICS_CHAPTERS,
   ANALYTICS_UNDERSTANDING,
+  getChapterScore,
   getChapterUnderstanding,
   getLectureUnderstanding,
   type AnalyticsChapter,
@@ -46,7 +47,10 @@ const UnderstandingChart = ({
     .map((lecture) => lecture.number)
     .filter(
       (number) =>
-        number === 1 || number % 5 === 0 || number === selectedLecture,
+        number === 1 ||
+        number === lectureCount ||
+        number % 5 === 0 ||
+        number === selectedLecture,
     );
 
   return (
@@ -93,8 +97,7 @@ const UnderstandingChart = ({
                   <View
                     style={[
                       styles.barVertical,
-                      (selectedLecture == null || selected) &&
-                        styles.barVerticalSelected,
+                      selected && styles.barVerticalSelected,
                       {
                         height: `${(Number(lecture.score) / SCORE_MAX) * 100}%`,
                       },
@@ -169,7 +172,7 @@ const UntaughtChapter = ({
       onPress={onPress}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
-      {width > 0 ? (
+      {width > 0 && !selected ? (
         <Svg
           width={width}
           height={CHAPTER_BOX_HEIGHT}
@@ -203,9 +206,9 @@ const UnderstandingCard = ({
   onSelectLecture,
 }: Props) => {
   const { label, max } = ANALYTICS_UNDERSTANDING;
-  const { chapters } = ANALYTICS_CHAPTERS;
   const chapter =
-    chapters.find((item) => item.name === selectedChapter) ?? chapters[0];
+    ANALYTICS_CHAPTERS.find((item) => item.name === selectedChapter) ??
+    ANALYTICS_CHAPTERS[0];
   const understanding =
     selectedLecture == null
       ? getChapterUnderstanding(chapter)
@@ -214,7 +217,7 @@ const UnderstandingCard = ({
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Text style={[styles.sectionLabel, styles.headerTitle]}>{label}</Text>
+        <Text style={styles.sectionLabel}>{label}</Text>
         <Pressable style={styles.deepDive}>
           <Text style={styles.deepDiveText}>Deep dive</Text>
           <SvgLoader
@@ -227,9 +230,10 @@ const UnderstandingCard = ({
       </View>
 
       <View style={styles.chapters}>
-        {chapters.map((item) => {
+        {ANALYTICS_CHAPTERS.map((item) => {
           const selected = item.name === selectedChapter;
-          return item.score ? (
+          const score = getChapterScore(item);
+          return item.lectures.length ? (
             <Pressable
               key={item.name}
               style={[
@@ -243,13 +247,13 @@ const UnderstandingCard = ({
                 <Text style={styles.chapterName} numberOfLines={1}>
                   {item.name}
                 </Text>
-                <Text style={styles.chapterScore}>{item.score}</Text>
+                <Text style={styles.chapterScore}>{score}</Text>
               </View>
               <View style={styles.barTrack}>
                 <View
                   style={[
                     styles.barFill,
-                    { width: `${Number(item.score) * 10}%` },
+                    { width: `${Number(score) * 10}%` },
                   ]}
                 />
               </View>
@@ -271,11 +275,6 @@ const UnderstandingCard = ({
             <Text style={styles.score}>{understanding.score}</Text>
             <Text style={styles.max}>{max}</Text>
           </View>
-          <Text style={styles.delta}>
-            {understanding.score === '—'
-              ? understanding.delta
-              : `↓ ${understanding.delta}`}
-          </Text>
           <Text style={styles.meta} numberOfLines={1}>
             {understanding.meta}
           </Text>
@@ -318,15 +317,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionLabel: {
+    flex: 1,
     height: 16,
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
-  },
-  headerTitle: {
-    flex: 1,
   },
   deepDive: {
     flexDirection: 'row',
@@ -356,11 +353,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   chapter: {
-    backgroundColor: '#F6F5F1',
+    borderWidth: 1,
+    borderColor: '#E4E2DC',
+    backgroundColor: '#FFFFFF',
   },
   chapterSelected: {
     borderWidth: 2,
     borderColor: '#1F1E1C',
+    backgroundColor: '#F6F5F1',
   },
   chapterTop: {
     flexDirection: 'row',
@@ -425,13 +425,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
-  },
-  delta: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#87590A',
-    fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
   meta: {
