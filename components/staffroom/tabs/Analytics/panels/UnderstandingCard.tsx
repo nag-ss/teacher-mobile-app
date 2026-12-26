@@ -15,7 +15,8 @@ const BAR_GAP = 3;
 const SCORE_MAX = 10;
 const Y_AXIS_WIDTH = 22;
 const Y_TICKS = [10, 5, 0];
-const CHAPTER_BOX_HEIGHT = 60;
+const CHAPTER_BOX_HEIGHT = 68;
+const UNTAUGHT_BOX_HEIGHT = 60;
 const AXIS_LINE = {
   stroke: '#C8C4BC',
   strokeWidth: 1,
@@ -164,34 +165,43 @@ const UntaughtChapter = ({
   selected: boolean;
   onPress: () => void;
 }) => {
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
 
   return (
     <Pressable
-      style={[styles.chapterBox, selected && styles.chapterSelected]}
+      style={[
+        styles.chapterBox,
+        styles.untaughtChapter,
+        selected && styles.chapterSelected,
+      ]}
       onPress={onPress}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) =>
+        setSize({
+          width: event.nativeEvent.layout.width,
+          height: event.nativeEvent.layout.height,
+        })
+      }
     >
-      {width > 0 && !selected ? (
+      {size.width > 0 && !selected ? (
         <Svg
-          width={width}
-          height={CHAPTER_BOX_HEIGHT}
+          width={size.width}
+          height={size.height}
           style={StyleSheet.absoluteFill}
         >
           <Rect
             x={1.5}
             y={1.5}
-            width={width - 3}
-            height={CHAPTER_BOX_HEIGHT - 3}
+            width={size.width - 3}
+            height={size.height - 3}
             rx={12}
-            stroke="#E4E2DC"
+            stroke="#C8C4BC"
             strokeWidth={1}
             strokeDasharray="5 4"
             fill="none"
           />
         </Svg>
       ) : null}
-      <Text style={styles.chapterName} numberOfLines={1}>
+      <Text style={[styles.chapterName, styles.untaughtName]} numberOfLines={1}>
         {name}
       </Text>
       <Text style={styles.smallMuted}>Not taught yet</Text>
@@ -340,19 +350,24 @@ const styles = StyleSheet.create({
   chapters: {
     flexShrink: 0,
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   chapterBox: {
     flex: 1,
     minWidth: 0,
-    height: CHAPTER_BOX_HEIGHT,
     paddingHorizontal: 10,
     paddingVertical: 8,
     justifyContent: 'center',
     gap: 6,
     borderRadius: 12,
   },
+  untaughtChapter: {
+    height: UNTAUGHT_BOX_HEIGHT,
+    gap: 0,
+  },
   chapter: {
+    height: CHAPTER_BOX_HEIGHT,
     borderWidth: 1,
     borderColor: '#E4E2DC',
     backgroundColor: '#FFFFFF',
@@ -378,6 +393,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
+  untaughtName: {
+    flex: 0,
+    alignSelf: 'stretch',
+  },
   chapterScore: {
     fontSize: 16,
     lineHeight: 20,
@@ -401,6 +420,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 24,
+    marginTop: -4,
   },
   scoreBlock: {
     flexShrink: 0,
