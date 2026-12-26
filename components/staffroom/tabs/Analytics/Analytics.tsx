@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import UnderstandingCard from './panels/UnderstandingCard';
-import ChaptersGapsCard from './panels/ChaptersGapsCard';
+import WeakestTopicsCard from './panels/WeakestTopicsCard';
 import StudentsUnderstandingCard from './panels/StudentsUnderstandingCard';
 
 const Analytics = () => (
   <View style={styles.container}>
     <View style={styles.leftBox}>
       <UnderstandingCard />
-      <ChaptersGapsCard />
+      <WeakestTopicsCard />
     </View>
     <StudentsUnderstandingCard />
   </View>

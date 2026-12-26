@@ -14,7 +14,7 @@ export const ANALYTICS_UNDERSTANDING = {
   ],
 };
 
-export const ANALYTICS_CHAPTERS_GAPS = {
+export const ANALYTICS_CHAPTERS = {
   label: 'WHAT ARE THEY STRUGGLING WITH · CHAPTERS & GAPS',
   chapters: [
     { name: 'Numbers', score: '7.8' },
@@ -22,7 +22,10 @@ export const ANALYTICS_CHAPTERS_GAPS = {
     { name: 'Factorisation', score: '5.4' },
     { name: 'Linear equations' },
   ],
-  topicsLabel: 'WEAKEST TOPICS',
+};
+
+export const ANALYTICS_WEAKEST_TOPICS = {
+  label: 'WEAKEST TOPICS',
   topics: [
     {
       title: 'Signs when splitting',
