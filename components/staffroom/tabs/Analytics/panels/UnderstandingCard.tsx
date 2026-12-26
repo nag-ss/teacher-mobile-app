@@ -15,7 +15,7 @@ const BAR_GAP = 3;
 const SCORE_MAX = 10;
 const Y_AXIS_WIDTH = 22;
 const Y_TICKS = [10, 5, 0];
-const CHAPTER_BOX_HEIGHT = 56;
+const CHAPTER_BOX_HEIGHT = 60;
 const AXIS_LINE = {
   stroke: '#C8C4BC',
   strokeWidth: 1,
@@ -371,9 +371,9 @@ const styles = StyleSheet.create({
   chapterName: {
     flex: 1,
     minWidth: 0,
-    height: 16,
+    height: 18,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 18,
     color: '#1F1E1C',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
