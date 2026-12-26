@@ -1,26 +1,107 @@
+type AnalyticsMetric = {
+  label: string;
+  value: string;
+};
+
+type AnalyticsLecture = {
+  number: number;
+  score: string;
+  delta: string;
+  metrics: AnalyticsMetric[];
+};
+
+export type AnalyticsChapter = {
+  name: string;
+  score?: string;
+  lectures: AnalyticsLecture[];
+};
+
+const METRIC_LABELS = ['Quiz', 'Note-taking', 'Homework', 'Practice'] as const;
+
+const toScore = (value: number) =>
+  Math.min(10, Math.max(1, value)).toFixed(1);
+
+const lectureScore = (chapterScore: number, number: number) =>
+  Number(toScore(chapterScore + ((number * 3) % 7) * 0.1 - 0.3));
+
+const makeLectures = (count: number, chapterScore: number): AnalyticsLecture[] =>
+  Array.from({ length: count }, (_, index) => {
+    const number = index + 1;
+    const score = lectureScore(chapterScore, number);
+    const previous = number === 1 ? score : lectureScore(chapterScore, number - 1);
+
+    return {
+      number,
+      score: score.toFixed(1),
+      delta: `${Math.abs(score - previous).toFixed(1)} from last lecture`,
+      metrics: METRIC_LABELS.map((label, metricIndex) => ({
+        label,
+        value: toScore(score + (metricIndex - 1.5) * 0.2),
+      })),
+    };
+  });
+
+const average = (values: number[]) =>
+  (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1);
+
+export const getChapterUnderstanding = (chapter: AnalyticsChapter) => {
+  if (!chapter.lectures.length) {
+    return {
+      score: '—',
+      delta: 'Not taught yet',
+      meta: chapter.name,
+      metrics: METRIC_LABELS.map((label) => ({ label, value: '—' })),
+    };
+  }
+
+  return {
+    score: chapter.score ?? '—',
+    delta: '0.3 from last week',
+    meta: `${chapter.lectures.length} lectures · ${chapter.name}`,
+    metrics: METRIC_LABELS.map((label) => ({
+      label,
+      value: average(
+        chapter.lectures.map((lecture) =>
+          Number(
+            lecture.metrics.find((metric) => metric.label === label)?.value,
+          ),
+        ),
+      ),
+    })),
+  };
+};
+
+export const getLectureUnderstanding = (
+  chapter: AnalyticsChapter,
+  lectureNumber: number,
+) => {
+  const lecture = chapter.lectures.find((item) => item.number === lectureNumber);
+
+  if (!lecture) return getChapterUnderstanding(chapter);
+
+  return {
+    score: lecture.score,
+    delta: lecture.delta,
+    meta: `Lecture ${lecture.number} · ${chapter.name}`,
+    metrics: lecture.metrics,
+  };
+};
+
 export const ANALYTICS_UNDERSTANDING = {
   label: 'HOW IS MY CLASS DOING · UNDERSTANDING',
-  score: '6.1',
   max: '/10',
-  delta: '0.3 from last week',
-  meta: '4 lectures · all Factorisation',
-  lectures: ['L17', 'L18', 'L19', 'L20'],
-  trend: [6.2, 5.9, 6.05, 6.15],
-  metrics: [
-    { label: 'Quiz', value: '6.1' },
-    { label: 'Note-taking', value: '6.8' },
-    { label: 'Homework', value: '6.9' },
-    { label: 'Practice', value: '5.8' },
-  ],
 };
 
 export const ANALYTICS_CHAPTERS = {
-  label: 'WHAT ARE THEY STRUGGLING WITH · CHAPTERS & GAPS',
   chapters: [
-    { name: 'Numbers', score: '7.8' },
-    { name: 'Algebraic expressions', score: '7.1' },
-    { name: 'Factorisation', score: '5.4' },
-    { name: 'Linear equations' },
+    { name: 'Numbers', score: '7.8', lectures: makeLectures(30, 7.8) },
+    {
+      name: 'Algebraic expressions',
+      score: '7.1',
+      lectures: makeLectures(30, 7.1),
+    },
+    { name: 'Factorisation', score: '5.4', lectures: makeLectures(30, 5.4) },
+    { name: 'Linear equations', lectures: [] },
   ],
 };
 

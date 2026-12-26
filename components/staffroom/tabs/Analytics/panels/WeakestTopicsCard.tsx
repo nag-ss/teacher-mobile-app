@@ -3,7 +3,10 @@ import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { ANALYTICS_WEAKEST_TOPICS } from '@/demoData/analyticsDemoData';
 
-const TOPIC_HEIGHT = 56;
+const TOPIC_HEIGHT = 54;
+const VISIBLE_TOPICS = 2;
+const CARD_PADDING = 16;
+const CARD_HEIGHT = CARD_PADDING * 2 + 16 + 8 + TOPIC_HEIGHT * VISIBLE_TOPICS;
 
 const WeakestTopicsCard = () => {
   const { label, topics } = ANALYTICS_WEAKEST_TOPICS;
@@ -12,15 +15,10 @@ const WeakestTopicsCard = () => {
     <View style={styles.card}>
       <Text style={styles.label}>{label}</Text>
       <FlatList
-        style={styles.topicsList}
+        style={styles.list}
         data={topics}
         keyExtractor={(item) => item.title}
         showsVerticalScrollIndicator={false}
-        getItemLayout={(_data, index) => ({
-          length: TOPIC_HEIGHT,
-          offset: index * TOPIC_HEIGHT,
-          index,
-        })}
         renderItem={({ item }) => (
           <Pressable style={styles.topic}>
             <View style={styles.topicDot} />
@@ -28,7 +26,7 @@ const WeakestTopicsCard = () => {
               <Text style={styles.topicTitle} numberOfLines={1}>
                 {item.title}
               </Text>
-              <Text style={styles.mutedSmall} numberOfLines={1}>
+              <Text style={styles.meta} numberOfLines={1}>
                 {item.meta}
               </Text>
             </View>
@@ -48,12 +46,13 @@ const WeakestTopicsCard = () => {
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
-    minHeight: 0,
+    height: CARD_HEIGHT,
+    flexShrink: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: 20,
+    padding: CARD_PADDING,
     gap: 8,
+    overflow: 'hidden',
   },
   label: {
     height: 16,
@@ -63,16 +62,8 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
-  mutedSmall: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
-  },
-  topicsList: {
-    flex: 1,
-    minHeight: 0,
+  list: {
+    height: TOPIC_HEIGHT * VISIBLE_TOPICS,
   },
   topic: {
     height: TOPIC_HEIGHT,
@@ -94,10 +85,19 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   topicTitle: {
+    height: 20,
     fontSize: 14,
     lineHeight: 20,
     color: '#1F1E1C',
     fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  meta: {
+    height: 16,
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
   topicScore: {

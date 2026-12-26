@@ -120,7 +120,7 @@ const ClassDetail = () => {
           />,
         )}
         {pane('Assessments', <Assessments classId={selectedClass.id} />)}
-        {pane('Analytics', <Analytics />)}
+        {pane('Analytics', <Analytics classId={selectedClass.id} />)}
       </View>
     </View>
   );
