@@ -1,19 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import MetricsGrid from '@/components/classes/MetricsGrid';
-import StudentTable from '@/components/classes/StudentTable';
+import { View, StyleSheet } from 'react-native';
 
 const Classes = () => {
-  return (
-    <ScrollView style={styles.container}>
-      <MetricsGrid />
-      <StudentTable />
-    </ScrollView>
-  );
+  return <View style={styles.container} />;
 };
 
 const styles = StyleSheet.create({
-  container: { padding: 10, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: '#E4E2DC' },
 });
 
 export default Classes;
