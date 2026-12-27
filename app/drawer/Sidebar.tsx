@@ -102,11 +102,12 @@ const styles = StyleSheet.create({
     width: 104,
     alignSelf: 'stretch',
     backgroundColor: '#FFFFFF',
-    paddingTop: 24,
-    /** Match home paddingBottom so logout lines up with Needs you bottom edge */
-    paddingBottom: 24,
+    marginTop: 24,
+    marginBottom: 24,
     justifyContent: 'space-between',
     alignItems: 'center',
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   topBox: {
     width: 88,
@@ -179,6 +180,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    marginBottom: 8,
   },
   logoutIconBox: {
     width: 20,
