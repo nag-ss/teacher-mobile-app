@@ -43,7 +43,7 @@ export default function App() {
             <Stack.Navigator
               screenOptions={{
                 headerShown: false,
-                cardStyle: { backgroundColor: '#FAFAF8' },
+                cardStyle: { backgroundColor: '#E4E2DC' },
               }}
               screenListeners={{
                 state: (e) => {
@@ -86,7 +86,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FAFAF8' },
-  container: { flex: 1, flexDirection: 'row', backgroundColor: '#FAFAF8' },
-  content: { flex: 1, backgroundColor: '#FAFAF8' },
+  safeArea: { flex: 1, backgroundColor: '#E4E2DC' },
+  container: { flex: 1, flexDirection: 'row', backgroundColor: '#E4E2DC' },
+  content: { flex: 1, backgroundColor: '#E4E2DC' },
 });
