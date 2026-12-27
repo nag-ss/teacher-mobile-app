@@ -61,8 +61,8 @@ const Sidebar = ({
         styles.sidebar,
         {
           width: SIDEBAR_WIDTH,
-          paddingTop: HOME_PADDING,
-          paddingBottom: HOME_PADDING,
+          marginTop: HOME_PADDING,
+          marginBottom: HOME_PADDING,
         },
       ]}
     >
@@ -163,6 +163,7 @@ const Sidebar = ({
           {
             width: MENU_ITEM_WIDTH,
             height: 56,
+            marginBottom: LOGO_MARGIN_TOP,
           },
         ]}
         onPress={() => onLogoutPress?.()}
@@ -188,6 +189,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     justifyContent: 'space-between',
     alignItems: 'center',
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   topBox: {
     alignItems: 'center',
