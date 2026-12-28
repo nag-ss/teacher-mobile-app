@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import QuizSettingsModal from '@/components/PrepClass/QuizSettingsModal';
 import QuestionCard from '@/components/PrepClass/QuestionCard';
+import { getQuizMeta } from '@/components/PrepClass/quizMeta';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
+import { updatePrepItem } from '@/store/prepClassSlice';
 import {
   addQuestion,
   deleteQuestion,
@@ -23,16 +25,46 @@ import {
 
 const QuizView = () => {
   const navigation = useNavigation<any>();
+  const { quizId, lectureKey } = useRoute<any>().params ?? {};
   const dispatch = useDispatch();
   const [showSettings, setShowSettings] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
-  // API: load the quiz with route.params.quizId, then dispatch setQuizView.
-  const { header, meta, nav, questions, originalQuestions, selectedIndex } =
-    useSelector(selectQuizView);
+  // API: load the quiz with quizId, then dispatch setQuizView.
+  const {
+    header,
+    meta,
+    nav,
+    settings,
+    questions,
+    originalQuestions,
+    selectedIndex,
+  } = useSelector(selectQuizView);
   const selectedQuestion = useSelector(selectSelectedQuestion);
   const originalQuestion = useSelector(selectOriginalQuestion);
   const minutesMatch = meta.metaText.match(/(\d+)\s*min/i);
   const minutes = minutesMatch ? Number(minutesMatch[1]) : 10;
+  const quizMeta = getQuizMeta({
+    objective: nav.objectiveCount,
+    subjective: nav.subjectiveCount,
+    difficulty: settings.difficulty,
+    minutes,
+  });
+  const shownMeta = useRef(quizMeta);
+
+  // Keep the quiz's row in the class list up to date with edits made here.
+  useEffect(() => {
+    if (shownMeta.current === quizMeta) return;
+    shownMeta.current = quizMeta;
+    if (!quizId || !lectureKey) return;
+    dispatch(
+      updatePrepItem({
+        lectureKey,
+        id: quizId,
+        changes: { meta: quizMeta, minutes },
+      }),
+    );
+  }, [dispatch, lectureKey, quizId, quizMeta, minutes]);
+
   const deleteSubtitle = `${header.title} · Splitting · signs`;
   const deletingSubjective = selectedQuestion
     ? isSubjectiveQuestion(selectedQuestion)
@@ -80,15 +112,7 @@ const QuizView = () => {
         </View>
 
         <View style={styles.rightActions}>
-          <View style={styles.savedRow}>
-            <SvgLoader
-              svgFilePath="liveCorrect"
-              width={14}
-              height={11}
-              color="#8A8880"
-            />
-            <Text style={styles.savedText}>Saved</Text>
-          </View>
+          {/* API: show "Saved" here once edits reach the server. */}
           <Pressable style={styles.doneBtn} onPress={() => navigation.goBack()}>
             <Text style={styles.doneBtnText}>Done</Text>
           </Pressable>
@@ -302,17 +326,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  savedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  savedText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#8A8880',
-    fontFamily: 'Inter_400Regular',
   },
   doneBtn: {
     width: 70,

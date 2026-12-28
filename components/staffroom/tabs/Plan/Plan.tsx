@@ -69,7 +69,7 @@ const Plan = ({
 
   useEffect(() => {
     setSelectedChapterNumber(chapterFocus);
-  }, [classId, chapterFocus]);
+  }, [classId, chapterFocus, storedFocus]);
 
   useEffect(() => {
     if (!pendingToast) return;

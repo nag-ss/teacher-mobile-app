@@ -30,6 +30,9 @@ export const DOCUMENT_KIND_LABELS: Record<DocumentKind, string> = {
 type AddDocumentModalProps = {
   show: boolean;
   subtitle?: string;
+  hint?: string;
+  /** What the generated document is based on. */
+  contextText?: string;
   onCancel?: () => void;
   onUpload?: () => void;
   onGenerate?: (settings: GenerateDocumentSettings) => void;
@@ -59,6 +62,8 @@ const CHECK_XML = `
 const AddDocumentModal = ({
   show,
   subtitle = 'Live class · Splitting · signs',
+  hint = 'Documents already made for this class are in The class list, each with its own Send.',
+  contextText = 'From lecture 5 · Splitting · signs, and today’s quiz results',
   onCancel,
   onUpload,
   onGenerate,
@@ -144,10 +149,7 @@ const AddDocumentModal = ({
               </Pressable>
             </View>
 
-            <Text style={styles.hint}>
-              Documents already made for this class are in The class list, each
-              with its own Send.
-            </Text>
+            <Text style={styles.hint}>{hint}</Text>
           </View>
 
           <ModalFooter>
@@ -212,9 +214,7 @@ const AddDocumentModal = ({
                 height={12}
                 color={modalTokens.green}
               />
-              <Text style={styles.contextText}>
-                From lecture 5 · Splitting · signs, and today’s quiz results
-              </Text>
+              <Text style={styles.contextText}>{contextText}</Text>
             </View>
           </Pressable>
 

@@ -49,8 +49,10 @@ const ClassDetail = () => {
   useEffect(() => {
     if (route.params?.tab === 'Plan') {
       setActiveTab('Plan');
+      setPlanFocus(null);
     }
-  }, [route.params?.tab]);
+    // Runs each time the screen is opened with params, even with the same tab.
+  }, [route.params]);
 
   const pane = (tab: TabName, child: React.ReactNode) => (
     <View

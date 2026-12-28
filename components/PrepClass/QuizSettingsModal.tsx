@@ -1,21 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import DifficultyChangeModal from '@/components/PrepClass/DifficultyChangeModal';
+import { type QuizDifficulty } from '@/demoData/quizViewDemoData';
+import { selectQuizView, updateQuizSettings } from '@/store/quizViewSlice';
 
 interface QuizSettingsModalProps {
   show: boolean;
   onCancel?: () => void;
 }
 
-type Difficulty = 'Easy' | 'Moderate' | 'Hard';
-
-const DEFAULT = {
-  difficulty: 'Moderate' as Difficulty,
-  wholeClassAsTest: false,
-};
-
-const DIFFICULTIES: Difficulty[] = ['Easy', 'Moderate', 'Hard'];
+const DIFFICULTIES: QuizDifficulty[] = ['Easy', 'Moderate', 'Hard'];
 
 const Stepper = ({ value }: { value: string }) => (
   <View style={styles.stepper}>
@@ -39,13 +35,14 @@ const Label = ({
 );
 
 const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => {
-  const [saved, setSaved] = useState(DEFAULT);
-  const [difficulty, setDifficulty] = useState(DEFAULT.difficulty);
+  const dispatch = useDispatch();
+  const { settings: saved } = useSelector(selectQuizView);
+  const [difficulty, setDifficulty] = useState(saved.difficulty);
   const [wholeClassAsTest, setWholeClassAsTest] = useState(
-    DEFAULT.wholeClassAsTest,
+    saved.wholeClassAsTest,
   );
   const [pendingDifficulty, setPendingDifficulty] =
-    useState<Difficulty>('Hard');
+    useState<QuizDifficulty>('Hard');
   const [showDifficultyModal, setShowDifficultyModal] = useState(false);
 
   useEffect(() => {
@@ -60,7 +57,8 @@ const QuizSettingsModal = ({ show, onCancel }: QuizSettingsModalProps) => {
   };
 
   const saveAndClose = () => {
-    setSaved({ difficulty, wholeClassAsTest });
+    // API: save the settings for this quiz.
+    dispatch(updateQuizSettings({ difficulty, wholeClassAsTest }));
     setShowDifficultyModal(false);
     onCancel?.();
   };

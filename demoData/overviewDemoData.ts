@@ -89,6 +89,9 @@ export type ClassTodoDemo = {
   meta: string;
   actionLabel: string;
   badgeLabel?: string;
+  /** The lecture to prepare, for prep to-dos. */
+  chapterNumber?: number;
+  lectureNumber?: number;
 };
 
 export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
@@ -108,6 +111,8 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
     meta: 'Splitting · signs · Thu 8:20',
     actionLabel: 'Prep class',
     badgeLabel: 'Unpreped',
+    chapterNumber: 3,
+    lectureNumber: 5,
   },
   {
     id: '4-reflect',
@@ -125,6 +130,8 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
     meta: 'Sin & Cos · Today 14:30',
     actionLabel: 'Prep class',
     badgeLabel: 'Unpreped',
+    chapterNumber: 1,
+    lectureNumber: 2,
   },
 ];
 

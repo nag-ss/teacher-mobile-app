@@ -32,6 +32,18 @@ export const QUIZ_VIEW_META: QuizViewMetaDemo = {
   metaText: 'Moderate · 10 min · 20 marks',
 };
 
+export type QuizDifficulty = 'Easy' | 'Moderate' | 'Hard';
+
+export type QuizSettings = {
+  difficulty: QuizDifficulty;
+  wholeClassAsTest: boolean;
+};
+
+export const QUIZ_VIEW_SETTINGS: QuizSettings = {
+  difficulty: 'Moderate',
+  wholeClassAsTest: false,
+};
+
 export const QUIZ_VIEW_NAV = {
   objectiveCount: 2,
   subjectiveCount: 0,

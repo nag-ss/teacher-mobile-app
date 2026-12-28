@@ -23,17 +23,17 @@ const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: Props) => {
         lectureNumber,
       }),
     );
-    navigation.navigate('class-detail', {
-      cardId: classId,
-      tab: 'Plan',
-    });
+    // `pop` goes back to the open class screen, so Back doesn't return here.
+    navigation.navigate(
+      'class-detail',
+      { cardId: classId, tab: 'Plan' },
+      { pop: true },
+    );
   };
 
   return (
     <View style={styles.panel}>
-      <Text style={styles.headerText}>
-        Everything saves as you go. Tap when ready.
-      </Text>
+      <Text style={styles.headerText}>Check the list, then tap when ready.</Text>
       <Pressable style={styles.button} onPress={onReady}>
         <Text style={styles.buttonLabel}>Ready for class</Text>
       </Pressable>

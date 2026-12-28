@@ -12,21 +12,22 @@ export type PrepClassItem = {
   meta: string;
   /** Green suggestion line. */
   hint?: string;
+  /** Time in minutes, for quizzes. */
+  minutes?: number;
   /** Link to the PDF, for documents. */
   url?: string;
 };
 
 export type PrepClassData = {
   topic: string;
-  duration: string;
-  breakdown: string;
+  /** Length of the class in minutes. */
+  durationMin: number;
   items: PrepClassItem[];
 };
 
 export const PREP_CLASS_DATA: PrepClassData = {
   topic: 'Splitting · signs',
-  duration: '50 min',
-  breakdown: 'Teaching 40 · Quiz 10',
+  durationMin: 50,
   items: [
     {
       id: '1',
@@ -39,7 +40,8 @@ export const PREP_CLASS_DATA: PrepClassData = {
       id: '2',
       type: 'quiz',
       title: 'Quiz',
-      meta: '6 objective, 2 subjective · Moderate · 10 min',
+      meta: '2 objective · Moderate · 10 min',
+      minutes: 10,
       hint: 'Easier than Monday · last quiz averaged 58%',
     },
     {

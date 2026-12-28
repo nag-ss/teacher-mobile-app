@@ -10,6 +10,7 @@ type Props = {
   visible: boolean;
   position: MenuPos;
   canEdit: boolean;
+  canDelete: boolean;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -20,6 +21,7 @@ const RowActionsMenu = ({
   visible,
   position,
   canEdit,
+  canDelete,
   onClose,
   onEdit,
   onDelete,
@@ -47,10 +49,24 @@ const RowActionsMenu = ({
       </Pressable>
       <Pressable
         style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+        disabled={!canDelete}
         onPress={onDelete}
       >
-        <SvgLoader svgFilePath="bin" width={20} height={20} />
-        <Text style={[styles.text, styles.textDanger]}>Delete</Text>
+        <SvgLoader
+          svgFilePath="bin"
+          width={20}
+          height={20}
+          color={canDelete ? undefined : '#B5B2AA'}
+        />
+        <Text
+          style={[
+            styles.text,
+            styles.textDanger,
+            !canDelete && styles.textDisabled,
+          ]}
+        >
+          Delete
+        </Text>
       </Pressable>
     </View>
   </Modal>

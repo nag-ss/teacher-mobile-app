@@ -14,6 +14,7 @@ export type NewQuizSettings = {
 
 type AddQuizModalProps = {
   show: boolean;
+  subtitle?: string;
   onCancel?: () => void;
   onCreate?: (settings: NewQuizSettings) => void;
 };
@@ -48,12 +49,18 @@ const Stepper = ({
   </View>
 );
 
-const AddQuizModal = ({ show, onCancel, onCreate }: AddQuizModalProps) => {
+const AddQuizModal = ({
+  show,
+  subtitle = 'Live class · Splitting · signs',
+  onCancel,
+  onCreate,
+}: AddQuizModalProps) => {
   const [objective, setObjective] = useState(DEFAULTS.objective);
   const [subjective, setSubjective] = useState(DEFAULTS.subjective);
   const [difficulty, setDifficulty] = useState<QuizDifficulty>(DEFAULTS.difficulty);
   const [timeMin, setTimeMin] = useState(DEFAULTS.timeMin);
   const [totalMarks, setTotalMarks] = useState(DEFAULTS.totalMarks);
+  const isEmpty = objective + subjective === 0;
 
   useEffect(() => {
     if (!show) return;
@@ -78,7 +85,7 @@ const AddQuizModal = ({ show, onCancel, onCreate }: AddQuizModalProps) => {
             <View style={styles.header}>
               <View style={styles.headerText}>
                 <Text style={styles.title}>New quiz</Text>
-                <Text style={styles.subtitle}>Splitting · signs · second quiz</Text>
+                <Text style={styles.subtitle}>{subtitle}</Text>
               </View>
               <Pressable style={styles.close} onPress={onCancel} hitSlop={8}>
                 <SvgLoader
@@ -168,7 +175,12 @@ const AddQuizModal = ({ show, onCancel, onCreate }: AddQuizModalProps) => {
                 </Text>
               </Pressable>
               <Pressable
-                style={[styles.button, styles.buttonCreate]}
+                style={[
+                  styles.button,
+                  styles.buttonCreate,
+                  isEmpty && styles.buttonDisabled,
+                ]}
+                disabled={isEmpty}
                 onPress={() => {
                   onCreate?.({
                     objective,
@@ -343,6 +355,9 @@ const styles = StyleSheet.create({
   },
   buttonCreate: {
     backgroundColor: '#1F1E1C',
+  },
+  buttonDisabled: {
+    opacity: 0.4,
   },
   buttonText: {
     fontSize: 14,

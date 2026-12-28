@@ -1,11 +1,13 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   getClassTodosForClass,
   type ClassTodoDemo,
 } from '@/demoData/overviewDemoData';
+import type { PlanChapterDemo } from '@/demoData/planDemoData';
 
 type Props = {
   classId: string;
@@ -20,10 +22,25 @@ const TodoRow = ({
 }) => {
   const navigation = useNavigation<any>();
   const isReflect = todo.kind === 'reflect';
+  const { chapterNumber, lectureNumber } = todo;
+  const isPreped = useSelector((state: any) => {
+    const chapters: PlanChapterDemo[] =
+      state.prepStatus.plansByClassId[classId] ?? [];
+    return (
+      chapters
+        .find((chapter) => chapter.number === chapterNumber)
+        ?.lectures.find((lecture) => lecture.number === lectureNumber)
+        ?.status === 'preped'
+    );
+  });
 
   const onPress = () => {
     if (todo.kind === 'prep') {
-      navigation.navigate('prep-class', { classId });
+      navigation.navigate('prep-class', {
+        classId,
+        chapterNumber,
+        lectureNumber,
+      });
     }
   };
 
@@ -41,8 +58,12 @@ const TodoRow = ({
         <View style={styles.titleBadgeBox}>
           <Text style={styles.labelText}>{todo.title}</Text>
           {todo.badgeLabel ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{todo.badgeLabel}</Text>
+            <View style={[styles.badge, isPreped && styles.badgePreped]}>
+              <Text
+                style={[styles.badgeText, isPreped && styles.badgeTextPreped]}
+              >
+                {isPreped ? 'Preped' : todo.badgeLabel}
+              </Text>
             </View>
           ) : null}
         </View>
@@ -184,6 +205,12 @@ const styles = StyleSheet.create({
     color: '#87590A',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
+  },
+  badgePreped: {
+    backgroundColor: '#E8F0FC',
+  },
+  badgeTextPreped: {
+    color: '#1E4FA6',
   },
   actionButton: {
     width: 104,

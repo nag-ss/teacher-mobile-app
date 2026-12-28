@@ -35,9 +35,17 @@ export const PrimaryButton = ({
   style,
   icon,
   width,
-}: BaseProps) => (
+  disabled,
+}: BaseProps & { disabled?: boolean }) => (
   <Pressable
-    style={[styles.button, styles.primary, width != null && { minWidth: width }, style]}
+    style={[
+      styles.button,
+      styles.primary,
+      width != null && { minWidth: width },
+      disabled && styles.disabled,
+      style,
+    ]}
+    disabled={disabled}
     onPress={onPress}
   >
     {icon}
@@ -98,6 +106,9 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: modalTokens.ink,
+  },
+  disabled: {
+    opacity: 0.4,
   },
   danger: {
     backgroundColor: modalTokens.danger,

@@ -4,6 +4,8 @@ import {
   QUIZ_VIEW_META,
   QUIZ_VIEW_NAV,
   QUIZ_VIEW_QUESTIONS,
+  QUIZ_VIEW_SETTINGS,
+  type QuizSettings,
   type QuizViewHeaderDemo,
   type QuizViewMetaDemo,
   type QuizViewQuestionDemo,
@@ -39,6 +41,7 @@ type QuizViewState = {
   header: QuizViewHeaderDemo;
   meta: QuizViewMetaDemo;
   nav: typeof QUIZ_VIEW_NAV;
+  settings: QuizSettings;
   originalQuestions: QuizViewQuestionDemo[];
   questions: QuizViewQuestionDemo[];
   selectedIndex: number;
@@ -48,6 +51,7 @@ const initialState: QuizViewState = {
   header: { ...QUIZ_VIEW_HEADER },
   meta: { ...QUIZ_VIEW_META },
   nav: { ...QUIZ_VIEW_NAV },
+  settings: { ...QUIZ_VIEW_SETTINGS },
   originalQuestions: cloneQuestions(QUIZ_VIEW_QUESTIONS),
   questions: cloneQuestions(QUIZ_VIEW_QUESTIONS),
   selectedIndex: 0,
@@ -63,17 +67,26 @@ const quizViewSlice = createSlice({
         header?: QuizViewHeaderDemo;
         meta?: QuizViewMetaDemo;
         nav?: typeof QUIZ_VIEW_NAV;
+        settings?: QuizSettings;
         questions: QuizViewQuestionDemo[];
       }>,
     ) => {
-      const { header, meta, nav, questions } = action.payload;
+      const { header, meta, nav, settings, questions } = action.payload;
       if (header) state.header = header;
       if (meta) state.meta = meta;
       if (nav) state.nav = nav;
+      if (settings) state.settings = settings;
       state.originalQuestions = cloneQuestions(questions);
       state.questions = cloneQuestions(questions);
       state.selectedIndex = 0;
       syncNavAndHeader(state);
+    },
+    updateQuizSettings: (state, action: PayloadAction<QuizSettings>) => {
+      state.settings = action.payload;
+      state.meta.metaText = state.meta.metaText.replace(
+        /Easy|Moderate|Hard/,
+        action.payload.difficulty,
+      );
     },
     setSelectedQuestionIndex: (state, action: PayloadAction<number>) => {
       const index = action.payload;
@@ -145,6 +158,7 @@ const quizViewSlice = createSlice({
 
 export const {
   setQuizView,
+  updateQuizSettings,
   setSelectedQuestionIndex,
   updateQuestion,
   addQuestion,

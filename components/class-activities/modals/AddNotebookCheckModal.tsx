@@ -107,6 +107,7 @@ const AddNotebookCheckModal = ({
         <OutlineButton label="Cancel" onPress={close} />
         <PrimaryButton
           label="Create"
+          disabled={!title.trim() && !instruction.trim()}
           onPress={() => {
             onCreate?.({
               title: title.trim(),

@@ -16,6 +16,7 @@ import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
 import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
+import { mathjaxToPlain, plainToMathjax } from '@/components/PrepClass/mathText';
 import { QUIZ_EDIT_QUESTION_CONTEXT } from '@/demoData/quizViewDemoData';
 
 const eraserIcon = require('../../assets/beta_images/eraser.png');
@@ -31,15 +32,6 @@ type EditQuestionModalProps = {
 
 type Mode = 'write' | 'type';
 type WriteTool = 'pen' | 'eraser';
-
-const plainToMathjax = (text: string) => {
-  const t = text.trim();
-  if (!t || /\\\(/.test(t)) return t;
-  return t.replace(
-    /(?<!\\)(?<![A-Za-z0-9])([A-Za-z0-9(][A-Za-z0-9()]*\^(?:\{[^}]+\}|[A-Za-z0-9]+)(?:\s*[+\-*/=]\s*[A-Za-z0-9()]+(?:\^(?:\{[^}]+\}|[A-Za-z0-9]+))?)*)/g,
-    '\\($1\\)',
-  );
-};
 
 const MathText = ({ content }: { content: string }) => (
   <View style={styles.mathInline}>
@@ -78,12 +70,14 @@ const EditQuestionModal = ({
   const [showDiscard, setShowDiscard] = useState(false);
   const canvasRef = useRef<SkiaWriteCanvasRef>(null);
 
-  const hasChanges = hasInk || draft.trim() !== '';
+  const savedText = mathjaxToPlain(question);
+  const isTyped = draft.trim() !== savedText.trim();
+  const hasChanges = hasInk || isTyped;
 
   useEffect(() => {
     if (!show) return;
     setMode('write');
-    setDraft('');
+    setDraft(savedText);
     setWriteTool('pen');
     setHasInk(false);
     setCanUndo(false);
@@ -106,8 +100,9 @@ const EditQuestionModal = ({
   };
 
   const saveAndClose = () => {
-    if (mode === 'type') {
-      const next = plainToMathjax(draft);
+    // API: turn handwriting into text here. Only typed text is saved for now.
+    if (mode === 'type' && isTyped) {
+      const next = plainToMathjax(draft, question);
       if (next) onSave?.(next);
     }
     setShowDiscard(false);

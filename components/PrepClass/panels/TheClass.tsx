@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
+import { getQuizMeta } from '@/components/PrepClass/quizMeta';
 import RowActionsMenu, {
   ROW_MENU_HEIGHT,
   ROW_MENU_WIDTH,
@@ -52,9 +53,11 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   const addRowRef = useRef<View>(null);
   const lectureKey = getLectureKey({ classId, chapterNumber, lectureNumber });
   // API: load this for the class and lecture when the screen opens.
-  const { topic, duration, breakdown, items } = useSelector(
+  const { topic, durationMin, items } = useSelector(
     selectPrepClass(lectureKey),
   );
+  const quizMin = items.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
+  const teachingMin = Math.max(0, durationMin - quizMin);
   const {
     activeKey: menuItemId,
     menuPos,
@@ -99,7 +102,7 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
 
   const openQuizEditor = () => {
     closeItemMenu();
-    navigation.navigate('quiz-view', { quizId: menuItem?.id });
+    navigation.navigate('quiz-view', { quizId: menuItem?.id, lectureKey });
   };
 
   const openDeleteModal = () => {
@@ -126,7 +129,8 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
     addItem({
       type: 'quiz',
       title: quizTitle(quizNumber),
-      meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min`,
+      meta: getQuizMeta({ ...settings, minutes: settings.timeMin }),
+      minutes: settings.timeMin,
     });
   };
 
@@ -164,8 +168,8 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>The class</Text>
         <Text style={styles.headerMeta}>
-          <Text style={styles.metaBold}>{duration}</Text>
-          {` · ${breakdown}`}
+          <Text style={styles.metaBold}>{durationMin} min</Text>
+          {` · Teaching ${teachingMin}${quizMin > 0 ? ` · Quiz ${quizMin}` : ''}`}
         </Text>
       </View>
 
@@ -255,6 +259,7 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
         visible={menuOpen}
         position={menuPos}
         canEdit={menuItem?.type === 'quiz'}
+        canDelete={menuItem?.type !== 'lesson'}
         onClose={closeItemMenu}
         onEdit={openQuizEditor}
         onDelete={openDeleteModal}
@@ -280,6 +285,7 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
 
       <AddQuizModal
         show={addModal === 'quiz'}
+        subtitle={topic}
         onCancel={closeAddModal}
         onCreate={onCreateQuiz}
       />
@@ -294,6 +300,12 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
       <AddDocumentModal
         show={addModal === 'document'}
         subtitle={topic}
+        hint="Documents already made for this class are in The class list."
+        contextText={
+          lectureNumber != null
+            ? `From lecture ${lectureNumber} · ${topic}`
+            : `From ${topic}`
+        }
         onCancel={closeAddModal}
         onUpload={() => setShowUploadPanel(true)}
         onGenerate={onGenerateDocument}

@@ -25,7 +25,7 @@ export const getLectureKey = ({
 
 const initialState: PrepClassState = { byLecture: {} };
 
-// API: replace these reducers with thunks that load, add and delete items.
+// API: replace these reducers with thunks that load, add, update and delete items.
 const prepClassSlice = createSlice({
   name: 'prepClass',
   initialState,
@@ -37,6 +37,23 @@ const prepClassSlice = createSlice({
       const { lectureKey, item } = action.payload;
       const data = state.byLecture[lectureKey] ?? PREP_CLASS_DATA;
       state.byLecture[lectureKey] = { ...data, items: [...data.items, item] };
+    },
+    updatePrepItem: (
+      state,
+      action: PayloadAction<{
+        lectureKey: string;
+        id: string;
+        changes: Partial<PrepClassItem>;
+      }>,
+    ) => {
+      const { lectureKey, id, changes } = action.payload;
+      const data = state.byLecture[lectureKey] ?? PREP_CLASS_DATA;
+      state.byLecture[lectureKey] = {
+        ...data,
+        items: data.items.map((item) =>
+          item.id === id ? { ...item, ...changes } : item,
+        ),
+      };
     },
     deletePrepItem: (
       state,
@@ -52,7 +69,8 @@ const prepClassSlice = createSlice({
   },
 });
 
-export const { addPrepItem, deletePrepItem } = prepClassSlice.actions;
+export const { addPrepItem, updatePrepItem, deletePrepItem } =
+  prepClassSlice.actions;
 
 /** Lectures that haven't been changed yet show the demo data. */
 export const selectPrepClass =
