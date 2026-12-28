@@ -137,8 +137,8 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
     addItem({
       type: 'notebook',
-      title: settings.title || 'Notebook Check',
-      meta: settings.instruction || 'Notebook Check',
+      title: settings.title,
+      meta: settings.instruction,
     });
   };
 

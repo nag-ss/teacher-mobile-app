@@ -96,8 +96,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     overflow: 'hidden',
-    padding: 20,
-    paddingBottom: 16,
+    padding: 24,
   },
   header: {
     minHeight: 72,
@@ -154,7 +153,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    marginHorizontal: -20,
+    marginHorizontal: -24,
     backgroundColor: '#D9D7D0',
   },
   footer: {
@@ -162,7 +161,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
-    paddingTop: 16,
+    paddingTop: 24,
   },
   button: {
     width: 82,

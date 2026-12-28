@@ -17,6 +17,7 @@ type NoteWithMicFieldProps = {
   onFocus?: () => void;
   onBlur?: () => void;
   thickBorder?: boolean;
+  showMic?: boolean;
 };
 
 const NoteWithMicField = ({
@@ -27,10 +28,12 @@ const NoteWithMicField = ({
   onFocus,
   onBlur,
   thickBorder,
+  showMic = true,
 }: NoteWithMicFieldProps) => (
   <View
     style={[
       styles.noteBox,
+      !showMic && styles.noMic,
       thickBorder && styles.thick,
       focused && styles.noteBoxFocused,
     ]}
@@ -48,13 +51,15 @@ const NoteWithMicField = ({
       returnKeyType="done"
       onSubmitEditing={() => Keyboard.dismiss()}
     />
-    <Pressable
-      style={styles.mic}
-      hitSlop={6}
-      onPress={() => Keyboard.dismiss()}
-    >
-      <SvgXml xml={MIC_XML} width={16} height={16} />
-    </Pressable>
+    {showMic ? (
+      <Pressable
+        style={styles.mic}
+        hitSlop={6}
+        onPress={() => Keyboard.dismiss()}
+      >
+        <SvgXml xml={MIC_XML} width={16} height={16} />
+      </Pressable>
+    ) : null}
   </View>
 );
 
@@ -71,6 +76,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  noMic: {
+    paddingRight: 16,
   },
   thick: {
     borderWidth: 2,

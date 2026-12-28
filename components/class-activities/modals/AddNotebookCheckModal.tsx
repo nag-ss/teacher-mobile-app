@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
 import { useKeyboardDownNudge } from '@/components/staffroom/Modals/hooks/useKeyboardDownNudge';
@@ -32,16 +32,34 @@ const AddNotebookCheckModal = ({
   const [title, setTitle] = useState('');
   const [instruction, setInstruction] = useState('');
   const [focused, setFocused] = useState<'title' | 'instruction' | null>(null);
+  // True after Create is pressed with an empty field; marks the empty ones as required
+  const [showRequired, setShowRequired] = useState(false);
+  const titleRef = useRef<TextInput>(null);
+  const instructionRef = useRef<TextInput>(null);
   const keyboardStyle = useKeyboardDownNudge(show);
+
+  const titleMissing = showRequired && !title.trim();
+  const instructionMissing = showRequired && !instruction.trim();
 
   useEffect(() => {
     if (!show) return;
     setTitle('');
     setInstruction('');
     setFocused(null);
+    setShowRequired(false);
   }, [show]);
 
   const close = () => onCancel?.();
+
+  const create = () => {
+    if (!title.trim() || !instruction.trim()) {
+      setShowRequired(true);
+      (title.trim() ? instructionRef : titleRef).current?.focus();
+      return;
+    }
+    onCreate?.({ title: title.trim(), instruction: instruction.trim() });
+    close();
+  };
 
   return (
     <ModalShell
@@ -61,16 +79,20 @@ const AddNotebookCheckModal = ({
           style={styles.header}
         />
 
-        <Text style={styles.fieldLabel}>Title</Text>
+        <Text style={styles.fieldLabel}>
+          Title
+          {titleMissing && <Text style={styles.required}> · Required</Text>}
+        </Text>
         <TextInput
+          ref={titleRef}
           style={[
             styles.input,
             styles.titleInput,
-            focused === 'title' && styles.inputOn,
+            (focused === 'title' || titleMissing) && styles.inputOn,
           ]}
           value={title}
           onChangeText={setTitle}
-          placeholder="Check step for splitting"
+          placeholder="Give this check a title"
           placeholderTextColor="#B5B2AA"
           selectionColor={modalTokens.ink}
           onFocus={() => setFocused('title')}
@@ -79,12 +101,14 @@ const AddNotebookCheckModal = ({
 
         <Text style={[styles.fieldLabel, styles.checkLabel]}>
           What should SuperSlate check?
+          {instructionMissing && <Text style={styles.required}> · Required</Text>}
         </Text>
         <TextInput
+          ref={instructionRef}
           style={[
             styles.input,
             styles.instructionInput,
-            focused === 'instruction' && styles.inputOn,
+            (focused === 'instruction' || instructionMissing) && styles.inputOn,
           ]}
           value={instruction}
           onChangeText={setInstruction}
@@ -105,17 +129,7 @@ const AddNotebookCheckModal = ({
 
       <ModalFooter>
         <OutlineButton label="Cancel" onPress={close} />
-        <PrimaryButton
-          label="Create"
-          disabled={!title.trim() && !instruction.trim()}
-          onPress={() => {
-            onCreate?.({
-              title: title.trim(),
-              instruction: instruction.trim(),
-            });
-            close();
-          }}
-        />
+        <PrimaryButton label="Create" onPress={create} />
       </ModalFooter>
     </ModalShell>
   );
@@ -163,6 +177,10 @@ const styles = StyleSheet.create({
   inputOn: {
     borderColor: modalTokens.ink,
     borderWidth: 2,
+  },
+  required: {
+    color: modalTokens.ink,
+    fontFamily: 'Inter_700Bold',
   },
   hintBox: {
     marginTop: 8,

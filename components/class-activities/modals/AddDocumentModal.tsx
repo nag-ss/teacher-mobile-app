@@ -205,6 +205,7 @@ const AddDocumentModal = ({
               focused={noteFocused}
               onFocus={() => setNoteFocused(true)}
               onBlur={() => setNoteFocused(false)}
+              showMic={false}
             />
 
             <View style={styles.contextRow}>

@@ -145,8 +145,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    padding: 24,
   },
   button: {
     height: 40,
