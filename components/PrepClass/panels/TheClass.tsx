@@ -25,46 +25,34 @@ import AddDocumentModal, {
 import UploadPdfPanel from '@/components/class-activities/panels/UploadPdfPanel';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
-import {
-  PREP_CLASS_ADD_ROW,
-  PREP_CLASS_HEADER,
-  PREP_CLASS_ROWS,
-  type PrepClassRowDemo,
-  type PrepClassRowIcon,
-} from '@/demoData/prepClassDemoData';
+import { PREP_CLASS_DATA, type PrepClassItem } from '@/demoData/prepClassDemoData';
 
-const TOPIC = 'Splitting · signs';
+/** How each item type looks in the list. */
+const ITEM_UI = {
+  lesson: { label: 'Lesson', icon: 'lesson', tone: 'light', height: 90 },
+  quiz: { label: 'Quiz', icon: 'questionMark', tone: 'dark', height: 90 },
+  notebook: { label: 'Notebook Check', icon: 'notebook', tone: 'light', height: 90 },
+  document: { label: 'Document', icon: 'sheet', tone: 'outline', height: 74 },
+} as const;
 
-const ROW_KIND: Record<PrepClassRowIcon, string> = {
-  lesson: 'Lesson',
-  questionMark: 'Quiz',
-  notebook: 'Notebook Check',
-  sheet: 'Document',
-};
-
-const documentRow = (title: string, meta: string): PrepClassRowDemo => ({
-  title,
-  meta,
-  icon: 'sheet',
-  tone: 'outline',
-  height: 74,
-});
+// API: load this for the selected class and lecture.
+const { topic, duration, breakdown, items: initialItems } = PREP_CLASS_DATA;
 
 const TheClass = () => {
   const navigation = useNavigation<any>();
   const panelRef = useRef<View>(null);
   const addRowRef = useRef<View>(null);
-  const [rows, setRows] = useState(PREP_CLASS_ROWS);
+  const [items, setItems] = useState(initialItems);
   const {
-    activeKey: menuRowIndex,
+    activeKey: menuItemId,
     menuPos,
     isOpen: menuOpen,
-    open: openRowMenu,
-    close: closeRowMenu,
+    open: openItemMenu,
+    close: closeItemMenu,
     setAnchorRef,
-  } = useAnchorMenu<number>();
-  const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
-  const deletingRow = deletingIndex != null ? rows[deletingIndex] : undefined;
+  } = useAnchorMenu<string>();
+  const menuItem = items.find((item) => item.id === menuItemId) ?? null;
+  const [deletingItem, setDeletingItem] = useState<PrepClassItem | null>(null);
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [addModal, setAddModal] = useState<AddActivityOption | null>(null);
   const [showUploadPanel, setShowUploadPanel] = useState(false);
@@ -83,70 +71,72 @@ const TheClass = () => {
 
   const closeAddModal = () => setAddModal(null);
 
-  const addRow = (
-    row: PrepClassRowDemo,
-    message = `${row.title} added to the class.`,
+  // API: create the item, then use the id it returns.
+  const addItem = (
+    item: Omit<PrepClassItem, 'id'>,
+    message = `${item.title} added to the class.`,
   ) => {
-    setRows((prev) => [...prev, row]);
+    setItems((prev) => [...prev, { ...item, id: `local-${Date.now()}` }]);
     showToast(message);
   };
 
-  // Only quizzes can be edited for now.
-  const canEditRow =
-    menuRowIndex != null && rows[menuRowIndex]?.icon === 'questionMark';
-
+  // API: pass the quiz id, so the quiz screen can load that quiz.
   const openQuizEditor = () => {
-    closeRowMenu();
+    closeItemMenu();
     navigation.navigate('quiz-view');
   };
 
   const openDeleteModal = () => {
-    setDeletingIndex(menuRowIndex);
-    closeRowMenu();
+    setDeletingItem(menuItem);
+    closeItemMenu();
   };
 
-  const confirmDeleteRow = () => {
-    if (deletingRow) {
-      setRows((prev) => prev.filter((_row, i) => i !== deletingIndex));
-      showToast(`${deletingRow.title} deleted from the class.`);
+  // API: delete the item by id.
+  const confirmDelete = () => {
+    if (deletingItem) {
+      setItems((prev) => prev.filter((item) => item.id !== deletingItem.id));
+      showToast(`${deletingItem.title} deleted from the class.`);
     }
-    setDeletingIndex(null);
+    setDeletingItem(null);
   };
 
   const onCreateQuiz = (settings: NewQuizSettings) => {
     const quizTitle = (n: number) => (n === 1 ? 'Quiz' : `Quiz ${n}`);
-    let quizNumber =
-      rows.filter((row) => row.icon === 'questionMark').length + 1;
+    let quizNumber = items.filter((item) => item.type === 'quiz').length + 1;
     // Deleting a quiz leaves a gap, so skip any number still in use.
-    while (rows.some((row) => row.title === quizTitle(quizNumber))) {
+    while (items.some((item) => item.title === quizTitle(quizNumber))) {
       quizNumber += 1;
     }
-    addRow({
+    addItem({
+      type: 'quiz',
       title: quizTitle(quizNumber),
       meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min`,
-      icon: 'questionMark',
-      tone: 'dark',
     });
   };
 
   const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
-    addRow({
+    addItem({
+      type: 'notebook',
       title: settings.title || 'Notebook Check',
       meta: settings.instruction || 'Notebook Check',
-      icon: 'notebook',
     });
   };
 
   const onPickUploadedPdf = (fileName: string) => {
-    addRow(documentRow(fileName, 'Uploaded · 1 page'));
+    addItem({ type: 'document', title: fileName, meta: 'Uploaded · 1 page' });
   };
 
+  // API: request the document and wait until it's ready, instead of the timer.
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
     const label = DOCUMENT_KIND_LABELS[settings.kind];
     showToast('SuperSlate is writing it. This takes a moment.', 4000);
     setTimeout(() => {
-      addRow(
-        documentRow(`${label}.pdf`, `Generated · ${label} · 1 page`),
+      addItem(
+        {
+          type: 'document',
+          title: `${label}.pdf`,
+          meta: `Generated · ${label} · 1 page`,
+        },
         `${label} is ready and added to the class.`,
       );
     }, 4000);
@@ -155,12 +145,10 @@ const TheClass = () => {
   return (
     <View ref={panelRef} collapsable={false} style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{PREP_CLASS_HEADER.title}</Text>
+        <Text style={styles.headerTitle}>The class</Text>
         <Text style={styles.headerMeta}>
-          <Text style={styles.metaBold}>{PREP_CLASS_HEADER.durationLabel}</Text>
-          <Text style={styles.metaRegular}>
-            {PREP_CLASS_HEADER.breakdownLabel}
-          </Text>
+          <Text style={styles.metaBold}>{duration}</Text>
+          <Text style={styles.metaRegular}>{` · ${breakdown}`}</Text>
         </Text>
       </View>
 
@@ -169,15 +157,15 @@ const TheClass = () => {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       >
-        {rows.map((row, index) => {
-          const tone = row.tone ?? 'light';
+        {items.map((item) => {
+          const { icon, tone, height } = ITEM_UI[item.type];
           return (
             <View
-              key={`${row.title}-${index}`}
+              key={item.id}
               style={[
                 styles.card,
-                { height: row.height ?? 90 },
-                menuRowIndex === index && styles.cardSelected,
+                { height },
+                menuItemId === item.id && styles.cardSelected,
               ]}
             >
               <View
@@ -188,7 +176,7 @@ const TheClass = () => {
                 ]}
               >
                 <SvgLoader
-                  svgFilePath={row.icon}
+                  svgFilePath={icon}
                   width={20}
                   height={20}
                   color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
@@ -196,11 +184,11 @@ const TheClass = () => {
               </View>
 
               <View style={styles.rowTextCol}>
-                <Text style={styles.rowTitle}>{row.title}</Text>
+                <Text style={styles.rowTitle}>{item.title}</Text>
                 <Text style={styles.rowMeta} numberOfLines={1}>
-                  {row.meta}
+                  {item.meta}
                 </Text>
-                {row.hint ? (
+                {item.hint ? (
                   <View style={styles.rowHintBox}>
                     <SvgLoader
                       svgFilePath="notificationIconSparkle"
@@ -208,13 +196,13 @@ const TheClass = () => {
                       height={12}
                       color="#21C17C"
                     />
-                    <Text style={styles.rowHint}>{row.hint}</Text>
+                    <Text style={styles.rowHint}>{item.hint}</Text>
                   </View>
                 ) : null}
               </View>
 
               <View
-                ref={(node) => setAnchorRef(index, node)}
+                ref={(node) => setAnchorRef(item.id, node)}
                 style={styles.menuWrap}
                 collapsable={false}
               >
@@ -222,7 +210,7 @@ const TheClass = () => {
                   style={styles.menuButton}
                   hitSlop={8}
                   onPress={() =>
-                    openRowMenu(index, ROW_MENU_WIDTH, {
+                    openItemMenu(item.id, ROW_MENU_WIDTH, {
                       menuHeight: ROW_MENU_HEIGHT,
                       whiteBox: panelRef.current,
                     })
@@ -242,26 +230,28 @@ const TheClass = () => {
       </ScrollView>
       <Pressable ref={addRowRef} style={styles.dashedBox} onPress={openAddPopup}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
-        <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
-        <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
+        <Text style={styles.addTitle}>Add</Text>
+        <Text style={styles.addHint}>quiz · Notebook Check · document</Text>
       </Pressable>
 
       <RowActionsMenu
         visible={menuOpen}
         position={menuPos}
-        canEdit={canEditRow}
-        onClose={closeRowMenu}
+        canEdit={menuItem?.type === 'quiz'}
+        onClose={closeItemMenu}
         onEdit={openQuizEditor}
         onDelete={openDeleteModal}
       />
 
       <DeleteLectureModal
-        visible={deletingRow != null}
-        lectureTitle={deletingRow?.title ?? ''}
-        subtitle={deletingRow ? `${ROW_KIND[deletingRow.icon]} · ${TOPIC}` : ''}
+        visible={deletingItem != null}
+        lectureTitle={deletingItem?.title ?? ''}
+        subtitle={
+          deletingItem ? `${ITEM_UI[deletingItem.type].label} · ${topic}` : ''
+        }
         message="It’s removed from this class. This can’t be undone."
-        onClose={() => setDeletingIndex(null)}
-        onConfirm={confirmDeleteRow}
+        onClose={() => setDeletingItem(null)}
+        onConfirm={confirmDelete}
       />
 
       <AddActivityPopup
@@ -279,14 +269,14 @@ const TheClass = () => {
 
       <AddNotebookCheckModal
         show={addModal === 'notebook'}
-        subtitle={TOPIC}
+        subtitle={topic}
         onCancel={closeAddModal}
         onCreate={onCreateNotebook}
       />
 
       <AddDocumentModal
         show={addModal === 'document'}
-        subtitle={TOPIC}
+        subtitle={topic}
         onCancel={closeAddModal}
         onUpload={() => setShowUploadPanel(true)}
         onGenerate={onGenerateDocument}

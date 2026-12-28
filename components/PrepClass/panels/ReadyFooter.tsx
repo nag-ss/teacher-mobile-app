@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
-import { PREP_CLASS_READY_FOOTER } from '@/demoData/prepClassDemoData';
 import { markClassReady } from '@/store/prepStatusSlice';
 
 type Props = {
@@ -16,6 +15,7 @@ const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: Props) => {
   const navigation = useNavigation<any>();
 
   const onReady = () => {
+    // API: mark the class as ready.
     dispatch(
       markClassReady({
         classId,
@@ -32,12 +32,10 @@ const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: Props) => {
   return (
     <View style={styles.panel}>
       <Text style={styles.headerText}>
-        {PREP_CLASS_READY_FOOTER.helperText}
+        Everything saves as you go. Tap when ready.
       </Text>
       <Pressable style={styles.button} onPress={onReady}>
-        <Text style={styles.buttonLabel}>
-          {PREP_CLASS_READY_FOOTER.buttonLabel}
-        </Text>
+        <Text style={styles.buttonLabel}>Ready for class</Text>
       </Pressable>
     </View>
   );
