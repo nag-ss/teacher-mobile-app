@@ -5,6 +5,8 @@ const DEFAULT_DURATION_MS = 3000;
 export function useToastMessage(durationMs = DEFAULT_DURATION_MS) {
   const [message, setMessage] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const defaultDurationRef = useRef(durationMs);
+  defaultDurationRef.current = durationMs;
 
   const clearTimer = () => {
     if (timerRef.current == null) return;
@@ -14,17 +16,14 @@ export function useToastMessage(durationMs = DEFAULT_DURATION_MS) {
 
   useEffect(() => clearTimer, []);
 
-  const showToast = useCallback(
-    (next: string) => {
-      clearTimer();
-      setMessage(next);
-      timerRef.current = setTimeout(() => {
-        setMessage(null);
-        timerRef.current = null;
-      }, durationMs);
-    },
-    [durationMs],
-  );
+  const showToast = useCallback((next: string, forMs?: number) => {
+    clearTimer();
+    setMessage(next);
+    timerRef.current = setTimeout(() => {
+      setMessage(null);
+      timerRef.current = null;
+    }, forMs ?? defaultDurationRef.current);
+  }, []);
 
   return { toastMessage: message, showToast };
 }

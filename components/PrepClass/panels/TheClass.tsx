@@ -1,8 +1,24 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
-import AddQuizModal from '@/components/PrepClass/AddQuizModal';
+import AddActivityPopup, {
+  type AddActivityAnchor,
+  type AddActivityOption,
+} from '@/components/AddActivityPopup';
+import AddQuizModal, {
+  type NewQuizSettings,
+} from '@/components/class-activities/modals/AddQuizModal';
+import AddNotebookCheckModal, {
+  type NewNotebookCheckSettings,
+} from '@/components/class-activities/modals/AddNotebookCheckModal';
+import AddDocumentModal, {
+  DOCUMENT_KIND_LABELS,
+  type GenerateDocumentSettings,
+} from '@/components/class-activities/modals/AddDocumentModal';
+import UploadPdfPanel from '@/components/class-activities/panels/UploadPdfPanel';
+import Toast from '@/components/Toast/Toast';
+import { useToastMessage } from '@/components/Toast/useToastMessage';
 import {
   PREP_CLASS_ADD_ROW,
   PREP_CLASS_HEADER,
@@ -11,7 +27,95 @@ import {
 
 const TheClass = () => {
   const navigation = useNavigation<any>();
+  const addRowRef = useRef<View>(null);
+  const [rows, setRows] = useState(PREP_CLASS_ROWS);
+  const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [showAddQuizModal, setShowAddQuizModal] = useState(false);
+  const [showNotebookModal, setShowNotebookModal] = useState(false);
+  const [showDocumentModal, setShowDocumentModal] = useState(false);
+  const [showUploadPanel, setShowUploadPanel] = useState(false);
+  const { toastMessage, showToast } = useToastMessage();
+
+  const openAddPopup = () => {
+    addRowRef.current?.measureInWindow((x, y, _width, height) => {
+      setAddAnchor({ x, y, height });
+    });
+  };
+
+  const onSelectActivity = (option: AddActivityOption) => {
+    if (option === 'quiz') {
+      setTimeout(() => setShowAddQuizModal(true), 100);
+      return;
+    }
+    if (option === 'notebook') {
+      setTimeout(() => setShowNotebookModal(true), 100);
+      return;
+    }
+    if (option === 'document') {
+      setTimeout(() => setShowDocumentModal(true), 100);
+    }
+  };
+
+  const onCreateQuiz = (settings: NewQuizSettings) => {
+    const quizCount = rows.filter((row) => row.icon === 'questionMark').length;
+    const quizNumber = quizCount + 1;
+    const title = quizCount === 0 ? 'Quiz' : `Quiz ${quizNumber}`;
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min`,
+        icon: 'questionMark' as const,
+        tone: 'dark' as const,
+      },
+    ]);
+    showToast(`${title} sent to 46 students.`);
+  };
+
+  const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
+    const title = settings.title || 'Notebook Check';
+    setRows((prev) => [
+      ...prev,
+      {
+        title,
+        meta: settings.instruction || 'Notebook Check',
+        icon: 'notebook' as const,
+      },
+    ]);
+    showToast(`${title} sent to 46 students.`);
+  };
+
+  const onPickUploadedPdf = (fileName: string) => {
+    setRows((prev) => [
+      ...prev,
+      {
+        title: fileName,
+        meta: 'Uploaded · 1 page',
+        icon: 'sheet' as const,
+        tone: 'outline' as const,
+        height: 74,
+      },
+    ]);
+    showToast('Document uploaded. Send it when you’re ready.');
+  };
+
+  const onGenerateDocument = (settings: GenerateDocumentSettings) => {
+    const label = DOCUMENT_KIND_LABELS[settings.kind];
+    showToast('SuperSlate is writing it. Keep teaching.', 4000);
+    setTimeout(() => {
+      setRows((prev) => [
+        ...prev,
+        {
+          title: `${label}.pdf`,
+          meta: `Generated · ${label} · 1 page`,
+          icon: 'sheet' as const,
+          tone: 'outline' as const,
+          height: 74,
+        },
+      ]);
+      showToast(`${label} is ready. Check it, or send it as it is.`);
+    }, 4000);
+  };
 
   return (
     <View style={styles.panel}>
@@ -25,77 +129,111 @@ const TheClass = () => {
         </Text>
       </View>
 
-      {PREP_CLASS_ROWS.map((row) => {
-        const tone = row.tone ?? 'light';
-        return (
-          <Pressable
-            key={row.title}
-            style={({ pressed }) => [
-              styles.card,
-              { height: row.height ?? 90 },
-              pressed && styles.cardPressed,
-            ]}
-            onPress={() => {
-              if (row.title === 'Quiz') navigation.navigate('quiz-view');
-            }}
-          >
-            <View
-              style={[
-                styles.iconBox,
-                tone === 'dark' && styles.iconBoxDark,
-                tone === 'outline' && styles.iconBoxOutline,
-              ]}
-            >
-              <SvgLoader
-                svgFilePath={row.icon}
-                width={20}
-                height={20}
-                color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
-              />
-            </View>
-
-            <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>{row.title}</Text>
-              <Text style={styles.rowMeta} numberOfLines={1}>
-                {row.meta}
-              </Text>
-              {row.hint ? (
-                <View style={styles.rowHintBox}>
-                  <SvgLoader
-                    svgFilePath="notificationIconSparkle"
-                    width={12}
-                    height={12}
-                    color="#21C17C"
-                  />
-                  <Text style={styles.rowHint}>{row.hint}</Text>
-                </View>
-              ) : null}
-            </View>
-
-            <View style={styles.menuButton}>
-              <SvgLoader
-                svgFilePath="dottedMenu"
-                width={20}
-                height={20}
-                color="#1F1E1C"
-              />
-            </View>
-          </Pressable>
-        );
-      })}
-      <Pressable
-        style={styles.dashedBox}
-        onPress={() => setShowAddQuizModal(true)}
+      <ScrollView
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
       >
+        {rows.map((row, index) => {
+          const tone = row.tone ?? 'light';
+          return (
+            <Pressable
+              key={`${row.title}-${index}`}
+              style={({ pressed }) => [
+                styles.card,
+                { height: row.height ?? 90 },
+                pressed && styles.cardPressed,
+              ]}
+              onPress={() => {
+                if (row.icon === 'questionMark') navigation.navigate('quiz-view');
+              }}
+            >
+              <View
+                style={[
+                  styles.iconBox,
+                  tone === 'dark' && styles.iconBoxDark,
+                  tone === 'outline' && styles.iconBoxOutline,
+                ]}
+              >
+                <SvgLoader
+                  svgFilePath={row.icon}
+                  width={20}
+                  height={20}
+                  color={tone === 'dark' ? '#FFFFFF' : '#4A4844'}
+                />
+              </View>
+
+              <View style={styles.rowTextCol}>
+                <Text style={styles.rowTitle}>{row.title}</Text>
+                <Text style={styles.rowMeta} numberOfLines={1}>
+                  {row.meta}
+                </Text>
+                {row.hint ? (
+                  <View style={styles.rowHintBox}>
+                    <SvgLoader
+                      svgFilePath="notificationIconSparkle"
+                      width={12}
+                      height={12}
+                      color="#21C17C"
+                    />
+                    <Text style={styles.rowHint}>{row.hint}</Text>
+                  </View>
+                ) : null}
+              </View>
+
+              <View style={styles.menuButton}>
+                <SvgLoader
+                  svgFilePath="dottedMenu"
+                  width={20}
+                  height={20}
+                  color="#1F1E1C"
+                />
+              </View>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <Pressable ref={addRowRef} style={styles.dashedBox} onPress={openAddPopup}>
         <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
         <Text style={styles.addTitle}>{PREP_CLASS_ADD_ROW.title}</Text>
         <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
       </Pressable>
 
+      <AddActivityPopup
+        show={addAnchor != null}
+        anchor={addAnchor}
+        onClose={() => setAddAnchor(null)}
+        onSelect={onSelectActivity}
+      />
+
       <AddQuizModal
         show={showAddQuizModal}
         onCancel={() => setShowAddQuizModal(false)}
+        onCreate={onCreateQuiz}
       />
+
+      <AddNotebookCheckModal
+        show={showNotebookModal}
+        subtitle="Splitting · signs"
+        onCancel={() => setShowNotebookModal(false)}
+        onCreate={onCreateNotebook}
+      />
+
+      <AddDocumentModal
+        show={showDocumentModal}
+        subtitle="Splitting · signs"
+        onCancel={() => setShowDocumentModal(false)}
+        onUpload={() => setShowUploadPanel(true)}
+        onGenerate={onGenerateDocument}
+      />
+
+      <UploadPdfPanel
+        visible={showUploadPanel}
+        onClose={() => setShowUploadPanel(false)}
+        onSelect={onPickUploadedPdf}
+      />
+
+      <Toast message={toastMessage} width={440} />
     </View>
   );
 };
@@ -108,10 +246,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
+    paddingTop: 28,
     gap: 6,
   },
   header: {
     height: 32,
+    marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -134,6 +274,12 @@ const styles = StyleSheet.create({
   },
   metaRegular: {
     fontFamily: 'Inter_400Regular',
+  },
+  list: {
+    maxHeight: 378,
+  },
+  listContent: {
+    gap: 6,
   },
   card: {
     borderWidth: 1,
