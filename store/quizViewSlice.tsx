@@ -7,7 +7,6 @@ import {
   type QuizViewHeaderDemo,
   type QuizViewMetaDemo,
   type QuizViewQuestionDemo,
-  isQuizQuestionEdited,
   isSubjectiveQuestion,
   makeBlankQuestion,
 } from '@/demoData/quizViewDemoData';
@@ -141,7 +140,6 @@ const quizViewSlice = createSlice({
         state.selectedIndex -= 1;
       }
     },
-    resetQuizView: () => initialState,
   },
 });
 
@@ -151,7 +149,6 @@ export const {
   updateQuestion,
   addQuestion,
   deleteQuestion,
-  resetQuizView,
 } = quizViewSlice.actions;
 
 export const selectQuizView = (state: { quizView: QuizViewState }) =>
@@ -166,13 +163,5 @@ export const selectOriginalQuestion = (state: { quizView: QuizViewState }) => {
   const { originalQuestions, selectedIndex } = state.quizView;
   return originalQuestions[selectedIndex] ?? null;
 };
-
-export const selectQuestionEditedAt =
-  (index: number) => (state: { quizView: QuizViewState }) => {
-    const current = state.quizView.questions[index];
-    const original = state.quizView.originalQuestions[index];
-    if (!current || !original) return false;
-    return isQuizQuestionEdited(current, original);
-  };
 
 export default quizViewSlice.reducer;

@@ -12,6 +12,8 @@ export type PrepClassItem = {
   meta: string;
   /** Green suggestion line. */
   hint?: string;
+  /** Link to the PDF, for documents. */
+  url?: string;
 };
 
 export type PrepClassData = {

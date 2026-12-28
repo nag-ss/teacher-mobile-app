@@ -26,6 +26,7 @@ const QuizView = () => {
   const dispatch = useDispatch();
   const [showSettings, setShowSettings] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
+  // API: load the quiz with route.params.quizId, then dispatch setQuizView.
   const { header, meta, nav, questions, originalQuestions, selectedIndex } =
     useSelector(selectQuizView);
   const selectedQuestion = useSelector(selectSelectedQuestion);

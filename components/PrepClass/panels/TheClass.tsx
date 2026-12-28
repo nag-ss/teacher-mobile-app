@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import RowActionsMenu, {
   ROW_MENU_HEIGHT,
@@ -27,7 +28,14 @@ import UploadPdfPanel, {
 } from '@/components/class-activities/panels/UploadPdfPanel';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
-import { PREP_CLASS_DATA, type PrepClassItem } from '@/demoData/prepClassDemoData';
+import { type PrepClassItem } from '@/demoData/prepClassDemoData';
+import {
+  addPrepItem,
+  deletePrepItem,
+  getLectureKey,
+  selectPrepClass,
+  type PrepLecture,
+} from '@/store/prepClassSlice';
 
 /** How each item type looks in the list. */
 const ITEM_UI = {
@@ -37,14 +45,16 @@ const ITEM_UI = {
   document: { label: 'Document', icon: 'sheet', tone: 'outline', height: 74 },
 } as const;
 
-// API: load this for the selected class and lecture.
-const { topic, duration, breakdown, items: initialItems } = PREP_CLASS_DATA;
-
-const TheClass = () => {
+const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   const navigation = useNavigation<any>();
+  const dispatch = useDispatch();
   const panelRef = useRef<View>(null);
   const addRowRef = useRef<View>(null);
-  const [items, setItems] = useState(initialItems);
+  const lectureKey = getLectureKey({ classId, chapterNumber, lectureNumber });
+  // API: load this for the class and lecture when the screen opens.
+  const { topic, duration, breakdown, items } = useSelector(
+    selectPrepClass(lectureKey),
+  );
   const {
     activeKey: menuItemId,
     menuPos,
@@ -78,14 +88,18 @@ const TheClass = () => {
     item: Omit<PrepClassItem, 'id'>,
     message = `${item.title} added to the class.`,
   ) => {
-    setItems((prev) => [...prev, { ...item, id: `local-${Date.now()}` }]);
+    dispatch(
+      addPrepItem({
+        lectureKey,
+        item: { ...item, id: `local-${Date.now()}` },
+      }),
+    );
     showToast(message);
   };
 
-  // API: pass the quiz id, so the quiz screen can load that quiz.
   const openQuizEditor = () => {
     closeItemMenu();
-    navigation.navigate('quiz-view');
+    navigation.navigate('quiz-view', { quizId: menuItem?.id });
   };
 
   const openDeleteModal = () => {
@@ -96,7 +110,7 @@ const TheClass = () => {
   // API: delete the item by id.
   const confirmDelete = () => {
     if (deletingItem) {
-      setItems((prev) => prev.filter((item) => item.id !== deletingItem.id));
+      dispatch(deletePrepItem({ lectureKey, id: deletingItem.id }));
       showToast(`${deletingItem.title} deleted from the class.`);
     }
     setDeletingItem(null);
@@ -151,7 +165,7 @@ const TheClass = () => {
         <Text style={styles.headerTitle}>The class</Text>
         <Text style={styles.headerMeta}>
           <Text style={styles.metaBold}>{duration}</Text>
-          <Text style={styles.metaRegular}>{` · ${breakdown}`}</Text>
+          {` · ${breakdown}`}
         </Text>
       </View>
 
@@ -325,13 +339,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
   metaBold: {
     fontFamily: 'Inter_700Bold',
-  },
-  metaRegular: {
-    fontFamily: 'Inter_400Regular',
   },
   list: {
     flexGrow: 0,
