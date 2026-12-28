@@ -19,20 +19,26 @@ export type NewNotebookCheckSettings = {
 type AddNotebookCheckModalProps = {
   show: boolean;
   subtitle?: string;
+  /** The check to edit. Leave empty to create a new one. */
+  editing?: NewNotebookCheckSettings | null;
   onCancel?: () => void;
-  onCreate?: (settings: NewNotebookCheckSettings) => void;
+  onSubmit?: (settings: NewNotebookCheckSettings) => void;
 };
 
+/** Creates a Notebook Check, or edits one when `editing` is set. */
 const AddNotebookCheckModal = ({
   show,
   subtitle = 'Live class · Splitting · signs',
+  editing,
   onCancel,
-  onCreate,
+  onSubmit,
 }: AddNotebookCheckModalProps) => {
+  // Set on open, so the text doesn't change while the modal fades out.
+  const [isEdit, setIsEdit] = useState(false);
   const [title, setTitle] = useState('');
   const [instruction, setInstruction] = useState('');
   const [focused, setFocused] = useState<'title' | 'instruction' | null>(null);
-  // True after Create is pressed with an empty field; marks the empty ones as required
+  // True after Create or Save is pressed with an empty field; marks the empty ones as required
   const [showRequired, setShowRequired] = useState(false);
   const titleRef = useRef<TextInput>(null);
   const instructionRef = useRef<TextInput>(null);
@@ -43,21 +49,22 @@ const AddNotebookCheckModal = ({
 
   useEffect(() => {
     if (!show) return;
-    setTitle('');
-    setInstruction('');
+    setIsEdit(!!editing);
+    setTitle(editing?.title ?? '');
+    setInstruction(editing?.instruction ?? '');
     setFocused(null);
     setShowRequired(false);
-  }, [show]);
+  }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => onCancel?.();
 
-  const create = () => {
+  const submit = () => {
     if (!title.trim() || !instruction.trim()) {
       setShowRequired(true);
       (title.trim() ? instructionRef : titleRef).current?.focus();
       return;
     }
-    onCreate?.({ title: title.trim(), instruction: instruction.trim() });
+    onSubmit?.({ title: title.trim(), instruction: instruction.trim() });
     close();
   };
 
@@ -71,7 +78,7 @@ const AddNotebookCheckModal = ({
     >
       <View style={styles.content}>
         <ModalHeader
-          title="New Notebook Check"
+          title={isEdit ? 'Edit Notebook Check' : 'New Notebook Check'}
           subtitle={subtitle}
           onClose={close}
           closeColor={modalTokens.closeMuted}
@@ -91,10 +98,15 @@ const AddNotebookCheckModal = ({
             (focused === 'title' || titleMissing) && styles.inputOn,
           ]}
           value={title}
-          onChangeText={setTitle}
+          // Long titles wrap, but Enter or pasted text can't add a new line.
+          onChangeText={(text) => setTitle(text.replace(/\n/g, ' '))}
           placeholder="Give this check a title"
           placeholderTextColor="#B5B2AA"
           selectionColor={modalTokens.ink}
+          multiline
+          blurOnSubmit
+          returnKeyType="done"
+          textAlignVertical="center"
           onFocus={() => setFocused('title')}
           onBlur={() => setFocused(null)}
         />
@@ -129,7 +141,7 @@ const AddNotebookCheckModal = ({
 
       <ModalFooter>
         <OutlineButton label="Cancel" onPress={close} />
-        <PrimaryButton label="Create" onPress={create} />
+        <PrimaryButton label={isEdit ? 'Save' : 'Create'} onPress={submit} />
       </ModalFooter>
     </ModalShell>
   );
@@ -167,8 +179,11 @@ const styles = StyleSheet.create({
     color: modalTokens.ink,
     fontFamily: 'Inter_400Regular',
   },
+  // Grows from one line to two, then scrolls.
   titleInput: {
-    height: 50,
+    minHeight: 50,
+    maxHeight: 70,
+    paddingVertical: 13,
   },
   instructionInput: {
     height: 120,

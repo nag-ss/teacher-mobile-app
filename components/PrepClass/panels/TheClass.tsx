@@ -36,6 +36,7 @@ import {
   deletePrepItem,
   getLectureKey,
   selectPrepClass,
+  updatePrepItem,
   type PrepLecture,
 } from '@/store/prepClassSlice';
 
@@ -69,7 +70,11 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   } = useAnchorMenu<string>();
   const menuItem = items.find((item) => item.id === menuItemId) ?? null;
   const isDocument = menuItem?.type === 'document';
+  const isLesson = menuItem?.type === 'lesson';
   const [viewingItem, setViewingItem] = useState<PrepClassItem | null>(null);
+  const [editingNotebook, setEditingNotebook] = useState<PrepClassItem | null>(
+    null,
+  );
   const [deletingItem, setDeletingItem] = useState<PrepClassItem | null>(null);
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [addModal, setAddModal] = useState<AddActivityOption | null>(null);
@@ -92,7 +97,7 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   // API: create the item, then use the id it returns.
   const addItem = (
     item: Omit<PrepClassItem, 'id'>,
-    message = `${item.title} added to the class.`,
+    message = `${ITEM_UI[item.type].label} added`,
   ) => {
     dispatch(
       addPrepItem({
@@ -103,14 +108,14 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
     showToast(message);
   };
 
-  const openQuizEditor = () => {
+  /** Edit or View in the row menu. */
+  const openItem = () => {
     closeItemMenu();
-    navigation.navigate('quiz-view', { quizId: menuItem?.id, lectureKey });
-  };
-
-  const openPdfViewer = () => {
-    setViewingItem(menuItem);
-    closeItemMenu();
+    if (menuItem?.type === 'document') setViewingItem(menuItem);
+    if (menuItem?.type === 'notebook') setEditingNotebook(menuItem);
+    if (menuItem?.type === 'quiz') {
+      navigation.navigate('quiz-view', { quizId: menuItem.id, lectureKey });
+    }
   };
 
   const openDeleteModal = () => {
@@ -122,7 +127,7 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   const confirmDelete = () => {
     if (deletingItem) {
       dispatch(deletePrepItem({ lectureKey, id: deletingItem.id }));
-      showToast(`${deletingItem.title} deleted from the class.`);
+      showToast(`${ITEM_UI[deletingItem.type].label} deleted`);
     }
     setDeletingItem(null);
   };
@@ -142,29 +147,45 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
     });
   };
 
-  const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
-    addItem({
-      type: 'notebook',
-      title: settings.title,
-      meta: settings.instruction,
-    });
+  const closeNotebookModal = () => {
+    closeAddModal();
+    setEditingNotebook(null);
+  };
+
+  // API: when editing, save the changes by id.
+  const onSubmitNotebook = ({ title, instruction }: NewNotebookCheckSettings) => {
+    if (!editingNotebook) {
+      addItem({ type: 'notebook', title, meta: instruction });
+      return;
+    }
+    dispatch(
+      updatePrepItem({
+        lectureKey,
+        id: editingNotebook.id,
+        changes: { title, meta: instruction },
+      }),
+    );
+    showToast('Notebook Check updated');
   };
 
   // API: upload the PDF at file.uri before adding it. The viewer reads files on
   // the tablet, so download the PDF first once `url` is a web link.
   const onPickUploadedPdf = (file: PickedPdf) => {
-    addItem({
-      type: 'document',
-      title: file.name,
-      meta: 'Uploaded · PDF',
-      url: file.uri,
-    });
+    addItem(
+      {
+        type: 'document',
+        title: file.name,
+        meta: 'Uploaded · PDF',
+        url: file.uri,
+      },
+      'PDF added',
+    );
   };
 
   // API: request the document and wait until it's ready, instead of the timer.
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
     const label = DOCUMENT_KIND_LABELS[settings.kind];
-    showToast('SuperSlate is writing it. This takes a moment.', 4000);
+    showToast('Creating document…', 4000);
     setTimeout(() => {
       addItem(
         {
@@ -172,7 +193,7 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
           title: `${label}.pdf`,
           meta: `Generated · ${label} · 1 page`,
         },
-        `${label} is ready and added to the class.`,
+        `${label} added`,
       );
     }, 4000);
   };
@@ -219,7 +240,9 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
               </View>
 
               <View style={styles.rowTextCol}>
-                <Text style={styles.rowTitle}>{item.title}</Text>
+                <Text style={styles.rowTitle} numberOfLines={1}>
+                  {item.title}
+                </Text>
                 <Text style={styles.rowMeta} numberOfLines={1}>
                   {item.meta}
                 </Text>
@@ -273,10 +296,10 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
         visible={menuOpen}
         position={menuPos}
         primaryAction={isDocument ? 'view' : 'edit'}
-        canUsePrimary={isDocument ? !!menuItem?.url : menuItem?.type === 'quiz'}
-        canDelete={menuItem?.type !== 'lesson'}
+        canUsePrimary={isDocument ? !!menuItem.url : !isLesson}
+        canDelete={!isLesson}
         onClose={closeItemMenu}
-        onPrimary={isDocument ? openPdfViewer : openQuizEditor}
+        onPrimary={openItem}
         onDelete={openDeleteModal}
       />
 
@@ -314,10 +337,16 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
       />
 
       <AddNotebookCheckModal
-        show={addModal === 'notebook'}
+        show={addModal === 'notebook' || editingNotebook != null}
         subtitle={topic}
-        onCancel={closeAddModal}
-        onCreate={onCreateNotebook}
+        editing={
+          editingNotebook && {
+            title: editingNotebook.title,
+            instruction: editingNotebook.meta,
+          }
+        }
+        onCancel={closeNotebookModal}
+        onSubmit={onSubmitNotebook}
       />
 
       <AddDocumentModal
