@@ -7,7 +7,8 @@ import {
   getClassTodosForClass,
   type ClassTodoDemo,
 } from '@/demoData/overviewDemoData';
-import type { PlanChapterDemo } from '@/demoData/planDemoData';
+import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
+import { selectLecture } from '@/store/prepStatusSlice';
 
 type Props = {
   classId: string;
@@ -23,16 +24,12 @@ const TodoRow = ({
   const navigation = useNavigation<any>();
   const isReflect = todo.kind === 'reflect';
   const { chapterNumber, lectureNumber } = todo;
-  const isPreped = useSelector((state: any) => {
-    const chapters: PlanChapterDemo[] =
-      state.prepStatus.plansByClassId[classId] ?? [];
-    return (
-      chapters
-        .find((chapter) => chapter.number === chapterNumber)
-        ?.lectures.find((lecture) => lecture.number === lectureNumber)
-        ?.status === 'preped'
-    );
-  });
+  const lecture = useSelector(
+    selectLecture(classId, chapterNumber, lectureNumber),
+  );
+  const badge = isReflect
+    ? null
+    : STAFF_ROOM_STATE_META[lecture?.status ?? 'unpreped'];
 
   const onPress = () => {
     if (todo.kind === 'prep') {
@@ -57,12 +54,12 @@ const TodoRow = ({
       <View style={styles.textCol}>
         <View style={styles.titleBadgeBox}>
           <Text style={styles.labelText}>{todo.title}</Text>
-          {todo.badgeLabel ? (
-            <View style={[styles.badge, isPreped && styles.badgePreped]}>
-              <Text
-                style={[styles.badgeText, isPreped && styles.badgeTextPreped]}
-              >
-                {isPreped ? 'Preped' : todo.badgeLabel}
+          {badge ? (
+            <View
+              style={[styles.badge, { backgroundColor: badge.badgeBackground }]}
+            >
+              <Text style={[styles.badgeText, { color: badge.badgeTextColor }]}>
+                {badge.statusLabel}
               </Text>
             </View>
           ) : null}
@@ -195,22 +192,14 @@ const styles = StyleSheet.create({
     width: 89,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#FBF2DF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
     fontSize: 10,
     lineHeight: 14,
-    color: '#87590A',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
-  },
-  badgePreped: {
-    backgroundColor: '#E8F0FC',
-  },
-  badgeTextPreped: {
-    color: '#1E4FA6',
   },
   actionButton: {
     width: 104,

@@ -5,6 +5,8 @@ export type PlanLectureDemo = {
   title: string;
   tags: string[];
   status: StaffRoomCardState;
+  /** ISO time when the teacher tapped "Ready for class". */
+  preppedAt?: string;
 };
 
 export type PlanChapterDemo = {

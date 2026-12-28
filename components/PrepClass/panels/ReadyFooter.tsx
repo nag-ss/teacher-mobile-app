@@ -1,18 +1,17 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
-import { markClassReady } from '@/store/prepStatusSlice';
+import moment from 'moment';
+import { useDispatch, useSelector } from 'react-redux';
+import SvgLoader from '@/utils/SvgLoader';
+import { type PrepLecture } from '@/store/prepClassSlice';
+import { markClassReady, selectLecture } from '@/store/prepStatusSlice';
 
-type Props = {
-  classId: string;
-  chapterNumber?: number;
-  lectureNumber?: number;
-};
-
-const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: Props) => {
+const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   const dispatch = useDispatch();
-  const navigation = useNavigation<any>();
+  const lecture = useSelector(
+    selectLecture(classId, chapterNumber, lectureNumber),
+  );
+  const isPreped = lecture?.status === 'preped';
 
   const onReady = () => {
     // API: mark the class as ready.
@@ -21,15 +20,30 @@ const ReadyFooter = ({ classId, chapterNumber, lectureNumber }: Props) => {
         classId,
         chapterNumber,
         lectureNumber,
+        preppedAt: new Date().toISOString(),
       }),
     );
-    // `pop` goes back to the open class screen, so Back doesn't return here.
-    navigation.navigate(
-      'class-detail',
-      { cardId: classId, tab: 'Plan' },
-      { pop: true },
-    );
   };
+
+  if (isPreped) {
+    return (
+      <View style={styles.panel}>
+        <View style={[styles.button, styles.buttonPreped]}>
+          <SvgLoader
+            svgFilePath="liveCorrect"
+            width={14}
+            height={11}
+            color="#2F6FED"
+          />
+          <Text style={[styles.buttonLabel, styles.buttonLabelPreped]}>
+            {lecture.preppedAt
+              ? `Prepped at ${moment(lecture.preppedAt).format('H:mm')}`
+              : 'Prepped'}
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.panel}>
@@ -59,8 +73,15 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 12,
     backgroundColor: '#1F1E1C',
+    flexDirection: 'row',
+    gap: 10,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  buttonPreped: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D9D7D0',
   },
   buttonLabel: {
     fontSize: 16,
@@ -68,6 +89,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
+  },
+  buttonLabelPreped: {
+    color: '#1F1E1C',
   },
 });
 

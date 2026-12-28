@@ -10,7 +10,6 @@ import {
   type PlanChapterDemo,
 } from '@/demoData/planDemoData';
 import {
-  clearPendingToast,
   findFirstUnpreped,
   updatePlanChapters,
   type PrepFocus,
@@ -54,9 +53,6 @@ const Plan = ({
     (state: any) =>
       state.prepStatus.focusByClassId[classId] as PrepFocus | undefined,
   );
-  const pendingToast = useSelector(
-    (state: any) => state.prepStatus.pendingToast as string | null,
-  );
   const fallback = storedFocus ?? findFirstUnpreped(chapters);
   const chapterFocus =
     focusChapterNumber ?? fallback?.chapterNumber ?? chapters[0]?.number ?? 1;
@@ -70,12 +66,6 @@ const Plan = ({
   useEffect(() => {
     setSelectedChapterNumber(chapterFocus);
   }, [classId, chapterFocus, storedFocus]);
-
-  useEffect(() => {
-    if (!pendingToast) return;
-    showToast(pendingToast);
-    dispatch(clearPendingToast());
-  }, [pendingToast, showToast, dispatch]);
 
   const selectedChapter =
     chapters.find((chapter) => chapter.number === selectedChapterNumber) ??

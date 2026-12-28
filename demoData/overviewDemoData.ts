@@ -88,7 +88,6 @@ export type ClassTodoDemo = {
   title: string;
   meta: string;
   actionLabel: string;
-  badgeLabel?: string;
   /** The lecture to prepare, for prep to-dos. */
   chapterNumber?: number;
   lectureNumber?: number;
@@ -110,7 +109,6 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
     title: 'Prep lecture 5',
     meta: 'Splitting · signs · Thu 8:20',
     actionLabel: 'Prep class',
-    badgeLabel: 'Unpreped',
     chapterNumber: 3,
     lectureNumber: 5,
   },
@@ -129,7 +127,6 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
     title: 'Prep lecture 2',
     meta: 'Sin & Cos · Today 14:30',
     actionLabel: 'Prep class',
-    badgeLabel: 'Unpreped',
     chapterNumber: 1,
     lectureNumber: 2,
   },
@@ -138,7 +135,7 @@ export const DEMO_CLASS_TODOS: ClassTodoDemo[] = [
 export const getClassTodosForClass = (classId: string): ClassTodoDemo[] =>
   DEMO_CLASS_TODOS.filter((todo) => todo.classId === classId);
 
-const isClassTime = (part: string) =>
+export const isClassTime = (part: string) =>
   /^Next:/i.test(part) ||
   /\b\d{1,2}:\d{2}\b/.test(part) ||
   /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Today|Tomorrow|Yesterday)\b/i.test(part);

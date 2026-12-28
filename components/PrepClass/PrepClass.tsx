@@ -25,7 +25,11 @@ const PrepClass = () => {
 
   return (
     <View style={styles.screen}>
-      <PrepClassHeader selected={selectedClass} />
+      <PrepClassHeader
+        selected={selectedClass}
+        chapterNumber={lecture.chapterNumber}
+        lectureNumber={lecture.lectureNumber}
+      />
 
       <View style={styles.content}>
         <TheClass {...lecture} />

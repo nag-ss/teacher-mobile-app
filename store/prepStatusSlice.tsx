@@ -23,7 +23,6 @@ type PrepStatusState = {
   cards: StaffRoomCardDemo[];
   plansByClassId: Record<string, PlanChapterDemo[]>;
   focusByClassId: Record<string, PrepFocus>;
-  pendingToast: string | null;
 };
 
 export const findFirstUnpreped = (
@@ -51,7 +50,6 @@ const initialState: PrepStatusState = {
     ]),
   ),
   focusByClassId: {},
-  pendingToast: null,
 };
 
 const prepStatusSlice = createSlice({
@@ -64,9 +62,11 @@ const prepStatusSlice = createSlice({
         classId: string;
         chapterNumber?: number;
         lectureNumber?: number;
+        preppedAt: string;
       }>,
     ) => {
-      const { classId, chapterNumber, lectureNumber } = action.payload;
+      const { classId, chapterNumber, lectureNumber, preppedAt } =
+        action.payload;
       const chapters = state.plansByClassId[classId] ?? [];
 
       const focus =
@@ -89,13 +89,10 @@ const prepStatusSlice = createSlice({
       );
       if (lecture?.status === 'unpreped') {
         lecture.status = 'preped';
+        lecture.preppedAt = preppedAt;
       }
 
       state.focusByClassId[classId] = focus;
-      state.pendingToast = `Lecture ${focus.lectureNumber} is prepped.`;
-    },
-    clearPendingToast: (state) => {
-      state.pendingToast = null;
     },
     updatePlanChapters: (
       state,
@@ -108,6 +105,13 @@ const prepStatusSlice = createSlice({
   },
 });
 
-export const { markClassReady, clearPendingToast, updatePlanChapters } =
-  prepStatusSlice.actions;
+export const { markClassReady, updatePlanChapters } = prepStatusSlice.actions;
+
+export const selectLecture =
+  (classId: string, chapterNumber?: number, lectureNumber?: number) =>
+  (state: { prepStatus: PrepStatusState }) =>
+    state.prepStatus.plansByClassId[classId]
+      ?.find((chapter) => chapter.number === chapterNumber)
+      ?.lectures.find((lecture) => lecture.number === lectureNumber);
+
 export default prepStatusSlice.reducer;

@@ -1,23 +1,29 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import SvgLoader from '@/utils/SvgLoader';
 import {
   getClassPlanForClass,
   getClassTodosForClass,
+  isClassTime,
 } from '@/demoData/overviewDemoData';
 import type { StaffRoomCardDemo } from '@/demoData/staffRoomDemoData';
+import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
+import { selectLecture } from '@/store/prepStatusSlice';
 
 type Props = {
   selected: StaffRoomCardDemo;
+  chapterNumber?: number;
+  lectureNumber?: number;
 };
 
-const isClassTime = (part: string) =>
-  /\b\d{1,2}:\d{2}\b/.test(part) ||
-  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Today|Tomorrow|Yesterday)\b/i.test(part);
-
-const PrepClassHeader = ({ selected }: Props) => {
+const PrepClassHeader = ({ selected, chapterNumber, lectureNumber }: Props) => {
   const navigation = useNavigation<any>();
+  const lecture = useSelector(
+    selectLecture(selected.id, chapterNumber, lectureNumber),
+  );
+  const statusMeta = STAFF_ROOM_STATE_META[lecture?.status ?? 'unpreped'];
   const prep = getClassTodosForClass(selected.id).find(
     (todo) => todo.kind === 'prep',
   );
@@ -62,6 +68,17 @@ const PrepClassHeader = ({ selected }: Props) => {
         </View>
         <Text style={styles.subtitle} numberOfLines={1}>
           {subtitle}
+        </Text>
+      </View>
+
+      <View
+        style={[
+          styles.statusBadge,
+          { backgroundColor: statusMeta.badgeBackground },
+        ]}
+      >
+        <Text style={[styles.statusText, { color: statusMeta.badgeTextColor }]}>
+          {statusMeta.statusLabel}
         </Text>
       </View>
     </View>
@@ -119,6 +136,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  statusBadge: {
+    height: 28,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusText: {
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
