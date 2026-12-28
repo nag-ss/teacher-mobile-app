@@ -69,7 +69,7 @@ const TheClass = () => {
         tone: 'dark' as const,
       },
     ]);
-    showToast(`${title} sent to 46 students.`);
+    showToast(`${title} added to the class.`);
   };
 
   const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
@@ -82,7 +82,7 @@ const TheClass = () => {
         icon: 'notebook' as const,
       },
     ]);
-    showToast(`${title} sent to 46 students.`);
+    showToast(`${title} added to the class.`);
   };
 
   const onPickUploadedPdf = (fileName: string) => {
@@ -96,12 +96,12 @@ const TheClass = () => {
         height: 74,
       },
     ]);
-    showToast('Document uploaded. Send it when you’re ready.');
+    showToast(`${fileName} added to the class.`);
   };
 
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
     const label = DOCUMENT_KIND_LABELS[settings.kind];
-    showToast('SuperSlate is writing it. Keep teaching.', 4000);
+    showToast('SuperSlate is writing it. This takes a moment.', 4000);
     setTimeout(() => {
       setRows((prev) => [
         ...prev,
@@ -113,7 +113,7 @@ const TheClass = () => {
           height: 74,
         },
       ]);
-      showToast(`${label} is ready. Check it, or send it as it is.`);
+      showToast(`${label} is ready and added to the class.`);
     }, 4000);
   };
 
@@ -276,6 +276,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
   },
   list: {
+    flexGrow: 0,
     maxHeight: 378,
   },
   listContent: {
@@ -295,6 +296,7 @@ const styles = StyleSheet.create({
   },
   dashedBox: {
     height: 48,
+    marginTop: 6,
     borderWidth: 1,
     borderColor: '#D9D7D0',
     borderStyle: 'dashed',
