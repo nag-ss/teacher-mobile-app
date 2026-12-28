@@ -14,7 +14,7 @@ export type PrepClassItem = {
   hint?: string;
   /** Time in minutes, for quizzes. */
   minutes?: number;
-  /** Link to the PDF, for documents. */
+  /** Path of the PDF on the tablet, for documents. View is off without it. */
   url?: string;
 };
 

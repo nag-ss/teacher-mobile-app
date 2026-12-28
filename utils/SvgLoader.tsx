@@ -53,6 +53,7 @@ const svgAssets = {
   dottedMenu: require('../assets/beta_images/dotted_menu.svg'),
   plus: require('../assets/beta_images/plus.svg'),
   editPen: require('../assets/beta_images/edit_pen.svg'),
+  eye: require('../assets/beta_images/eye.svg'),
   bin: require('../assets/beta_images/bin.svg'),
   document: require('../assets/beta_images/document.svg'),
   addImage: require('../assets/beta_images/add_image.svg'),

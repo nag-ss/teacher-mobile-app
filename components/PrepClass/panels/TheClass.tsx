@@ -27,6 +27,7 @@ import AddDocumentModal, {
 import UploadPdfPanel, {
   type PickedPdf,
 } from '@/components/class-activities/panels/UploadPdfPanel';
+import PdfViewerModal from '@/components/PdfViewerModal';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import { type PrepClassItem } from '@/demoData/prepClassDemoData';
@@ -67,6 +68,8 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
     setAnchorRef,
   } = useAnchorMenu<string>();
   const menuItem = items.find((item) => item.id === menuItemId) ?? null;
+  const isDocument = menuItem?.type === 'document';
+  const [viewingItem, setViewingItem] = useState<PrepClassItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<PrepClassItem | null>(null);
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
   const [addModal, setAddModal] = useState<AddActivityOption | null>(null);
@@ -103,6 +106,11 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
   const openQuizEditor = () => {
     closeItemMenu();
     navigation.navigate('quiz-view', { quizId: menuItem?.id, lectureKey });
+  };
+
+  const openPdfViewer = () => {
+    setViewingItem(menuItem);
+    closeItemMenu();
   };
 
   const openDeleteModal = () => {
@@ -142,9 +150,15 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
     });
   };
 
-  // API: upload the PDF at file.uri before adding it.
+  // API: upload the PDF at file.uri before adding it. The viewer reads files on
+  // the tablet, so download the PDF first once `url` is a web link.
   const onPickUploadedPdf = (file: PickedPdf) => {
-    addItem({ type: 'document', title: file.name, meta: 'Uploaded · PDF' });
+    addItem({
+      type: 'document',
+      title: file.name,
+      meta: 'Uploaded · PDF',
+      url: file.uri,
+    });
   };
 
   // API: request the document and wait until it's ready, instead of the timer.
@@ -258,12 +272,21 @@ const TheClass = ({ classId, chapterNumber, lectureNumber }: PrepLecture) => {
       <RowActionsMenu
         visible={menuOpen}
         position={menuPos}
-        canEdit={menuItem?.type === 'quiz'}
+        primaryAction={isDocument ? 'view' : 'edit'}
+        canUsePrimary={isDocument ? !!menuItem?.url : menuItem?.type === 'quiz'}
         canDelete={menuItem?.type !== 'lesson'}
         onClose={closeItemMenu}
-        onEdit={openQuizEditor}
+        onPrimary={isDocument ? openPdfViewer : openQuizEditor}
         onDelete={openDeleteModal}
       />
+
+      {viewingItem?.url ? (
+        <PdfViewerModal
+          title={viewingItem.title}
+          uri={viewingItem.url}
+          onClose={() => setViewingItem(null)}
+        />
+      ) : null}
 
       <DeleteLectureModal
         visible={deletingItem != null}

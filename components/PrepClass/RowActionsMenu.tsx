@@ -9,21 +9,29 @@ export const ROW_MENU_HEIGHT = 114;
 type Props = {
   visible: boolean;
   position: MenuPos;
-  canEdit: boolean;
+  /** First option: documents are viewed, everything else is edited. */
+  primaryAction: 'edit' | 'view';
+  canUsePrimary: boolean;
   canDelete: boolean;
   onClose: () => void;
-  onEdit: () => void;
+  onPrimary: () => void;
   onDelete: () => void;
 };
 
-/** Edit / Delete menu for a Prep Class row. Matches the lecture menu in Plan. */
+const PRIMARY_UI = {
+  edit: { label: 'Edit', icon: 'editPen' },
+  view: { label: 'View', icon: 'eye' },
+} as const;
+
+/** Edit (or View) / Delete menu for a Prep Class row. Matches the lecture menu in Plan. */
 const RowActionsMenu = ({
   visible,
   position,
-  canEdit,
+  primaryAction,
+  canUsePrimary,
   canDelete,
   onClose,
-  onEdit,
+  onPrimary,
   onDelete,
 }: Props) => (
   <Modal
@@ -36,16 +44,18 @@ const RowActionsMenu = ({
     <View style={[styles.menu, position]}>
       <Pressable
         style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
-        disabled={!canEdit}
-        onPress={onEdit}
+        disabled={!canUsePrimary}
+        onPress={onPrimary}
       >
         <SvgLoader
-          svgFilePath="editPen"
+          svgFilePath={PRIMARY_UI[primaryAction].icon}
           width={20}
           height={20}
-          color={canEdit ? undefined : '#B5B2AA'}
+          color={canUsePrimary ? undefined : '#B5B2AA'}
         />
-        <Text style={[styles.text, !canEdit && styles.textDisabled]}>Edit</Text>
+        <Text style={[styles.text, !canUsePrimary && styles.textDisabled]}>
+          {PRIMARY_UI[primaryAction].label}
+        </Text>
       </Pressable>
       <Pressable
         style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
