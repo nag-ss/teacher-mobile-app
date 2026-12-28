@@ -1,0 +1,102 @@
+import React from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import SvgLoader from '@/utils/SvgLoader';
+import { type MenuPos } from '@/components/staffroom/hooks/useAnchorMenu';
+
+export const ROW_MENU_WIDTH = 256;
+export const ROW_MENU_HEIGHT = 114;
+
+type Props = {
+  visible: boolean;
+  position: MenuPos;
+  canEdit: boolean;
+  onClose: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+};
+
+/** Edit / Delete menu for a Prep Class row. Matches the lecture menu in Plan. */
+const RowActionsMenu = ({
+  visible,
+  position,
+  canEdit,
+  onClose,
+  onEdit,
+  onDelete,
+}: Props) => (
+  <Modal
+    transparent
+    visible={visible}
+    animationType="none"
+    onRequestClose={onClose}
+  >
+    <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+    <View style={[styles.menu, position]}>
+      <Pressable
+        style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+        disabled={!canEdit}
+        onPress={onEdit}
+      >
+        <SvgLoader
+          svgFilePath="editPen"
+          width={20}
+          height={20}
+          color={canEdit ? undefined : '#B5B2AA'}
+        />
+        <Text style={[styles.text, !canEdit && styles.textDisabled]}>Edit</Text>
+      </Pressable>
+      <Pressable
+        style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+        onPress={onDelete}
+      >
+        <SvgLoader svgFilePath="bin" width={20} height={20} />
+        <Text style={[styles.text, styles.textDanger]}>Delete</Text>
+      </Pressable>
+    </View>
+  </Modal>
+);
+
+const styles = StyleSheet.create({
+  menu: {
+    position: 'absolute',
+    width: ROW_MENU_WIDTH,
+    height: ROW_MENU_HEIGHT,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    justifyContent: 'center',
+    gap: 4,
+    shadowColor: '#1F1E1C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  item: {
+    height: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  itemPressed: {
+    backgroundColor: '#F6F5F1',
+  },
+  text: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
+  textDanger: {
+    color: '#9E2F25',
+  },
+  textDisabled: {
+    color: '#B5B2AA',
+  },
+});
+
+export default RowActionsMenu;

@@ -2,6 +2,12 @@ import React, { useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import SvgLoader from '@/utils/SvgLoader';
+import RowActionsMenu, {
+  ROW_MENU_HEIGHT,
+  ROW_MENU_WIDTH,
+} from '@/components/PrepClass/RowActionsMenu';
+import { useAnchorMenu } from '@/components/staffroom/hooks/useAnchorMenu';
+import DeleteLectureModal from '@/components/staffroom/Modals/DeleteLectureModal';
 import AddActivityPopup, {
   type AddActivityAnchor,
   type AddActivityOption,
@@ -23,16 +29,44 @@ import {
   PREP_CLASS_ADD_ROW,
   PREP_CLASS_HEADER,
   PREP_CLASS_ROWS,
+  type PrepClassRowDemo,
+  type PrepClassRowIcon,
 } from '@/demoData/prepClassDemoData';
+
+const TOPIC = 'Splitting · signs';
+
+const ROW_KIND: Record<PrepClassRowIcon, string> = {
+  lesson: 'Lesson',
+  questionMark: 'Quiz',
+  notebook: 'Notebook Check',
+  sheet: 'Document',
+};
+
+const documentRow = (title: string, meta: string): PrepClassRowDemo => ({
+  title,
+  meta,
+  icon: 'sheet',
+  tone: 'outline',
+  height: 74,
+});
 
 const TheClass = () => {
   const navigation = useNavigation<any>();
+  const panelRef = useRef<View>(null);
   const addRowRef = useRef<View>(null);
   const [rows, setRows] = useState(PREP_CLASS_ROWS);
+  const {
+    activeKey: menuRowIndex,
+    menuPos,
+    isOpen: menuOpen,
+    open: openRowMenu,
+    close: closeRowMenu,
+    setAnchorRef,
+  } = useAnchorMenu<number>();
+  const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
+  const deletingRow = deletingIndex != null ? rows[deletingIndex] : undefined;
   const [addAnchor, setAddAnchor] = useState<AddActivityAnchor | null>(null);
-  const [showAddQuizModal, setShowAddQuizModal] = useState(false);
-  const [showNotebookModal, setShowNotebookModal] = useState(false);
-  const [showDocumentModal, setShowDocumentModal] = useState(false);
+  const [addModal, setAddModal] = useState<AddActivityOption | null>(null);
   const [showUploadPanel, setShowUploadPanel] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
 
@@ -42,83 +76,84 @@ const TheClass = () => {
     });
   };
 
+  // Let the popup close before the next modal opens.
   const onSelectActivity = (option: AddActivityOption) => {
-    if (option === 'quiz') {
-      setTimeout(() => setShowAddQuizModal(true), 100);
-      return;
+    setTimeout(() => setAddModal(option), 100);
+  };
+
+  const closeAddModal = () => setAddModal(null);
+
+  const addRow = (
+    row: PrepClassRowDemo,
+    message = `${row.title} added to the class.`,
+  ) => {
+    setRows((prev) => [...prev, row]);
+    showToast(message);
+  };
+
+  // Only quizzes can be edited for now.
+  const canEditRow =
+    menuRowIndex != null && rows[menuRowIndex]?.icon === 'questionMark';
+
+  const openQuizEditor = () => {
+    closeRowMenu();
+    navigation.navigate('quiz-view');
+  };
+
+  const openDeleteModal = () => {
+    setDeletingIndex(menuRowIndex);
+    closeRowMenu();
+  };
+
+  const confirmDeleteRow = () => {
+    if (deletingRow) {
+      setRows((prev) => prev.filter((_row, i) => i !== deletingIndex));
+      showToast(`${deletingRow.title} deleted from the class.`);
     }
-    if (option === 'notebook') {
-      setTimeout(() => setShowNotebookModal(true), 100);
-      return;
-    }
-    if (option === 'document') {
-      setTimeout(() => setShowDocumentModal(true), 100);
-    }
+    setDeletingIndex(null);
   };
 
   const onCreateQuiz = (settings: NewQuizSettings) => {
-    const quizCount = rows.filter((row) => row.icon === 'questionMark').length;
-    const quizNumber = quizCount + 1;
-    const title = quizCount === 0 ? 'Quiz' : `Quiz ${quizNumber}`;
-    setRows((prev) => [
-      ...prev,
-      {
-        title,
-        meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min`,
-        icon: 'questionMark' as const,
-        tone: 'dark' as const,
-      },
-    ]);
-    showToast(`${title} sent to 46 students.`);
+    const quizTitle = (n: number) => (n === 1 ? 'Quiz' : `Quiz ${n}`);
+    let quizNumber =
+      rows.filter((row) => row.icon === 'questionMark').length + 1;
+    // Deleting a quiz leaves a gap, so skip any number still in use.
+    while (rows.some((row) => row.title === quizTitle(quizNumber))) {
+      quizNumber += 1;
+    }
+    addRow({
+      title: quizTitle(quizNumber),
+      meta: `${settings.objective} objective, ${settings.subjective} subjective · ${settings.difficulty} · ${settings.timeMin} min`,
+      icon: 'questionMark',
+      tone: 'dark',
+    });
   };
 
   const onCreateNotebook = (settings: NewNotebookCheckSettings) => {
-    const title = settings.title || 'Notebook Check';
-    setRows((prev) => [
-      ...prev,
-      {
-        title,
-        meta: settings.instruction || 'Notebook Check',
-        icon: 'notebook' as const,
-      },
-    ]);
-    showToast(`${title} sent to 46 students.`);
+    addRow({
+      title: settings.title || 'Notebook Check',
+      meta: settings.instruction || 'Notebook Check',
+      icon: 'notebook',
+    });
   };
 
   const onPickUploadedPdf = (fileName: string) => {
-    setRows((prev) => [
-      ...prev,
-      {
-        title: fileName,
-        meta: 'Uploaded · 1 page',
-        icon: 'sheet' as const,
-        tone: 'outline' as const,
-        height: 74,
-      },
-    ]);
-    showToast('Document uploaded. Send it when you’re ready.');
+    addRow(documentRow(fileName, 'Uploaded · 1 page'));
   };
 
   const onGenerateDocument = (settings: GenerateDocumentSettings) => {
     const label = DOCUMENT_KIND_LABELS[settings.kind];
-    showToast('SuperSlate is writing it. Keep teaching.', 4000);
+    showToast('SuperSlate is writing it. This takes a moment.', 4000);
     setTimeout(() => {
-      setRows((prev) => [
-        ...prev,
-        {
-          title: `${label}.pdf`,
-          meta: `Generated · ${label} · 1 page`,
-          icon: 'sheet' as const,
-          tone: 'outline' as const,
-          height: 74,
-        },
-      ]);
-      showToast(`${label} is ready. Check it, or send it as it is.`);
+      addRow(
+        documentRow(`${label}.pdf`, `Generated · ${label} · 1 page`),
+        `${label} is ready and added to the class.`,
+      );
     }, 4000);
   };
 
   return (
-    <View style={styles.panel}>
+    <View ref={panelRef} collapsable={false} style={styles.panel}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{PREP_CLASS_HEADER.title}</Text>
         <Text style={styles.headerMeta}>
@@ -137,16 +172,13 @@ const TheClass = () => {
         {rows.map((row, index) => {
           const tone = row.tone ?? 'light';
           return (
-            <Pressable
+            <View
               key={`${row.title}-${index}`}
-              style={({ pressed }) => [
+              style={[
                 styles.card,
                 { height: row.height ?? 90 },
-                pressed && styles.cardPressed,
+                menuRowIndex === index && styles.cardSelected,
               ]}
-              onPress={() => {
-                if (row.icon === 'questionMark') navigation.navigate('quiz-view');
-              }}
             >
               <View
                 style={[
@@ -181,15 +213,30 @@ const TheClass = () => {
                 ) : null}
               </View>
 
-              <View style={styles.menuButton}>
-                <SvgLoader
-                  svgFilePath="dottedMenu"
-                  width={20}
-                  height={20}
-                  color="#1F1E1C"
-                />
+              <View
+                ref={(node) => setAnchorRef(index, node)}
+                style={styles.menuWrap}
+                collapsable={false}
+              >
+                <Pressable
+                  style={styles.menuButton}
+                  hitSlop={8}
+                  onPress={() =>
+                    openRowMenu(index, ROW_MENU_WIDTH, {
+                      menuHeight: ROW_MENU_HEIGHT,
+                      whiteBox: panelRef.current,
+                    })
+                  }
+                >
+                  <SvgLoader
+                    svgFilePath="dottedMenu"
+                    width={20}
+                    height={20}
+                    color="#1F1E1C"
+                  />
+                </Pressable>
               </View>
-            </Pressable>
+            </View>
           );
         })}
       </ScrollView>
@@ -199,6 +246,24 @@ const TheClass = () => {
         <Text style={styles.addHint}>{PREP_CLASS_ADD_ROW.hint}</Text>
       </Pressable>
 
+      <RowActionsMenu
+        visible={menuOpen}
+        position={menuPos}
+        canEdit={canEditRow}
+        onClose={closeRowMenu}
+        onEdit={openQuizEditor}
+        onDelete={openDeleteModal}
+      />
+
+      <DeleteLectureModal
+        visible={deletingRow != null}
+        lectureTitle={deletingRow?.title ?? ''}
+        subtitle={deletingRow ? `${ROW_KIND[deletingRow.icon]} · ${TOPIC}` : ''}
+        message="It’s removed from this class. This can’t be undone."
+        onClose={() => setDeletingIndex(null)}
+        onConfirm={confirmDeleteRow}
+      />
+
       <AddActivityPopup
         show={addAnchor != null}
         anchor={addAnchor}
@@ -207,22 +272,22 @@ const TheClass = () => {
       />
 
       <AddQuizModal
-        show={showAddQuizModal}
-        onCancel={() => setShowAddQuizModal(false)}
+        show={addModal === 'quiz'}
+        onCancel={closeAddModal}
         onCreate={onCreateQuiz}
       />
 
       <AddNotebookCheckModal
-        show={showNotebookModal}
-        subtitle="Splitting · signs"
-        onCancel={() => setShowNotebookModal(false)}
+        show={addModal === 'notebook'}
+        subtitle={TOPIC}
+        onCancel={closeAddModal}
         onCreate={onCreateNotebook}
       />
 
       <AddDocumentModal
-        show={showDocumentModal}
-        subtitle="Splitting · signs"
-        onCancel={() => setShowDocumentModal(false)}
+        show={addModal === 'document'}
+        subtitle={TOPIC}
+        onCancel={closeAddModal}
         onUpload={() => setShowUploadPanel(true)}
         onGenerate={onGenerateDocument}
       />
@@ -276,6 +341,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
   },
   list: {
+    flexGrow: 0,
     maxHeight: 378,
   },
   listContent: {
@@ -290,11 +356,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  cardPressed: {
+  cardSelected: {
     backgroundColor: '#F6F5F1',
   },
   dashedBox: {
     height: 48,
+    marginTop: 6,
     borderWidth: 1,
     borderColor: '#D9D7D0',
     borderStyle: 'dashed',
@@ -333,6 +400,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 1,
     borderColor: '#D9D7D0',
+  },
+  menuWrap: {
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   menuButton: {
     width: 32,
