@@ -22,7 +22,9 @@ import AddDocumentModal, {
   DOCUMENT_KIND_LABELS,
   type GenerateDocumentSettings,
 } from '@/components/class-activities/modals/AddDocumentModal';
-import UploadPdfPanel from '@/components/class-activities/panels/UploadPdfPanel';
+import UploadPdfPanel, {
+  type PickedPdf,
+} from '@/components/class-activities/panels/UploadPdfPanel';
 import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import { PREP_CLASS_DATA, type PrepClassItem } from '@/demoData/prepClassDemoData';
@@ -122,8 +124,9 @@ const TheClass = () => {
     });
   };
 
-  const onPickUploadedPdf = (fileName: string) => {
-    addItem({ type: 'document', title: fileName, meta: 'Uploaded · 1 page' });
+  // API: upload the PDF at file.uri before adding it.
+  const onPickUploadedPdf = (file: PickedPdf) => {
+    addItem({ type: 'document', title: file.name, meta: 'Uploaded · PDF' });
   };
 
   // API: request the document and wait until it's ready, instead of the timer.

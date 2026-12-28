@@ -5,20 +5,11 @@ import { modalTokens } from '@/components/class-activities/ui/modalTokens';
 type ModalFooterProps = {
   children: ReactNode;
   style?: ViewStyle;
-  dividerInset?: number;
-  noDivider?: boolean;
 };
 
-const ModalFooter = ({
-  children,
-  style,
-  dividerInset = 0,
-  noDivider,
-}: ModalFooterProps) => (
+const ModalFooter = ({ children, style }: ModalFooterProps) => (
   <View>
-    {noDivider ? null : (
-      <View style={[styles.divider, { marginHorizontal: dividerInset }]} />
-    )}
+    <View style={styles.divider} />
     <View style={[styles.footer, style]}>{children}</View>
   </View>
 );

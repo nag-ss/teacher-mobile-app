@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Modal } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import Animated, {
   Easing,
   runOnJS,
@@ -13,6 +14,7 @@ import { SvgXml } from 'react-native-svg';
 const PANEL_WIDTH = 500;
 const OPEN_MS = 280;
 const CLOSE_MS = 240;
+const MAX_RECENT = 5;
 
 const UPLOAD_ARROW_XML = `
 <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -20,24 +22,31 @@ const UPLOAD_ARROW_XML = `
 </svg>
 `;
 
-const RECENT = [
-  { name: 'Sign rules chart.pdf', meta: 'Downloads · 120 KB' },
-  { name: 'Factorisation practice.pdf', meta: 'Documents · 340 KB' },
-] as const;
-
 const ease = (ms: number, easing = Easing.out(Easing.cubic)) => ({
   duration: ms,
   easing,
 });
 
+/** The chosen file: `uri` is its path on the tablet, `size` is in bytes. */
+export type PickedPdf = DocumentPicker.DocumentPickerAsset;
+
+const formatSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
 type UploadPdfPanelProps = {
   visible: boolean;
   onClose: () => void;
-  onSelect?: (fileName: string) => void;
+  onSelect?: (file: PickedPdf) => void;
 };
 
 const UploadPdfPanel = ({ visible, onClose, onSelect }: UploadPdfPanelProps) => {
   const [active, setActive] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // API: load the teacher's recent uploads. For now, PDFs picked on this screen.
+  const [recent, setRecent] = useState<PickedPdf[]>([]);
+  const picking = useRef(false);
   const translateX = useSharedValue(PANEL_WIDTH);
 
   const finishClose = useCallback(() => {
@@ -57,6 +66,7 @@ const UploadPdfPanel = ({ visible, onClose, onSelect }: UploadPdfPanelProps) => 
 
   useLayoutEffect(() => {
     if (visible) {
+      setFailed(false);
       setActive(true);
       translateX.value = withTiming(0, ease(OPEN_MS));
       return;
@@ -75,16 +85,40 @@ const UploadPdfPanel = ({ visible, onClose, onSelect }: UploadPdfPanelProps) => 
     opacity: 1 - Math.min(1, translateX.value / PANEL_WIDTH),
   }));
 
-  const pick = (fileName: string) => {
-    onSelect?.(fileName);
+  const selectPdf = (file: PickedPdf) => {
+    setRecent((prev) =>
+      [file, ...prev.filter((item) => item.name !== file.name)].slice(
+        0,
+        MAX_RECENT,
+      ),
+    );
+    onSelect?.(file);
     animateClose();
+  };
+
+  const choosePdf = async () => {
+    // A second tap while the file screen is opening would throw.
+    if (picking.current) return;
+    picking.current = true;
+    setFailed(false);
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'application/pdf',
+      });
+      if (result.canceled) return;
+      selectPdf(result.assets[0]);
+    } catch {
+      setFailed(true);
+    } finally {
+      picking.current = false;
+    }
   };
 
   if (!active && !visible) return null;
 
   return (
     <Modal
-      visible={active || visible}
+      visible
       transparent
       animationType="none"
       statusBarTranslucent
@@ -112,21 +146,24 @@ const UploadPdfPanel = ({ visible, onClose, onSelect }: UploadPdfPanelProps) => 
           </View>
 
           <View style={styles.body}>
-            <Pressable
-              style={styles.dropZone}
-              onPress={() => pick('Uploaded document.pdf')}
-            >
+            <Pressable style={styles.dropZone} onPress={choosePdf}>
               <SvgXml xml={UPLOAD_ARROW_XML} width={24} height={24} />
               <Text style={styles.dropTitle}>Choose a PDF from this tablet</Text>
-              <Text style={styles.dropHint}>You’ll see it before it’s sent</Text>
+              <Text style={styles.smallText}>
+                {failed
+                  ? 'Couldn’t open that file. Please try again.'
+                  : 'You’ll see it before it’s sent'}
+              </Text>
             </Pressable>
 
-            <Text style={styles.recentLabel}>RECENT</Text>
-            {RECENT.map((file, index) => (
+            {recent.length > 0 ? (
+              <Text style={styles.recentLabel}>RECENT</Text>
+            ) : null}
+            {recent.map((file, index) => (
               <Pressable
                 key={file.name}
                 style={[styles.row, index > 0 && styles.rowBorder]}
-                onPress={() => pick(file.name)}
+                onPress={() => selectPdf(file)}
               >
                 <SvgLoader
                   svgFilePath="sheet"
@@ -137,7 +174,9 @@ const UploadPdfPanel = ({ visible, onClose, onSelect }: UploadPdfPanelProps) => 
                 <Text style={styles.fileName} numberOfLines={1}>
                   {file.name}
                 </Text>
-                <Text style={styles.fileMeta}>{file.meta}</Text>
+                {file.size ? (
+                  <Text style={styles.smallText}>{formatSize(file.size)}</Text>
+                ) : null}
               </Pressable>
             ))}
           </View>
@@ -212,7 +251,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginBottom: 28,
   },
   dropTitle: {
     fontSize: 14,
@@ -221,7 +259,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
-  dropHint: {
+  smallText: {
     fontSize: 12,
     lineHeight: 16,
     color: '#6F6C66',
@@ -235,6 +273,7 @@ const styles = StyleSheet.create({
     color: '#8A8880',
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
+    marginTop: 28,
     marginBottom: 8,
   },
   row: {
@@ -253,14 +292,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: '#1F1E1C',
-    fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
-  },
-  fileMeta: {
-    flexShrink: 0,
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#6F6C66',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
