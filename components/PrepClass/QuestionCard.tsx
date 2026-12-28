@@ -9,6 +9,7 @@ import {
   QUIZ_VIEW_QUESTIONS,
   QuizViewQuestionDemo,
   isQuizQuestionEdited,
+  isSubjectiveQuestion,
 } from '@/demoData/quizViewDemoData';
 
 const MathText = ({ content }: { content: string }) => (
@@ -52,7 +53,11 @@ type QuestionCardProps = {
   onDelete?: () => void;
   onQuestionSaved?: (questionNumber: number) => void;
   onQuestionDeleted?: (questionNumber: number) => void;
-  onAnswerSaved?: (answerNumber: number, becameRightAnswer: boolean) => void;
+  /** `answerNumber` is undefined for subjective questions, which have one answer. */
+  onAnswerSaved?: (
+    answerNumber: number | undefined,
+    becameRightAnswer: boolean,
+  ) => void;
   onRightAnswerChanged?: (answerNumber: number) => void;
 };
 
@@ -84,6 +89,8 @@ const QuestionCard = ({
     : -1;
   const editAnswer = editAnswerIndex >= 0 ? options[editAnswerIndex] : null;
   const { typeLabel, marks, explanation } = data;
+  const isSubjective = isSubjectiveQuestion(data);
+  const editAnswerNumber = isSubjective ? undefined : editAnswerIndex + 1;
 
   useEffect(() => {
     setCorrectId(data.correctId);
@@ -163,60 +170,76 @@ const QuestionCard = ({
         <Text style={styles.addImageText}>Add an image</Text>
       </Pressable>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>
-          Answers · tap one to edit · the dark one is right
-        </Text>
-        <View style={styles.optionsGrid}>
-          {options.map((option, optionIndex) => {
-            const selected = option.id === correctId;
-            return (
-              <View key={option.id} style={styles.optionRow}>
-                <Pressable
-                  style={[styles.radio, selected && styles.radioOn]}
-                  onPress={() => {
-                    if (option.id === correctId) return;
-                    setCorrectId(option.id);
-                    commit(question, options, option.id);
-                    onRightAnswerChanged?.(optionIndex + 1);
-                  }}
-                  hitSlop={8}
-                >
-                  {selected ? (
-                    <SvgLoader
-                      svgFilePath="liveCorrect"
-                      width={10}
-                      height={8}
-                      color="#FFFFFF"
-                    />
-                  ) : null}
-                </Pressable>
-                <View
-                  style={[styles.optionCard, selected && styles.optionCardOn]}
-                >
-                  <MathText content={option.text} />
-                  <View style={[styles.editIcon, selected && styles.rightAnswerRow]}>
+      {isSubjective ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Answer · tap to write or type</Text>
+          <View style={[styles.fieldBox, styles.answerBox]}>
+            <MathText content={options[0]?.text ?? ''} />
+            <Pressable
+              style={styles.editIconTop}
+              onPress={() => setEditAnswerId(options[0]?.id ?? null)}
+              hitSlop={12}
+            >
+              <EditPen />
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>
+            Answers · tap one to edit · the dark one is right
+          </Text>
+          <View style={styles.optionsGrid}>
+            {options.map((option, optionIndex) => {
+              const selected = option.id === correctId;
+              return (
+                <View key={option.id} style={styles.optionRow}>
+                  <Pressable
+                    style={[styles.radio, selected && styles.radioOn]}
+                    onPress={() => {
+                      if (option.id === correctId) return;
+                      setCorrectId(option.id);
+                      commit(question, options, option.id);
+                      onRightAnswerChanged?.(optionIndex + 1);
+                    }}
+                    hitSlop={8}
+                  >
                     {selected ? (
-                      <View style={styles.rightAnswerPill}>
-                        <Text style={styles.rightAnswerText}>Right answer</Text>
-                      </View>
+                      <SvgLoader
+                        svgFilePath="liveCorrect"
+                        width={10}
+                        height={8}
+                        color="#FFFFFF"
+                      />
                     ) : null}
-                    <Pressable
-                      onPress={() => setEditAnswerId(option.id)}
-                      hitSlop={12}
-                    >
-                      <EditPen size={12} />
-                    </Pressable>
+                  </Pressable>
+                  <View
+                    style={[styles.optionCard, selected && styles.optionCardOn]}
+                  >
+                    <MathText content={option.text} />
+                    <View style={[styles.editIcon, selected && styles.rightAnswerRow]}>
+                      {selected ? (
+                        <View style={styles.rightAnswerPill}>
+                          <Text style={styles.rightAnswerText}>Right answer</Text>
+                        </View>
+                      ) : null}
+                      <Pressable
+                        onPress={() => setEditAnswerId(option.id)}
+                        hitSlop={12}
+                      >
+                        <EditPen size={12} />
+                      </Pressable>
+                    </View>
                   </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
+          <Text style={styles.answersHint}>
+            Tap a circle to choose the right answer · tap an answer to edit it
+          </Text>
         </View>
-        <Text style={styles.answersHint}>
-          Tap a circle to choose the right answer · tap an answer to edit it
-        </Text>
-      </View>
+      )}
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>
@@ -245,14 +268,13 @@ const QuestionCard = ({
       <EditAnswerModal
         show={editAnswer != null}
         answer={editAnswer?.text ?? ''}
-        answerNumber={editAnswerIndex + 1}
+        answerNumber={editAnswerNumber}
         question={question}
         questionNumber={questionNumber}
         isRightAnswer={editAnswer?.id === correctId}
         onCancel={() => setEditAnswerId(null)}
         onSave={(next, markAsRight) => {
           if (!editAnswer) return;
-          const answerNumber = editAnswerIndex + 1;
           const becameRightAnswer =
             markAsRight && editAnswer.id !== correctId;
           const nextOptions = options.map((o) =>
@@ -263,7 +285,7 @@ const QuestionCard = ({
           setCorrectId(nextCorrectId);
           commit(question, nextOptions, nextCorrectId);
           setEditAnswerId(null);
-          onAnswerSaved?.(answerNumber, becameRightAnswer);
+          onAnswerSaved?.(editAnswerNumber, becameRightAnswer);
         }}
       />
       <DeleteQuestionModal
@@ -408,6 +430,12 @@ const styles = StyleSheet.create({
   questionBox: {
     minHeight: 89,
     paddingVertical: 16,
+  },
+  // Same height as the 4 answer boxes together: 2 rows of 53 and a gap of 12.
+  answerBox: {
+    minHeight: 118,
+    paddingVertical: 16,
+    justifyContent: 'flex-start',
   },
   explanationBox: {
     minHeight: 52,

@@ -4,7 +4,7 @@ import { closeNotifications } from '@/utils/notificationEvents';
 import React, { useState } from 'react';
 import { View, StyleSheet, SafeAreaView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
+import { createStackNavigator } from '@react-navigation/stack';
 import Sidebar from './Sidebar';
 import Home from '../home';
 import Classes from '../staffroom';
@@ -44,6 +44,9 @@ export default function App() {
             <Stack.Navigator
               screenOptions={{
                 headerShown: false,
+                // With animation on, the previous screen can stop taking taps after
+                // going back (bug in @react-navigation/stack, fixed in 7.10.19).
+                animation: 'none',
                 cardStyle: { backgroundColor: '#E4E2DC' },
               }}
               screenListeners={{
@@ -61,13 +64,7 @@ export default function App() {
               <Stack.Screen name="Analytics" component={Analytics} />
               <Stack.Screen name="Profile" component={Profile} />
               <Stack.Screen name="Logout" component={Logout} />
-              <Stack.Screen
-                name="Feedback"
-                component={Feedback}
-                options={{
-                  cardStyleInterpolator: CardStyleInterpolators.forFadeFromCenter,
-                }}
-              />
+              <Stack.Screen name="Feedback" component={Feedback} />
               <Stack.Screen name="live-monitoring" component={LiveMonitoring} />
               <Stack.Screen name="prep-class" component={PrepClass} />
               <Stack.Screen name="quiz-view" component={QuizView} />

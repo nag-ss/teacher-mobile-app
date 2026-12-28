@@ -16,13 +16,14 @@ import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
 import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
-import { mathjaxToPlain, plainToMathjax } from '@/components/PrepClass/mathText';
+import { plainToMathjax } from '@/components/PrepClass/mathText';
 
 const eraserIcon = require('../../assets/beta_images/eraser.png');
 
 type EditAnswerModalProps = {
   show: boolean;
   answer: string;
+  /** Leave out for subjective questions, which have one answer. */
   answerNumber?: number;
   question: string;
   questionNumber?: number;
@@ -69,7 +70,7 @@ const MathText = ({
 const EditAnswerModal = ({
   show,
   answer,
-  answerNumber = 1,
+  answerNumber,
   question,
   questionNumber = 1,
   isRightAnswer = false,
@@ -85,14 +86,13 @@ const EditAnswerModal = ({
   const [markAsRight, setMarkAsRight] = useState(isRightAnswer);
   const canvasRef = useRef<SkiaWriteCanvasRef>(null);
 
-  const savedText = mathjaxToPlain(answer);
-  const isTyped = draft.trim() !== savedText.trim();
+  const isTyped = draft.trim() !== '';
   const hasChanges = hasInk || isTyped || markAsRight !== isRightAnswer;
 
   useEffect(() => {
     if (!show) return;
     setMode('write');
-    setDraft(savedText);
+    setDraft('');
     setWriteTool('pen');
     setHasInk(false);
     setCanUndo(false);
@@ -147,7 +147,9 @@ const EditAnswerModal = ({
           <View style={styles.content}>
             <View style={styles.header}>
               <View style={styles.headerText}>
-                <Text style={styles.title}>Edit answer {answerNumber}</Text>
+                <Text style={styles.title}>
+                  {answerNumber ? `Edit answer ${answerNumber}` : 'Edit answer'}
+                </Text>
                 <View style={styles.subtitleRow}>
                   <Text style={styles.subtitle}>Question {questionNumber} · </Text>
                   <MathText content={question} size={12} color="#6F6C66" />
@@ -163,29 +165,35 @@ const EditAnswerModal = ({
               </Pressable>
             </View>
 
-            <Pressable
-              style={styles.markRow}
-              onPress={() => setMarkAsRight((v) => !v)}
-            >
-              <View style={[styles.checkbox, markAsRight && styles.checkboxOn]}>
-                {markAsRight ? (
-                  <SvgLoader
-                    svgFilePath="liveCorrect"
-                    width={10}
-                    height={8}
-                    color="#FFFFFF"
-                  />
-                ) : null}
-              </View>
-              <View style={styles.markTextCol}>
-                <Text style={styles.markTitle}>Mark as the right answer</Text>
-                <Text style={styles.markHint}>Only one answer can be right</Text>
-              </View>
-            </Pressable>
+            {answerNumber ? (
+              <Pressable
+                style={styles.markRow}
+                onPress={() => setMarkAsRight((v) => !v)}
+              >
+                <View
+                  style={[styles.checkbox, markAsRight && styles.checkboxOn]}
+                >
+                  {markAsRight ? (
+                    <SvgLoader
+                      svgFilePath="liveCorrect"
+                      width={10}
+                      height={8}
+                      color="#FFFFFF"
+                    />
+                  ) : null}
+                </View>
+                <View style={styles.markTextCol}>
+                  <Text style={styles.markTitle}>Mark as the right answer</Text>
+                  <Text style={styles.markHint}>
+                    Only one answer can be right
+                  </Text>
+                </View>
+              </Pressable>
+            ) : null}
 
             <View style={styles.preview}>
               <Text style={styles.previewTag}>
-                Q{questionNumber} · ANSWER {answerNumber}
+                Q{questionNumber} · ANSWER{answerNumber ? ` ${answerNumber}` : ''}
               </Text>
               <MathText content={answer} />
             </View>
@@ -451,7 +459,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   preview: {
-    height: 84,
+    minHeight: 84,
     borderRadius: 16,
     backgroundColor: '#F6F5F1',
     paddingHorizontal: 16,

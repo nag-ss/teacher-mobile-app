@@ -15,7 +15,7 @@ const DiscardWrittenModal = ({
   show,
   kind = 'question',
   questionNumber = 1,
-  answerNumber = 1,
+  answerNumber,
   onKeepEditing,
   onDiscard,
 }: DiscardWrittenModalProps) => (
@@ -36,7 +36,7 @@ const DiscardWrittenModal = ({
               </Text>
               <Text style={styles.subtitle} numberOfLines={1}>
                 {kind === 'answer'
-                  ? `Question ${questionNumber} · Answer ${answerNumber}`
+                  ? `Question ${questionNumber} · Answer${answerNumber ? ` ${answerNumber}` : ''}`
                   : `Question ${questionNumber}`}
               </Text>
             </View>

@@ -10,7 +10,6 @@ import {
   type QuizViewMetaDemo,
   type QuizViewQuestionDemo,
   isSubjectiveQuestion,
-  makeBlankQuestion,
 } from '@/demoData/quizViewDemoData';
 
 const cloneQuestions = (
@@ -109,27 +108,6 @@ const quizViewSlice = createSlice({
       };
       syncNavAndHeader(state);
     },
-    addQuestion: (
-      state,
-      action: PayloadAction<{ typeLabel?: 'Objective' | 'Subjective' }>,
-    ) => {
-      const typeLabel = action.payload?.typeLabel ?? 'Subjective';
-      const blank = makeBlankQuestion(typeLabel);
-      state.questions.push({
-        ...blank,
-        options: blank.options.map((o) => ({ ...o })),
-      });
-      state.originalQuestions.push({
-        ...blank,
-        options: blank.options.map((o) => ({ ...o })),
-      });
-      state.selectedIndex = state.questions.length - 1;
-      state.meta.metaText = state.meta.metaText.replace(
-        /(\d+)\s*min/i,
-        (_, n) => `${Number(n) + 1} min`,
-      );
-      syncNavAndHeader(state);
-    },
     deleteQuestion: (state, action: PayloadAction<{ index: number }>) => {
       const { index } = action.payload;
       if (index < 0 || index >= state.questions.length) return;
@@ -161,7 +139,6 @@ export const {
   updateQuizSettings,
   setSelectedQuestionIndex,
   updateQuestion,
-  addQuestion,
   deleteQuestion,
 } = quizViewSlice.actions;
 

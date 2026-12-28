@@ -10,7 +10,6 @@ import Toast from '@/components/Toast/Toast';
 import { useToastMessage } from '@/components/Toast/useToastMessage';
 import { updatePrepItem } from '@/store/prepClassSlice';
 import {
-  addQuestion,
   deleteQuestion,
   selectOriginalQuestion,
   selectQuizView,
@@ -28,6 +27,7 @@ const QuizView = () => {
   const { quizId, lectureKey } = useRoute<any>().params ?? {};
   const dispatch = useDispatch();
   const [showSettings, setShowSettings] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const { toastMessage, showToast } = useToastMessage();
   // API: load the quiz with quizId, then dispatch setQuizView.
   const {
@@ -64,6 +64,9 @@ const QuizView = () => {
       }),
     );
   }, [dispatch, lectureKey, quizId, quizMeta, minutes]);
+
+  // A new edit needs saving again.
+  useEffect(() => setIsSaved(false), [questions, settings]);
 
   const deleteSubtitle = `${header.title} · Splitting · signs`;
   const deletingSubjective = selectedQuestion
@@ -112,15 +115,26 @@ const QuizView = () => {
         </View>
 
         <View style={styles.rightActions}>
-          {/* API: show "Saved" here once edits reach the server. */}
-          <Pressable style={styles.doneBtn} onPress={() => navigation.goBack()}>
+          {isSaved ? (
+            <View style={styles.savedRow}>
+              <SvgLoader
+                svgFilePath="liveCorrect"
+                width={14}
+                height={11}
+                color="#6F6C66"
+              />
+              <Text style={styles.savedText}>Saved</Text>
+            </View>
+          ) : null}
+          {/* API: save the quiz here, then show "Saved" once it succeeds. */}
+          <Pressable style={styles.doneBtn} onPress={() => setIsSaved(true)}>
             <Text style={styles.doneBtnText}>Done</Text>
           </Pressable>
         </View>
       </View>
 
       <View style={styles.box}>
-        {objectiveItems.map(({ index }, i) => {
+        {[...objectiveItems, ...subjectiveItems].map(({ index }, i) => {
           const selected = selectedIndex === index;
           const edited = isQuizQuestionEdited(
             questions[index],
@@ -128,7 +142,7 @@ const QuizView = () => {
           );
           return (
             <Pressable
-              key={`obj-${index}`}
+              key={index}
               style={[styles.innerBox, selected && styles.innerBoxSelected]}
               onPress={() => dispatch(setSelectedQuestionIndex(index))}
             >
@@ -148,42 +162,6 @@ const QuizView = () => {
             </Pressable>
           );
         })}
-        <View style={styles.divider} />
-        {subjectiveItems.map(({ index }, i) => {
-          const selected = selectedIndex === index;
-          const edited = isQuizQuestionEdited(
-            questions[index],
-            originalQuestions[index],
-          );
-          const n = objectiveItems.length + i + 1;
-          return (
-            <Pressable
-              key={`sub-${index}`}
-              style={[styles.dottedBox, selected && styles.dottedBoxSelected]}
-              onPress={() => dispatch(setSelectedQuestionIndex(index))}
-            >
-              <Text
-                style={[
-                  styles.innerBoxNumber,
-                  selected && styles.innerBoxNumberSelected,
-                ]}
-              >
-                {n}
-              </Text>
-              {edited ? (
-                <View
-                  style={[styles.editDot, selected && styles.editDotSelected]}
-                />
-              ) : null}
-            </Pressable>
-          );
-        })}
-        <Pressable
-          style={styles.dottedBox}
-          onPress={() => dispatch(addQuestion({ typeLabel: 'Subjective' }))}
-        >
-          <SvgLoader svgFilePath="plus" width={16} height={16} color="#4A4844" />
-        </Pressable>
 
         <View style={styles.rightMeta}>
           <Text style={styles.metaText}>{meta.metaText}</Text>
@@ -241,7 +219,7 @@ const QuizView = () => {
                 showToast(
                   becameRightAnswer
                     ? `Answer ${answerNumber} saved · it’s now the right answer.`
-                    : `Answer ${answerNumber} saved.`,
+                    : `Answer${answerNumber ? ` ${answerNumber}` : ''} saved.`,
                 )
               }
               onRightAnswerChanged={(answerNumber) =>
@@ -327,6 +305,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  savedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  savedText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6F6C66',
+    fontFamily: 'Inter_400Regular',
+    includeFontPadding: false,
+  },
   doneBtn: {
     width: 70,
     height: 48,
@@ -381,26 +371,6 @@ const styles = StyleSheet.create({
   },
   editDotSelected: {
     backgroundColor: '#FFFFFF',
-  },
-  divider: {
-    width: 1,
-    height: 40,
-    backgroundColor: '#E8E6E0',
-  },
-  dottedBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#D9D7D0',
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dottedBoxSelected: {
-    backgroundColor: '#1F1E1C',
-    borderColor: '#1F1E1C',
-    borderStyle: 'solid',
   },
   rightMeta: {
     marginLeft: 'auto',

@@ -16,7 +16,7 @@ import SkiaWriteCanvas, {
   SkiaWriteCanvasRef,
 } from '@/components/PrepClass/write/SkiaWriteCanvas';
 import DiscardWrittenModal from '@/components/PrepClass/DiscardWrittenModal';
-import { mathjaxToPlain, plainToMathjax } from '@/components/PrepClass/mathText';
+import { plainToMathjax } from '@/components/PrepClass/mathText';
 import { QUIZ_EDIT_QUESTION_CONTEXT } from '@/demoData/quizViewDemoData';
 
 const eraserIcon = require('../../assets/beta_images/eraser.png');
@@ -70,14 +70,13 @@ const EditQuestionModal = ({
   const [showDiscard, setShowDiscard] = useState(false);
   const canvasRef = useRef<SkiaWriteCanvasRef>(null);
 
-  const savedText = mathjaxToPlain(question);
-  const isTyped = draft.trim() !== savedText.trim();
+  const isTyped = draft.trim() !== '';
   const hasChanges = hasInk || isTyped;
 
   useEffect(() => {
     if (!show) return;
     setMode('write');
-    setDraft(savedText);
+    setDraft('');
     setWriteTool('pen');
     setHasInk(false);
     setCanUndo(false);

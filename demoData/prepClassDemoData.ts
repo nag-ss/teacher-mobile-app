@@ -40,7 +40,7 @@ export const PREP_CLASS_DATA: PrepClassData = {
       id: '2',
       type: 'quiz',
       title: 'Quiz',
-      meta: '2 objective · Moderate · 10 min',
+      meta: '2 objective, 1 subjective · Moderate · 10 min',
       minutes: 10,
       hint: 'Easier than Monday · last quiz averaged 58%',
     },

@@ -1,11 +1,4 @@
-/** Shows stored text without the \( \) maths marks, so it can be edited. */
-export const mathjaxToPlain = (text: string) => {
-  const plain = text.replace(/\\[()]/g, '');
-  // Text with maths commands like \frac only works with its marks.
-  return plain.includes('\\') ? text : plain;
-};
-
-/** Adds the maths marks back to typed text. `original` is the text before editing. */
+/** Adds the \( \) maths marks to typed text. `original` is the text before editing. */
 export const plainToMathjax = (text: string, original = '') => {
   const t = text.trim();
   if (!t || /\\\(/.test(t)) return t;
