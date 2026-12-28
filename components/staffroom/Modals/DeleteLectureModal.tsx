@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     padding: 20,
+    paddingBottom: 16,
   },
   header: {
     minHeight: 72,
@@ -147,6 +148,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   dividerSlot: {
+    flexGrow: 1,
     minHeight: 24,
     justifyContent: 'flex-end',
   },
