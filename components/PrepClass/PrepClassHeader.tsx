@@ -140,6 +140,9 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   statusBadge: {
+    // Lines up with the topic pill in the title row
+    alignSelf: 'flex-start',
+    marginTop: 5,
     height: 28,
     paddingHorizontal: 12,
     borderRadius: 14,
