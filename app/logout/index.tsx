@@ -1,4 +1,4 @@
-import { logout } from '@/store/authSlice';
+import { userLogout } from '@/store/authSlice';
 import SvgLoader from '@/utils/SvgLoader';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 const Logout = () => {
     const dispatch = useDispatch<any>()
     useEffect(() => {
-        dispatch(logout())
+        dispatch(userLogout())
     }, [])
   return (
     <View style={styles.container}>
