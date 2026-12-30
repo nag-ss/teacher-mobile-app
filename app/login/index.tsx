@@ -69,8 +69,7 @@ const Login = () => {
   const loginAction = async () => {
     if (!canSubmit) return;
     const loginReqObj: any = {
-      grant_type: 'password',
-      username,
+      username_or_email: username,
       password,
     };
     await dispatch(userLogin(loginReqObj));
