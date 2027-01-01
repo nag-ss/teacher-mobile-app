@@ -8,7 +8,10 @@ import {
   type TextStyle,
 } from 'react-native';
 import SvgLoader from '@/utils/SvgLoader';
-import { ANALYTICS_STUDENTS_UNDERSTANDING } from '@/demoData/analyticsDemoData';
+import {
+  ANALYTICS_STUDENTS_UNDERSTANDING,
+  getStudentsUnderstanding,
+} from '@/demoData/analyticsDemoData';
 
 const ChevronAction = ({
   label,
@@ -28,26 +31,40 @@ const ChevronAction = ({
   </Pressable>
 );
 
-const StudentsUnderstandingCard = () => {
-  const { label, top, bottom, homework } = ANALYTICS_STUDENTS_UNDERSTANDING;
-  const homeworkProgress =
-    `${(homework.done / homework.total) * 100}%` as `${number}%`;
+const StudentsUnderstandingCard = ({
+  chapterName,
+  lectureNumber,
+}: {
+  chapterName: string;
+  lectureNumber: number | null;
+}) => {
+  const { label } = ANALYTICS_STUDENTS_UNDERSTANDING;
+  const { top, bottom } = getStudentsUnderstanding(chapterName, lectureNumber);
 
   const renderStudents = (students: typeof top, scoreColor: string) =>
-    students.map((student) => (
-      <Pressable key={student.name} style={styles.row}>
-        <Text style={styles.name} numberOfLines={1}>
-          {student.name}
-        </Text>
-        <Text style={[styles.score, { color: scoreColor }]}>{student.score}</Text>
-        <SvgLoader
-          svgFilePath="rightChevron"
-          width={16}
-          height={16}
-          color="#B5B2AA"
-        />
-      </Pressable>
-    ));
+    Array.from({ length: 3 }, (_, index) => {
+      const student = students[index];
+
+      return (
+        <Pressable
+          key={index}
+          style={[styles.row, index < 2 && styles.rowDivider]}
+        >
+          <Text style={styles.name} numberOfLines={1}>
+            {student?.name ?? '—'}
+          </Text>
+          <Text style={[styles.score, { color: scoreColor }]}>
+            {student?.score ?? '—'}
+          </Text>
+          <SvgLoader
+            svgFilePath="rightChevron"
+            width={16}
+            height={16}
+            color="#B5B2AA"
+          />
+        </Pressable>
+      );
+    });
 
   return (
     <View style={styles.card}>
@@ -65,44 +82,6 @@ const StudentsUnderstandingCard = () => {
         <Text style={styles.label}>BOTTOM 3</Text>
         {renderStudents(bottom, '#805B20')}
       </View>
-
-      <View style={styles.homework}>
-        <View style={[styles.header, styles.homeworkHeader]}>
-          <Text style={styles.label}>HOMEWORK · NEWEST</Text>
-          <ChevronAction label="All homework" textStyle={styles.homeworkAction} />
-        </View>
-
-        <View style={styles.homeworkBody}>
-          <View style={styles.homeworkRow}>
-            <View style={styles.iconBox}>
-              <SvgLoader
-                svgFilePath="document"
-                width={20}
-                height={20}
-                color="#FFFFFF"
-              />
-            </View>
-            <View style={styles.homeworkText}>
-              <Text style={styles.homeworkAction} numberOfLines={1}>
-                {homework.title}
-              </Text>
-              <Text style={styles.meta} numberOfLines={1}>
-                {homework.meta}
-              </Text>
-            </View>
-            <ChevronAction label="View" textStyle={styles.homeworkAction} />
-          </View>
-
-          <View style={styles.progressRow}>
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: homeworkProgress }]} />
-            </View>
-            <Text style={styles.progressLabel}>
-              {homework.done} of {homework.total} in
-            </Text>
-          </View>
-        </View>
-      </View>
     </View>
   );
 };
@@ -116,6 +95,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     gap: 16,
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
@@ -143,16 +123,19 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   row: {
-    height: 40,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  rowDivider: {
     borderBottomWidth: 1,
     borderBottomColor: '#E4E2DC',
   },
   name: {
     flex: 1,
     minWidth: 0,
+    height: 20,
     fontSize: 14,
     lineHeight: 20,
     color: '#1F1E1C',
@@ -160,82 +143,15 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   score: {
+    width: 36,
+    flexShrink: 0,
+    height: 20,
     fontSize: 14,
     lineHeight: 20,
     fontFamily: 'Inter_700Bold',
+    fontVariant: ['tabular-nums'],
     includeFontPadding: false,
-  },
-  homework: {
-    marginTop: 'auto',
-    paddingTop: 16,
-    gap: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#E4E2DC',
-  },
-  homeworkHeader: {
-    height: 20,
-  },
-  homeworkAction: {
-    height: 20,
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#1F1E1C',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-  },
-  homeworkBody: {
-    gap: 8,
-  },
-  homeworkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  iconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: '#1F1E1C',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  homeworkText: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  meta: {
-    height: 16,
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
-  },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  progressTrack: {
-    flex: 1,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#E3E1DA',
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#1F1E1C',
-  },
-  progressLabel: {
-    height: 16,
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#1F1E1C',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
+    textAlign: 'right',
   },
 });
 

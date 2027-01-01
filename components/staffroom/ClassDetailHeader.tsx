@@ -17,14 +17,12 @@ import {
 import { STAFF_ROOM_STATE_META } from '@/components/staffroom/StaffRoom';
 
 const LIST_HEIGHT = 56 * 4 + 4 * 3; // 4 rows + gaps
-const PERIODS = ['Week', 'Month', 'Term'] as const;
 
 type Props = {
   selected: StaffRoomCardDemo;
   onSelect: (card: StaffRoomCardDemo) => void;
   showConfirmPlan?: boolean;
   onConfirmPlan?: () => void;
-  showPeriodToggle?: boolean;
 };
 
 const ClassDetailHeader = ({
@@ -32,14 +30,12 @@ const ClassDetailHeader = ({
   onSelect,
   showConfirmPlan = false,
   onConfirmPlan,
-  showPeriodToggle = false,
 }: Props) => {
   const navigation = useNavigation<any>();
   const subtitleRef = useRef<Text>(null);
 
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>('Term');
 
   const openMenu = () => {
     subtitleRef.current?.measureInWindow((x, y, _w, h) => {
@@ -84,30 +80,6 @@ const ClassDetailHeader = ({
             {moment().format('ddd D MMM')}
           </Text>
         </Pressable>
-
-        {showPeriodToggle ? (
-          <View style={styles.periodToggle}>
-            {PERIODS.map((item) => (
-              <Pressable
-                key={item}
-                onPress={() => setPeriod(item)}
-                style={[
-                  styles.periodItem,
-                  period === item && styles.periodItemActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.periodText,
-                    period === item && styles.periodTextActive,
-                  ]}
-                >
-                  {item}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
 
         {showConfirmPlan ? (
           <Pressable
@@ -196,34 +168,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
     alignSelf: 'flex-start',
-  },
-  periodToggle: {
-    height: 40,
-    flexDirection: 'row',
-    backgroundColor: '#ECEAE4',
-    borderRadius: 12,
-    padding: 4,
-  },
-  periodItem: {
-    width: 80,
-    height: 32,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  periodItemActive: {
-    backgroundColor: '#FFFFFF',
-  },
-  periodText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#6F6C66',
-    fontFamily: 'Inter_400Regular',
-    includeFontPadding: false,
-  },
-  periodTextActive: {
-    color: '#1F1E1C',
-    fontFamily: 'Inter_600SemiBold',
   },
   onqBtn: {
     height: 40,

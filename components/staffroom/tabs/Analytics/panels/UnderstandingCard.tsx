@@ -1,114 +1,183 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import Svg, { Rect } from 'react-native-svg';
 import SvgLoader from '@/utils/SvgLoader';
-import { ANALYTICS_UNDERSTANDING } from '@/demoData/analyticsDemoData';
+import UnderstandingChart from './UnderstandingChart';
+import {
+  ANALYTICS_CHAPTERS,
+  ANALYTICS_UNDERSTANDING,
+  getChapterScore,
+  getChapterUnderstanding,
+  getLectureUnderstanding,
+} from '@/demoData/analyticsDemoData';
 
-const CHART_HEIGHT = 92;
-const CHART_PAD_Y = 12;
+const CHAPTER_BOX_HEIGHT = 68;
+const UNTAUGHT_BOX_HEIGHT = 60;
+const SCORE_BLOCK_WIDTH = 208;
+const CHAPTER_GAP = 8;
+const VISIBLE_CHAPTERS = 3.5;
 
-const getChartLinePath = (values: number[], width: number) => {
-  const min = Math.min(...values) - 0.25;
-  const max = Math.max(...values) + 0.25;
-  const step = width / (values.length - 1);
-
-  return values
-    .map((value, index) => {
-      const x = index * step;
-      const y =
-        CHART_PAD_Y +
-        (1 - (value - min) / (max - min)) * (CHART_HEIGHT - CHART_PAD_Y * 2);
-      return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
-    })
-    .join(' ');
+type Props = {
+  selectedChapter: string;
+  selectedLecture: number | null;
+  onSelectChapter: (chapterName: string) => void;
+  onSelectLecture: (lectureNumber: number | null) => void;
 };
 
-const UnderstandingChart = ({
-  values,
-  lectures,
+const UntaughtChapter = ({
+  name,
+  width,
 }: {
-  values: number[];
-  lectures: string[];
+  name: string;
+  width?: number;
 }) => {
-  const [width, setWidth] = useState(0);
-  const linePath = width > 0 ? getChartLinePath(values, width) : null;
+  const [size, setSize] = useState({ width: 0, height: 0 });
 
   return (
     <View
-      style={styles.chartBlock}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      style={[
+        styles.chapterBox,
+        styles.untaughtChapter,
+        width != null && { width },
+      ]}
+      onLayout={(event) =>
+        setSize({
+          width: event.nativeEvent.layout.width,
+          height: event.nativeEvent.layout.height,
+        })
+      }
     >
-      {linePath ? (
-        <Svg width={width} height={CHART_HEIGHT}>
-          <Path
-            d={`${linePath} L ${width} ${CHART_HEIGHT} L 0 ${CHART_HEIGHT} Z`}
-            fill="#F4F4F4"
-          />
-          <Path
-            d={linePath}
-            stroke="#1F1E1C"
-            strokeWidth={1.5}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
+      {size.width > 0 ? (
+        <View style={styles.untaughtOutline} pointerEvents="none">
+          <Svg width="100%" height="100%">
+            <Rect
+              x={1}
+              y={1}
+              width="98%"
+              height="98%"
+              rx={12}
+              stroke="#C8C4BC"
+              strokeWidth={1}
+              strokeDasharray="5 4"
+              fill="none"
+            />
+          </Svg>
+        </View>
       ) : null}
-
-      <View style={styles.lectureRow}>
-        {lectures.map((lecture) => (
-          <Text key={lecture} style={styles.smallMuted}>
-            {lecture}
-          </Text>
-        ))}
-      </View>
+      <Text style={[styles.chapterName, styles.untaughtName]} numberOfLines={1}>
+        {name}
+      </Text>
+      <Text style={styles.smallMuted}>Not taught yet</Text>
     </View>
   );
 };
 
-const UnderstandingCard = () => {
-  const { label, score, max, delta, meta, lectures, trend, metrics } =
-    ANALYTICS_UNDERSTANDING;
+const UnderstandingCard = ({
+  selectedChapter,
+  selectedLecture,
+  onSelectChapter,
+  onSelectLecture,
+}: Props) => {
+  const { label, max } = ANALYTICS_UNDERSTANDING;
+  const chapter =
+    ANALYTICS_CHAPTERS.find((item) => item.name === selectedChapter) ??
+    ANALYTICS_CHAPTERS[0];
+  const understanding =
+    selectedLecture == null
+      ? getChapterUnderstanding(chapter)
+      : getLectureUnderstanding(chapter, selectedLecture);
+  const [chaptersWidth, setChaptersWidth] = useState(0);
+  const chapterWidth =
+    chaptersWidth > 0
+      ? (chaptersWidth - CHAPTER_GAP * 3) / VISIBLE_CHAPTERS
+      : undefined;
 
   return (
     <View style={styles.card}>
-      <View>
-        <View style={styles.header}>
-          <Text style={styles.title}>{label}</Text>
-          <Pressable style={styles.deepDive}>
-            <Text style={styles.deepDiveText}>Deep dive</Text>
-            <SvgLoader
-              svgFilePath="rightChevron"
-              width={16}
-              height={16}
-              color="#1F1E1C"
-            />
-          </Pressable>
-        </View>
-
-        <View style={styles.body}>
-          <View style={styles.scoreBlock}>
-            <View style={styles.scoreRow}>
-              <Text style={styles.score}>{score}</Text>
-              <Text style={styles.max}>{max}</Text>
-            </View>
-            <Text style={styles.delta}>↓ {delta}</Text>
-            <Text style={styles.meta} numberOfLines={1}>
-              {meta}
-            </Text>
-          </View>
-
-          <UnderstandingChart values={trend} lectures={lectures} />
-        </View>
+      <View style={styles.header}>
+        <Text style={styles.sectionLabel}>{label}</Text>
+        <Pressable style={styles.deepDive}>
+          <Text style={styles.deepDiveText}>Deep dive</Text>
+          <SvgLoader
+            svgFilePath="rightChevron"
+            width={16}
+            height={16}
+            color="#1F1E1C"
+          />
+        </Pressable>
       </View>
 
-      <View style={styles.metrics}>
-        {metrics.map((metric) => (
-          <View key={metric.label} style={styles.metric}>
-            <Text style={styles.smallMuted}>{metric.label}</Text>
-            <Text style={styles.metricValue}>{metric.value}</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chaptersScroll}
+        contentContainerStyle={styles.chapters}
+        onLayout={(event) => setChaptersWidth(event.nativeEvent.layout.width)}
+      >
+        {ANALYTICS_CHAPTERS.map((item) => {
+          const selected = item.name === selectedChapter;
+          const score = getChapterScore(item);
+          return item.lectures.length ? (
+            <Pressable
+              key={item.name}
+              style={[
+                styles.chapterBox,
+                styles.chapter,
+                chapterWidth != null && { width: chapterWidth },
+                selected && styles.chapterSelected,
+              ]}
+              onPress={() => onSelectChapter(item.name)}
+            >
+              <View style={styles.chapterTop}>
+                <Text style={styles.chapterName} numberOfLines={1}>
+                  {item.name}
+                </Text>
+                <Text style={styles.chapterScore}>{score}</Text>
+              </View>
+              <View style={styles.barTrack}>
+                <View
+                  style={[
+                    styles.barFill,
+                    { width: `${Number(score) * 10}%` },
+                  ]}
+                />
+              </View>
+            </Pressable>
+          ) : (
+            <UntaughtChapter
+              key={item.name}
+              name={item.name}
+              width={chapterWidth}
+            />
+          );
+        })}
+      </ScrollView>
+
+      <UnderstandingChart
+        chapter={chapter}
+        selectedLecture={selectedLecture}
+        onSelectLecture={onSelectLecture}
+      />
+
+      <View style={styles.summaryRow}>
+        <View style={styles.scoreBlock}>
+          <View style={styles.scoreRow}>
+            <Text style={styles.score}>{understanding.score}</Text>
+            <Text style={styles.max}>{max}</Text>
           </View>
-        ))}
+          <Text style={styles.meta} numberOfLines={1}>
+            {understanding.meta}
+          </Text>
+        </View>
+
+        <View style={styles.metrics}>
+          {understanding.metrics.map((metric) => (
+            <View key={metric.label} style={styles.metric}>
+              <Text style={styles.smallMuted}>{metric.label}</Text>
+              <Text style={styles.metricValue}>{metric.value}</Text>
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -116,17 +185,22 @@ const UnderstandingCard = () => {
 
 const styles = StyleSheet.create({
   card: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
-    gap: 16,
+    gap: 12,
+    overflow: 'hidden',
   },
   header: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  title: {
+  sectionLabel: {
     flex: 1,
     height: 16,
     fontSize: 12,
@@ -147,12 +221,87 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     includeFontPadding: false,
   },
-  body: {
+  chaptersScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
+  chapters: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: CHAPTER_GAP,
+  },
+  chapterBox: {
+    flexShrink: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 12,
+  },
+  untaughtChapter: {
+    height: UNTAUGHT_BOX_HEIGHT,
+    gap: 0,
+  },
+  untaughtOutline: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  chapter: {
+    height: CHAPTER_BOX_HEIGHT,
+    borderWidth: 1,
+    borderColor: '#E4E2DC',
+    backgroundColor: '#FFFFFF',
+  },
+  chapterSelected: {
+    borderWidth: 2,
+    borderColor: '#1F1E1C',
+    backgroundColor: '#F6F5F1',
+  },
+  chapterTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  chapterName: {
+    flex: 1,
+    minWidth: 0,
+    height: 18,
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_600SemiBold',
+    includeFontPadding: false,
+  },
+  untaughtName: {
+    flex: 0,
+    alignSelf: 'stretch',
+  },
+  chapterScore: {
+    fontSize: 16,
+    lineHeight: 20,
+    color: '#1F1E1C',
+    fontFamily: 'Inter_700Bold',
+    includeFontPadding: false,
+  },
+  barTrack: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E4E1D8',
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: 4,
+    borderRadius: 4,
+    backgroundColor: '#9F988E',
+  },
+  summaryRow: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     gap: 24,
   },
   scoreBlock: {
-    paddingTop: 8,
+    width: SCORE_BLOCK_WIDTH,
     gap: 4,
   },
   scoreRow: {
@@ -176,28 +325,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
   },
-  delta: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#87590A',
-    fontFamily: 'Inter_600SemiBold',
-    includeFontPadding: false,
-  },
   meta: {
     fontSize: 12,
     lineHeight: 16,
     color: '#87590A',
     fontFamily: 'Inter_400Regular',
     includeFontPadding: false,
-  },
-  chartBlock: {
-    flex: 1,
-    minWidth: 0,
-    gap: 8,
-  },
-  lectureRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   smallMuted: {
     fontSize: 12,
@@ -207,6 +340,8 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   metrics: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
   },
   metric: {
